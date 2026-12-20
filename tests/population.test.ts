@@ -53,7 +53,8 @@ test("jobs map to census groups, and shared groups are only upper limits", () =>
 test("diseases: published rate, common, or unknown", () => {
   expect(lookupCondition("Myasthenia gravis, seropositive")).toMatchObject({ type: "rated", per100k: 17 });
   expect(lookupCondition("ALS")).toMatchObject({ name: "Amyotrophic lateral sclerosis" });
-  expect(lookupCondition("migraine").type).toBe("common");
+  expect(lookupCondition("chronic migraine").type).toBe("common");
+  expect(lookupCondition("occupational asthma").type).toBe("unrated");
   expect(lookupCondition("glass bone syndrome of nowhere").type).toBe("unrated");
 });
 

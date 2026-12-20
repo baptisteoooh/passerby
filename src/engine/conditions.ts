@@ -47,7 +47,8 @@ export function lookupCondition(term: string): ConditionInfo {
     const [per100k, scope, orphaCode] = inside.row;
     return { type: "rated", name: inside.name, per100k, scope, orphaCode };
   }
-  if (COMMON.some((name) => new RegExp(`\\b${name}\\b`).test(text))) return { type: "common", name: term };
+  // Whole name only: "occupational asthma" is far rarer than "asthma".
+  if (COMMON.includes(text.replace(/^(?:(?:mild|moderate|chronic|essential|history of|a history of)\s+)+/, ""))) return { type: "common", name: term };
   return { type: "unrated", name: term };
 }
 
