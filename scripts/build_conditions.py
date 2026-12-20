@@ -5,10 +5,11 @@ Usage: python scripts/build_conditions.py CACHE_DIR
 Source: Orphadata, "Epidemiology: prevalence" (Orphanet, INSERM), CC BY 4.0.
 https://www.orphadata.com/data/xml/en_product9_prev.xml
 
-Only point prevalence is kept. Scope order: United States, Worldwide, Europe.
-When a scope has several values the lowest is used, because a group estimated
-too large is the dangerous mistake for privacy. Diseases published only as
-"<1 / 1 000 000" get that upper limit (0.1 per 100,000).
+Only point prevalence is kept, for the United States, the world or Europe. The
+lowest published value wins, because a group estimated too large is the
+dangerous mistake for privacy. When only a class is published ("1-5 / 10 000")
+its lower end is used. Diseases known only as "<1 / 1 000 000" have no usable
+lower end: they are listed with a null rate so the app can still notice them.
 """
 
 import json
@@ -18,8 +19,11 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 
 URL = "https://www.orphadata.com/data/xml/en_product9_prev.xml"
-ULTRA_RARE = "<1 / 1 000 000"
 SCOPES = ["UNITED STATES", "WORLDWIDE", "EUROPE"]
+CLASS_LOWER_END = {  # per 100,000
+    ">1 / 1000": 100, "6-9 / 10 000": 60, "1-5 / 10 000": 10,
+    "1-9 / 100 000": 1, "1-9 / 1 000 000": 0.1,
+}
 OUTPUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "conditions.json"
 
 
@@ -32,21 +36,21 @@ def main():
 
     conditions = {}
     for disorder in ElementTree.parse(path).getroot().find("DisorderList"):
-        values = {}
+        rates = []
+        listed = False
         for entry in disorder.iter("Prevalence"):
-            rate = float(entry.findtext("AverageValue") or 0)
-            if rate == 0 and entry.findtext("PrevalenceClass/Name") == ULTRA_RARE:
-                rate = 0.1
             scope = (entry.findtext("Country/Name")
                      or entry.findtext("PrevalenceContinent/Name") or "").upper()
-            if (entry.findtext("PrevalenceType/Name") == "Point prevalence"
-                    and rate > 0 and scope in SCOPES):
-                values.setdefault(scope, []).append(rate)
-        for scope in SCOPES:
-            if scope in values:
-                conditions[disorder.findtext("Name")] = [
-                    round(min(values[scope]), 4), scope.title(), disorder.findtext("OrphaCode")]
-                break
+            if entry.findtext("PrevalenceType/Name") != "Point prevalence" or scope not in SCOPES:
+                continue
+            listed = True
+            rate = (float(entry.findtext("AverageValue") or 0)
+                    or CLASS_LOWER_END.get(entry.findtext("PrevalenceClass/Name"), 0))
+            if rate > 0:
+                rates.append((rate, scope.title()))
+        if listed:
+            rate, scope = min(rates, default=(None, None))
+            conditions[disorder.findtext("Name")] = [rate and round(rate, 4), scope, disorder.findtext("OrphaCode")]
 
     result = {
         "source": "Orphadata, epidemiology product 9, (c) INSERM, CC BY 4.0",

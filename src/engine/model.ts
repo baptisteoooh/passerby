@@ -65,7 +65,10 @@ export async function ask<T>(
   model: Model, role: Role, system: string, input: unknown, output: z.ZodType<T>,
   onUsage: (role: Role, usage: Usage) => void,
 ): Promise<AskResult<T>> {
-  const { $schema: _, ...schema } = z.toJSONSchema(output) as Record<string, unknown>;
+  const { $schema: _, ...schema } = z.toJSONSchema(output, {
+    // The API answers 400 to numeric limits, which zod adds to every integer.
+    override: ({ jsonSchema }) => { delete jsonSchema.minimum; delete jsonSchema.maximum; },
+  }) as Record<string, unknown>;
   const request = { role, system, input: JSON.stringify(input), schema, maxTokens: MAX_TOKENS[role] };
   let reply = await model.complete(request);
   if (reply.usage) onUsage(role, reply.usage);

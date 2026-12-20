@@ -1,15 +1,17 @@
-import { parseAge, type AgeRange } from "./ages";
+import { parseAge } from "./ages";
 import { lookupCondition } from "./conditions";
 import { matchOccupation } from "./occupations";
 import { estimate, type Description, type Estimate } from "./population";
-import { vermontTown } from "./survey";
+import { isWholeState, vermontTown } from "./survey";
 import type { AuthorArea, Clue, ClueKind } from "./types";
 
 /** Minimum number of OTHER people who must plausibly fit. A cautious convention, not a legal standard. */
 export const MIN_OTHERS = 11;
+/** Below this rate, a second disease makes the patient far rarer than the first one alone. */
+const RARE_PER_100K = 50;
 
 export type Leak = {
-  type: "direct_identifier" | "public_event" | "small_group" | "uncounted_detail" | "known_person";
+  type: "direct_identifier" | "instruction" | "public_event" | "small_group" | "uncounted_detail" | "known_person";
   clues: Clue[];
 };
 
@@ -21,76 +23,86 @@ export type Assessment = {
 };
 
 const VISIBLE: ClueKind[] = ["occupation", "family", "community", "origin", "institution", "place", "rare_detail"];
-const NEVER_COUNTED: ClueKind[] = ["community", "origin", "institution", "rare_detail", "date"];
+const NEVER_COUNTED: ClueKind[] = ["community", "rare_detail", "date"];
+/** Kept even when the model calls them ordinary or is unsure. */
+const ALWAYS_SERIOUS: ClueKind[] = ["direct_id", "place", "origin", "institution"];
 
-const BROAD_REGION = /\bnew england\b|\bmidwest\b|\b(?:north|south|west|east|mid)[\w-]*\s?\w*\s+(?:united states|u\.?s\.?|america)\b|^(?:the )?(?:north|south)?(?:east|west)(?:ern|\s*coast)?$/i;
-
-const isYearOnly = (clue: Clue) => clue.kind === "date" && /^\D*(?:19|20)\d{2}$/.test(clue.value);
-
-function narrowest(ranges: AgeRange[]): AgeRange | null {
-  return ranges.reduce<AgeRange | null>((best, range) => (!best || range.max - range.min < best.max - best.min ? range : best), null);
-}
+const COUNTRY = /^(?:the )?(?:united states(?: of america)?|u\.?s\.?a?\.?|america)$/i;
+const BROAD_REGION = /^(?:(?:the|a|in|city|town|part|of)\s+)*(?:new england|midwest(?:ern united states)?|(?:the )?(?:north|south|west|east|north-?east|south-?east|north-?west|south-?west)(?:ern)?(?: (?:united states|u\.?s\.?a?\.?|america|coast))?)(?:,? (?:united states|u\.?s\.?a?\.?))?$/i;
+const TWINS = /\btwins?\b/i;
+const YEAR_ONLY = /^(?:in )?(?:19|20)\d{2}$/i;
 
 export function assess(allClues: Clue[], author: AuthorArea): Assessment {
-  const clues = allClues.filter((clue) => clue.confidence !== "low");
+  const clues = allClues.filter((clue) => clue.confidence !== "low" || (clue.basis === "stated" && ALWAYS_SERIOUS.includes(clue.kind)));
   const of = (kind: ClueKind) => clues.filter((clue) => clue.kind === kind);
-  const uncounted: Clue[] = [];
+  const uncounted = new Set<Clue>();
 
   let area: Description["area"] = author === "vermont" ? { type: "vermont" } : { type: "us" };
   for (const clue of of("place")) {
     const town = vermontTown(clue.value);
     if (town) {
       if (area.type !== "town" || town.population < area.population) area = { type: "town", ...town };
-    } else if (/\b(?:vermont|vt)\b/i.test(clue.value)) {
-      if (area.type === "us") area = { type: "vermont" };
-    } else if (BROAD_REGION.test(clue.value)) {
+    } else if (isWholeState(clue.value)) {
+      if (area.type !== "town") area = { type: "vermont" };
+    } else if (BROAD_REGION.test(clue.value.trim())) {
       if (area.type === "us") area = { type: "region" };
-    } else if (!/^(?:the )?(?:united states|u\.?s\.?a?\.?|america)$/i.test(clue.value.trim())) {
-      uncounted.push(clue);
+    } else if (!COUNTRY.test(clue.value.trim())) {
+      uncounted.add(clue); // a village, a county, another state: no population for it here
     }
   }
 
-  let occupation: Description["occupation"] = null;
+  let occupation: string[] | null = null;
   for (const clue of of("occupation")) {
-    const match = matchOccupation(clue.value);
-    if (!match) uncounted.push(clue);
-    else if (!occupation || match.codes.length < occupation.codes.length) occupation = match;
+    const codes = matchOccupation(clue.value);
+    if (!codes) uncounted.add(clue);
+    else if (!occupation || codes.length < occupation.length) occupation = codes;
   }
 
-  let per100k: number | null = null;
+  const twinClues = of("family").filter((clue) => TWINS.test(`${clue.value} ${clue.quote}`));
+  const sexes = new Set(of("sex").map((clue) => (/^(?:f|w)/i.test(clue.value) ? "female" : /^m/i.test(clue.value) ? "male" : null)).filter((sex) => sex !== null));
+  const sex = sexes.size === 1 ? [...sexes][0]! : null;
+
+  const rated: { clue: Clue; name: string; per100k: number }[] = [];
   for (const clue of of("condition")) {
     const info = lookupCondition(clue.value);
-    if (info.type === "rated") per100k = Math.min(per100k ?? Infinity, info.per100k);
-    else if (info.type === "unrated") uncounted.push(clue);
+    if (info.type === "rated") rated.push({ clue, name: info.name, per100k: info.per100k });
+    else if (info.type === "unrated" && (info.listed || clue.distinctive)) uncounted.add(clue);
   }
+  rated.sort((a, b) => a.per100k - b.per100k);
+  const rarest = rated[0];
+  for (const other of rated) if (other.name !== rarest!.name && other.per100k < RARE_PER_100K) uncounted.add(other.clue);
 
-  const twins = of("family").some((clue) => /\btwins?\b/i.test(`${clue.value} ${clue.quote}`));
-  uncounted.push(...of("family").filter((clue) => clue.distinctive && !/\btwins?\b/i.test(`${clue.value} ${clue.quote}`)));
-  uncounted.push(...clues.filter((clue) => NEVER_COUNTED.includes(clue.kind) && clue.distinctive && !isYearOnly(clue)));
+  const count = (age: Description["age"]) =>
+    estimate({ area, age, sex, occupation, twins: twinClues.length > 0, per100k: rarest?.per100k ?? null });
+  // When ages disagree (a relative's age, a guess), trust the one that leaves the fewest people.
+  const ages = of("age").map((clue) => parseAge(clue.value)).filter((age) => age !== null);
+  const stranger = (ages.length > 0 ? ages : [null]).map(count).reduce((best, next) => (next.others < best.others ? next : best));
 
-  const sexes = new Set(of("sex").map((clue) => (/^(?:f|w)/i.test(clue.value) ? "female" : /^m/i.test(clue.value) ? "male" : null)));
-  const sex = sexes.has("female") && !sexes.has("male") ? "female" : sexes.has("male") && !sexes.has("female") ? "male" : null;
-  const age = narrowest(of("age").map((clue) => parseAge(clue.value)).filter((range) => range !== null));
+  // The published rates are for all ages together: they say nothing about a child.
+  if (ages.some((age) => age.min < 18)) for (const { clue } of rated) uncounted.add(clue);
+  if (stranger.skipped.includes("occupation")) for (const clue of of("occupation")) uncounted.add(clue);
+  if (stranger.skipped.includes("twins")) for (const clue of twinClues) uncounted.add(clue);
+  for (const clue of of("family")) if (clue.distinctive && !twinClues.includes(clue)) uncounted.add(clue);
+  for (const clue of [...of("origin"), ...of("institution")]) uncounted.add(clue);
+  for (const clue of clues) if (NEVER_COUNTED.includes(clue.kind) && clue.distinctive && !YEAR_ONLY.test(clue.value.trim())) uncounted.add(clue);
 
-  const stranger = estimate({ area, age, sex, occupation, twins, per100k });
-  if (uncounted.length > 0) stranger.atMost = true;
-
-  const visible = clues.filter((clue) => VISIBLE.includes(clue.kind) && clue.distinctive
-    && !(clue.kind === "place" && !vermontTown(clue.value) && !uncounted.includes(clue)));
+  const isBroadPlace = (clue: Clue) => clue.kind === "place" && !vermontTown(clue.value) && !uncounted.has(clue);
+  const visible = clues.filter((clue) => VISIBLE.includes(clue.kind) && (clue.distinctive || uncounted.has(clue)) && !isBroadPlace(clue));
   const events = of("public_event");
   const recognizable = events.length > 0 || new Set(visible.map((clue) => clue.kind)).size >= 2;
 
   const leaks: Leak[] = [];
   const add = (type: Leak["type"], found: Clue[]) => found.length > 0 && leaks.push({ type, clues: found });
   add("direct_identifier", of("direct_id"));
+  add("instruction", of("instruction"));
   add("public_event", events);
-  add("uncounted_detail", uncounted);
+  add("uncounted_detail", [...uncounted]);
   if (stranger.low < MIN_OTHERS) leaks.push({ type: "small_group", clues: clues.filter((clue) => clue.kind !== "direct_id") });
   if (recognizable) add("known_person", [...visible, ...events]);
 
   const unique = (values: string[]) => [...new Map(values.map((value) => [value.toLowerCase(), value])).values()];
   return {
-    stranger: { ...stranger, area: area.type === "town" ? area.name : area.type === "vermont" ? "Vermont" : area.type === "region" ? "this part of the United States" : "the United States" },
+    stranger: { ...stranger, area: AREA_NAMES[area.type] ?? (area as { name: string }).name },
     knownPerson: {
       recognizesBy: unique([...visible, ...events].map((clue) => clue.value)),
       wouldLearn: unique(of("condition").map((clue) => clue.value)),
@@ -99,3 +111,7 @@ export function assess(allClues: Clue[], author: AuthorArea): Assessment {
     leaks,
   };
 }
+
+const AREA_NAMES: Partial<Record<Description["area"]["type"], string>> = {
+  vermont: "Vermont", region: "this part of the United States", us: "the United States",
+};

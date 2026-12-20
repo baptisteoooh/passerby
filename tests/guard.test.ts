@@ -46,3 +46,15 @@ test("refuses invented names and numbers", () => {
   expect(checkEdit("She works at a bakery.", "She works at Lakeside Bakery.", [], ["a bakery"])).not.toEqual([]);
   expect(checkEdit("She has children.", "She has 3 children.", [], [])).not.toEqual([]);
 });
+
+test.each([
+  ["swapped doses", "She took aspirin 81 mg and metoprolol 25 mg.", "She took aspirin 25 mg and metoprolol 81 mg."],
+  ["a moved negation", "He had chest pain but no fever.", "He had fever but no chest pain."],
+  ["a compound unit", "Creatinine was 3.8 mg/dL.", "Creatinine was 3.8 mg/L."],
+  ["a comparator", "Platelets were below 50.", "Platelets were above 50."],
+  ["a reversal", "Warfarin was stopped.", "Warfarin was started."],
+  ["a number word", "He had fifteen seizures.", "He had fifty seizures."],
+  ["a deleted value", "Potassium was 2.9 mmol/L.", ""],
+])("red team: refuses %s", (_, original, edited) => {
+  expect(checkEdit(original, edited, [], [])).not.toEqual([]);
+});

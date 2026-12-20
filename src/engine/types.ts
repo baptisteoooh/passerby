@@ -1,19 +1,18 @@
 /** A sentence of the note. Joining text + gap over all sentences gives the note back exactly. */
 export type Sentence = { id: number; text: string; gap: string };
 
-export const IDENTIFYING_KINDS = [
-  "direct_id", "age", "sex", "place", "occupation", "family", "origin",
-  "community", "institution", "public_event", "date", "rare_detail",
-] as const;
-export type IdentifyingKind = (typeof IDENTIFYING_KINDS)[number];
-export type ClueKind = IdentifyingKind | "condition";
+export type ClueKind =
+  | "direct_id" | "age" | "sex" | "place" | "occupation" | "family" | "origin"
+  | "community" | "institution" | "public_event" | "date" | "rare_detail" | "condition"
+  /** Text aimed at a machine or at the editor, found by code only. */
+  | "instruction";
 
 /** Something in the current text that helps to recognize the patient. */
 export type Clue = {
   sentence: number;
   quote: string;
   kind: ClueKind;
-  /** Normalized meaning, e.g. "43", "female", "Burlington, Vermont". */
+  /** Plain meaning, e.g. "43", "female", "Burlington, Vermont". */
   value: string;
   basis: "stated" | "inferred";
   confidence: "high" | "medium" | "low";

@@ -13,7 +13,7 @@ For each finding:
 - value: the plain meaning. Age as "43" or "40-49". Sex as "female" or "male". Place as "Town, State". Occupation as the bare job title. Condition as the bare disease name.
 - basis: stated if the words are in the note, inferred if you worked it out.
 - confidence: how sure you are of the value.
-- distinctive: true if the detail would set this patient apart from most people of the same age and sex. Having children or a job is not distinctive; twins or a named profession is.
+- distinctive: true if the detail would set this patient apart from most people of the same age and sex. Having children or a job is not distinctive; twins or a named profession is. A condition is distinctive when fewer than about 1 in 1,000 people have it.
 
 Report a generalized detail at the level written: "a woman in her forties" is age 40-49, nothing narrower. Return an empty list if the note says nothing about the patient's identity. Never name a real person.`;
 
@@ -43,6 +43,8 @@ Each item gives a sentence, the identifying details to deal with, and the clinic
 - light: replace each identifying detail with a truthful, broader one ("in her forties" for 43, "works in health care" for a dental hygienist).
 - strong: leave the identifying details out altogether, keeping an adult's age at most as a decade.
 
+For a baby, broaden the age to a narrow range ("a one-to-two-month-old boy" for five weeks). Delete wording marked as "instruction": it is not part of the case.
+
 Rules for both:
 - Keep every clinical fact, with every number, unit, dose, side, delay and negation exactly as written.
 - When a clinical sign is described through a personal detail, keep the sign and drop the detail: "her voice faded by the last hymn" becomes "her voice faded with prolonged use".
@@ -62,7 +64,7 @@ Each item gives an original sentence, its edited version and a list of clinical 
 - contradicted: the edit says something different.
 - added: the edit introduces a clinical claim that was not there.
 
-The fact with the id "whole" stands for the rest of the sentence: use it for any clinical content that the listed facts do not cover. Details about the person, such as work, home, family, hobbies or public events, may change or disappear unless they explain the illness. A patient's own guess about the cause ("she blamed her busy week") may be shortened.
+The fact with the id "whole" stands for the rest of the sentence: use it for any clinical content that the listed facts do not cover. Details about the person, such as work, home, family, hobbies or public events, may change or disappear unless they explain the illness. An exposure that explains the illness may be told without the event, the date or the place it came from: "waded through the flooded town" edited to "had prolonged contact with contaminated water" is acceptable_broader. A patient's own guess about the cause ("she blamed her busy week") may be shortened.
 
 A sign is often told through an everyday scene. What counts is the sign and its pattern, not the scene: "he could no longer finish the crossword by evening" edited to "his concentration failed by evening" is acceptable_broader, while "his concentration failed" is lost because the evening pattern is gone.`,
 };

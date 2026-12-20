@@ -28,11 +28,17 @@ test("the code survey finds obvious clues without a model", () => {
   ));
   const kinds = clues.map((clue) => `${clue.kind}:${clue.value}`);
   expect(kinds).toEqual(expect.arrayContaining([
-    "age:43-43", "place:Burlington, Vermont", "occupation:dental hygienist", "public_event:eclipse",
+    "age:43-year-old", "place:Burlington, Vermont", "occupation:dental hygienist", "public_event:eclipse",
     "family:twin", "community:choir", "condition:myasthenia gravis", "sex:female",
   ]));
 });
 
 test("a clinician is not mistaken for the patient's job", () => {
   expect(surveyClues(splitSentences("The surgeon called the patient's physician.")).filter((c) => c.kind === "occupation")).toEqual([]);
+});
+
+test("red team: names, dates without a year, and counts that look like dates", () => {
+  expect(redact("Mr. O'Neill and Mrs. McDonald came.").text).toBe("[name] and [name] came.");
+  expect(redact("Dose doubled on December 28 and she fainted on January 3.").text).toBe("Dose doubled on day 0 and she fainted on day 6.");
+  expect(redact("In March 12 attacks were recorded.").text).toBe("In March 12 attacks were recorded.");
 });

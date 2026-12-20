@@ -66,8 +66,6 @@ def main():
             int(person["AGEP"]),
             int(person["SEX"]),  # 1 male, 2 female
             person["OCCP"],
-            int(person["MAR"]),
-            sum(ages.values()),
             same_age if same_age > 1 else 0,
         )
         weight = int(person["PWGTP"])
@@ -107,7 +105,7 @@ def main():
         "pumas": dict(sorted(pumas.items())),
         "towns": sorted(towns),
         "occupations": dict(sorted(occupations.items())),
-        "columns": ["puma", "age", "sex", "occupation", "marital", "children",
+        "columns": ["puma", "age", "sex", "occupation",
                     "sameAgeChildren", "weight", "records"],
         "rows": [[*key, *value] for key, value in sorted(merged.items())],
     }

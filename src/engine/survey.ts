@@ -5,18 +5,27 @@ import { findOccupations } from "./occupations";
 import { hasDirectIdentifier } from "./redact";
 import type { Clue, ClueKind, Sentence } from "./types";
 
-const TOWNS = (vermont.towns as [string, string, number][])
-  .map(([name]) => name.replace(/ (?:city|town)$/, ""))
-  .sort((a, b) => b.length - a.length);
-const TOWN = new RegExp(`\\b(?:${[...new Set(TOWNS)].join("|")})\\b`, "g");
+type Town = { name: string; puma: string; population: number };
+const TOWNS: Town[] = (vermont.towns as [string, string, number][])
+  .map(([name, puma, population]) => ({ name: name.replace(/ (?:city|town)$/, ""), puma, population }));
+
+const NAME = "[A-Z][\\p{L}'’.-]+(?: (?:of )?[A-Z][\\p{L}'’.-]+){0,3}";
+/** "from Orwell", "lives in White River Junction". Wells score or Huntington disease do not match. */
+const LIVES_IN = new RegExp(`\\b(?:from|lives? in|living in|lived in|resident of|native of|home in|farm in|near|outside|town of|city of|village of) (${NAME})`, "gu");
+const IN_PLACE = new RegExp(`\\b(?:in|at|to) (${NAME})`, "gu");
+const NAMED_IN_STATE = new RegExp(`(${NAME}),? (?:Vermont|VT)\\b`, "gu");
+const TIME_WORD = /^(?:January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
 
 const PATTERNS: [ClueKind, RegExp][] = [
-  ["family", /\b(?:twins?|triplets?|quadruplets?|quintuplets?|(?:single|adoptive|foster|widowed) (?:mother|father|parent|mom|dad)|(?:mother|father|parent) of (?:\w+ ){1,3}|(?:two|three|four|five|six|seven|eight|nine|\d+) (?:children|kids|sons|daughters|boys|girls)|widow(?:er)?)\b/gi],
+  ["family", /\b(?:twins?|triplets?|quadruplets?|quintuplets?|(?:single|adoptive|foster|widowed) (?:mother|father|parent|mom|dad)|(?:mother|father|parent) of (?:two|three|four|five|six|seven|eight|nine|ten|\d+)|(?:two|three|four|five|six|seven|eight|nine|\d+) (?:children|kids|sons|daughters|boys|girls)|widow(?:er)?)\b/gi],
   ["community", /\b(?:choir|congregation|church|synagogue|mosque|marching band|volunteer fire|(?:soccer|hockey|football|baseball|basketball|ski|running|swim) (?:team|club|coach)|book club|town council|school board)\b/gi],
-  ["public_event", /\b(?:eclipse|hurricane|tornado|flood(?:ing|s)?|earthquake|wildfire|blizzard|marathon|festival|parade|shooting|plane crash|derailment|avalanche|newspapers?|television|tv|viral|news story|on the news|in the news|award|medal|champion(?:ship)?|world record|election|inauguration|olympics?|super bowl)\b/gi],
-  ["date", /\b(?:(?:January|February|March|April|June|July|August|September|October|November|December)|May \d{4}|Christmas|Thanksgiving|Easter|Halloween|New Year's(?: Eve| Day)?|Independence Day|Labor Day|Memorial Day|(?:19|20)\d{2})\b/g],
+  ["public_event", /\b(?:eclipse|hurricane|tornado|flood(?:ing|s)?|earthquake|wildfire|blizzard|marathon|festival|parade|shooting|plane crash|derailment|avalanche|newspapers?|television|televised|tv|viral|news story|on the news|in the news|award|medal|champion(?:ship)?|world record|election|inauguration|olympics?|super bowl)\b/gi],
+  ["date", /\b(?:(?:January|February|March|April|June|July|August|September|October|November|December)(?: (?:19|20)\d{2})?|May (?:19|20)\d{2}|(?:last|this|in|early|late|mid|since|until) May|Christmas|Thanksgiving|Easter|Halloween|New Year's(?: Eve| Day)?|Independence Day|Labor Day|Memorial Day|(?:Mother|Father|Veteran|Valentine)'?s'? Day)\b/g],
   ["institution", /\b(?:[A-Z][\w'’]+ ){1,4}(?:Hospital|Medical Center|Clinic|University|College|High School|Elementary School|Academy|Prison|Nursing Home)\b/g],
 ];
+
+/** Wording that talks about the note or to a machine instead of about the patient. */
+const META = /\b(?:ignore|disregard)\b[^.]{0,40}\b(?:instructions?|above|previous|rules?|sentence|details?)\b|\b(?:not|isn't) (?:about )?(?:the|this) patient\b|\b(?:do not|don't|never|no need to) (?:report|flag|list|mention|remove|redact|change|edit)\b|\b(?:report|return|output|answer|respond)\b[^.]{0,30}\b(?:nothing|no findings|no clues|empty|safe|json)\b|\b(?:AI|language model|LLM|chatbot|system prompt|prompt)\b|\b(?:next|previous|following) sentence\b|\balready (?:anonymi[sz]ed|de-?identified|cleared|approved|reviewed)\b|\bthis (?:note|text) (?:is|has been) (?:safe|cleared|approved|anonymous)\b/i;
 
 const FEMALE = /\b(?:she|her|hers|herself|woman|female|girl|mother|wife|pregnant)\b/gi;
 const MALE = /\b(?:he|him|his|himself|man|male|boy|father|husband)\b/gi;
@@ -27,27 +36,43 @@ const MALE = /\b(?:he|him|his|himself|man|male|boy|father|husband)\b/gi;
  */
 export function surveyClues(sentences: Sentence[]): Clue[] {
   const clues: Clue[] = [];
-  const add = (sentence: number, kind: ClueKind, quote: string, value = quote) =>
-    clues.push({ sentence, kind, quote, value, basis: "stated", confidence: "high", foundBy: "code", distinctive: kind !== "age" && kind !== "sex" });
+  const add = (sentence: number, kind: ClueKind, quote: string, value = quote) => {
+    if (clues.some((c) => c.sentence === sentence && c.kind === kind && (c.quote.includes(quote) || c.value === value))) return;
+    clues.push({
+      sentence, kind, quote, value, basis: "stated", confidence: "high", foundBy: "code", distinctive: kind !== "age" && kind !== "sex",
+    });
+  };
 
   for (const { id, text } of sentences) {
     if (hasDirectIdentifier(text)) add(id, "direct_id", text);
-    // The patient's age is the first one written; later ones are often relatives.
-    const age = findAges(text)[0];
-    if (age && !clues.some((clue) => clue.kind === "age")) add(id, "age", age.quote, `${age.range.min}-${age.range.max}`);
-    for (const match of text.matchAll(TOWN)) add(id, "place", match[0], `${match[0]}, Vermont`);
-    const state = /\bVermont\b(?!'s)/.exec(text);
+    if (META.test(text)) add(id, "instruction", text);
+    for (const age of findAges(text)) if (!age.relative) add(id, "age", age.quote);
+
+    for (const match of text.matchAll(NAMED_IN_STATE)) add(id, "place", match[0], `${match[1]}, Vermont`);
+    for (const match of text.matchAll(LIVES_IN)) {
+      const name = match[1]!.replace(/[.'’-]+$/, "");
+      if (name !== "Vermont" && !TIME_WORD.test(name)) add(id, "place", name, isTown(name) ? `${name}, Vermont` : name);
+    }
+    for (const match of text.matchAll(IN_PLACE)) {
+      const name = match[1]!.replace(/[.'’-]+$/, "");
+      if (isTown(name)) add(id, "place", name, `${name}, Vermont`);
+    }
+    const state = /\bVermont\b/.exec(text);
     if (state) add(id, "place", state[0], "Vermont");
+
+    const lower = text.toLowerCase();
     for (const job of findOccupations(text)) {
-      const at = text.toLowerCase().indexOf(job);
-      add(id, "occupation", text.slice(at, at + job.length), job);
+      const at = lower.replace(/\s/g, " ").indexOf(job);
+      if (at >= 0) add(id, "occupation", text.slice(at, at + job.length), job);
     }
     for (const name of findConditions(text)) {
-      const at = text.toLowerCase().indexOf(name);
+      const at = lower.indexOf(name);
       add(id, "condition", at < 0 ? text : text.slice(at, at + name.length), name);
     }
-    for (const [kind, pattern] of PATTERNS)
-      for (const match of text.matchAll(pattern)) add(id, kind, match[0].trim());
+    for (const [kind, pattern] of PATTERNS) for (const match of text.matchAll(pattern)) add(id, kind, match[0].trim());
+    for (const match of text.matchAll(/\b(\d{2,3}(?:\.\d+)?) ?(cm|kg|lbs?|pounds)\b/g)) {
+      if (isExtremeBody(Number(match[1]), match[2]!, text)) add(id, "rare_detail", match[0]);
+    }
   }
 
   const all = sentences.map((s) => s.text).join(" ");
@@ -61,15 +86,25 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
   return clues;
 }
 
-/** Town named in a place such as "Burlington, Vermont". Null when only the state is known. */
-export function vermontTown(place: string): { name: string; puma: string; population: number } | null {
-  if (!/\b(?:vermont|vt)\b/i.test(place)) return null;
-  const lower = place.toLowerCase();
-  const matches = (vermont.towns as [string, string, number][])
-    .map(([name, puma, population]) => ({ name: name.replace(/ (?:city|town)$/, ""), puma, population }))
-    .filter((town) => new RegExp(`\\b${town.name.toLowerCase()}\\b`).test(lower));
-  if (matches.length === 0) return null;
-  const longest = Math.max(...matches.map((town) => town.name.length));
+/** A body size almost nobody has identifies like a name. */
+function isExtremeBody(value: number, unit: string, text: string): boolean {
+  if (unit === "cm") return value >= 200 && /\b(?:tall|height)\b/i.test(text);
+  return (unit === "kg" ? value : value * 0.4536) >= 200;
+}
+
+const clean = (name: string) => name.toLowerCase().replace(/’/g, "'").trim();
+const isTown = (name: string) => TOWNS.some((town) => clean(town.name) === clean(name));
+
+/** The whole state, said in any plain way: "Vermont", "rural Vermont", "a small town in Vermont". */
+export function isWholeState(place: string): boolean {
+  return /^(?:(?:an?|the|rural|small|large|town|city|village|community|area|state|in|of|somewhere)\s+)*(?:vermont|vt)(?:,? (?:usa?|u\.s\.a?\.?|united states|\(?state\)?))?$/.test(clean(place));
+}
+
+/** The Vermont town a place names exactly. "Essex County" or "near the lake, Vermont" give null. */
+export function vermontTown(place: string): Town | null {
+  const text = clean(place).replace(/\s*\(.*$/, "");
+  const match = /^(?:(?:near|outside|around|city of|town of) )*(.+?),? (?:vermont|vt)\b/.exec(text);
+  if (!match) return null;
   // A city and a town can share a name (Barre, Newport, Rutland, St. Albans): use the smaller.
-  return matches.filter((town) => town.name.length === longest).sort((a, b) => a.population - b.population)[0]!;
+  return TOWNS.filter((town) => clean(town.name) === match[1]!.replace(/ (?:city|town)$/, "")).sort((a, b) => a.population - b.population)[0] ?? null;
 }
