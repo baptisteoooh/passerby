@@ -13,7 +13,7 @@ const ROWS = vermont.rows as unknown as Row[];
 const PUMAS = vermont.pumas as Record<string, number>;
 
 export type Description = {
-  area: { type: "town"; name: string; puma: string; population: number } | { type: "vermont" } | { type: "us" };
+  area: { type: "town"; name: string; puma: string; population: number } | { type: "vermont" } | { type: "region" } | { type: "us" };
   age: AgeRange | null;
   sex: "female" | "male" | null;
   occupation: { codes: string[]; exact: boolean } | null;
@@ -40,6 +40,9 @@ const DESIGN = 1.5;
 /** Each multiplied share may be wrong by this factor; disease rates ignore age and place, so more. */
 const SHARE_SPREAD = Math.log(3);
 const DISEASE_SPREAD = Math.log(5);
+
+/** Any broad part of the country is counted as if it were New England, the smallest census division or close to it. */
+const REGION_SHARE = 0.045;
 
 type Filter = (row: Row) => boolean;
 
@@ -85,12 +88,17 @@ export function estimate(description: Description): Estimate {
   const sexCode = sex === "male" ? 1 : 2;
   const sexOk: Filter = sex ? (row) => row[2] === sexCode : () => true;
 
-  if (area.type === "us") {
+  if (area.type === "us" || area.type === "region") {
     const counts = sex === null ? national.male.map((n, i) => n + national.female[i]!) : national[sex];
     others = counts.reduce((sum, n, i) => (age && (i < Math.floor(age.min) || i > Math.floor(age.max)) ? sum : sum + n), 0);
     track("Age and sex, United States");
     // The app only ships job and family records for Vermont.
     if (occupation || twins) atMost = true;
+    if (area.type === "region") {
+      others *= REGION_SHARE;
+      variance += SHARE_SPREAD ** 2;
+      track("Broad region");
+    }
   } else {
     const inArea: Filter = area.type === "town" ? (row) => row[0] === area.puma : () => true;
     const base: Filter = (row) => inArea(row) && sexOk(row) && inAge(row);

@@ -28,7 +28,7 @@ const MALE = /\b(?:he|him|his|himself|man|male|boy|father|husband)\b/gi;
 export function surveyClues(sentences: Sentence[]): Clue[] {
   const clues: Clue[] = [];
   const add = (sentence: number, kind: ClueKind, quote: string, value = quote) =>
-    clues.push({ sentence, kind, quote, value, basis: "stated", confidence: "high", foundBy: "code" });
+    clues.push({ sentence, kind, quote, value, basis: "stated", confidence: "high", foundBy: "code", distinctive: kind !== "age" && kind !== "sex" });
 
   for (const { id, text } of sentences) {
     if (hasDirectIdentifier(text)) add(id, "direct_id", text);

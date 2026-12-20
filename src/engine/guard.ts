@@ -36,7 +36,7 @@ function withoutIdentifiers(text: string, quotes: string[]): string {
   return result;
 }
 
-const STARTERS = new Set(["a", "an", "the", "she", "he", "they", "her", "his", "this", "after", "before", "on", "in", "at", "day"]);
+const STARTERS = new Set(["a", "an", "the", "she", "he", "they", "her", "his", "this", "after", "before", "on", "in", "at", "day", "united", "states"]);
 
 /**
  * Reasons to refuse an edit; an empty list means the code found no damage.

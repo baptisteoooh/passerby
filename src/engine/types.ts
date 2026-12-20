@@ -17,6 +17,8 @@ export type Clue = {
   value: string;
   basis: "stated" | "inferred";
   confidence: "high" | "medium" | "low";
+  /** Sets the patient apart from most people of the same age and sex. */
+  distinctive: boolean;
   /** Who found it. Code clues cannot be hidden by a model. */
   foundBy: "code" | "model";
 };

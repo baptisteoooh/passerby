@@ -8,8 +8,9 @@ const startsWith = (...prefixes: string[]) =>
 /** Everyday words that really are as broad as the census group they point to. */
 const BROAD: [RegExp, string[]][] = [
   [/\b(?:health ?care|medical|hospital|clinical) (?:worker|professional|staff|provider|job|role)/, startsWith("MED-", "HLS-")],
-  [/\bhealth professional/, startsWith("MED-", "HLS-")],
-  [/\bfood[- ](?:related|service|industry|preparation)\b|\bworks? (?:in|with) food\b/, startsWith("EAT-", "7800", "7810", "7830", "7840", "7850", "7855")],
+  [/\bhealth professional|\bhealth ?care$|\b(?:in|the) health ?care\b/, startsWith("MED-", "HLS-")],
+  [/\bagricultur\w*\b|\bfarm (?:worker|work)\b|\bfarming\b/, ["0205", ...startsWith("FFF-")]],
+  [/\bfood[- ](?:related|service|industry|preparation|production)\b|\bworks? (?:in|with) food\b/, startsWith("EAT-", "7800", "7810", "7830", "7840", "7850", "7855")],
   [/\b(?:nurse)\b/, ["3255", "3256", "3258", "3500"]],
   [/\b(?:school ?teacher|teacher)\b/, ["2300", "2310", "2320", "2330", "2360"]],
   [/\b(?:educator|works? in education|education worker)\b/, startsWith("EDU-")],
@@ -56,7 +57,7 @@ export function matchOccupation(term: string): { codes: string[]; exact: boolean
   return null;
 }
 
-const JOB_CONTEXT = /(?:\byear[- ]old|\bworks? as|\bworked as|\bworking as|\bemployed as|\bjob as|\b(?:he|she|patient|they) (?:is|was|are)|\bretired|\bformer|\blocal)\s+(?:an?\s+)?((?:[\w-]+\s+){0,3}[\w-]+)/g;
+const JOB_CONTEXT = /(?:\byear[- ]old|\bworks? as|\bworked as|\bworking as|\bemployed as|\bjob as|\b(?:he|she|patient|they) (?:is|was|are)|\bretired|\bformer|\blocal)\s+(?:an?\s+)?(?=((?:[\w-]+\s+){0,3}[\w-]+))/g;
 
 /** The patient's job when the wording makes it clear. Clinicians named in passing are ignored. */
 export function findOccupations(text: string): string[] {

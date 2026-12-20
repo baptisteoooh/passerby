@@ -1,0 +1,305 @@
+import { assess, type Assessment, type Leak } from "./assess";
+import { checkEdit } from "./guard";
+import { ask, AttackOutput, DefenderOutput, GuardianOutput, ReaderOutput,
+  type AskResult, type FailureReason, type Model, type Role, type Usage } from "./model";
+import { PROMPTS } from "./prompts";
+import { redact, type Removal } from "./redact";
+import { joinSentences, splitSentences } from "./sentences";
+import { surveyClues } from "./survey";
+import type { AuthorArea, Clue, Fact, Sentence } from "./types";
+
+export type Verdict = "shareable_with_caution" | "needs_decision" | "do_not_share" | "not_verified";
+
+/** One proposed rewrite of one sentence and what the checks said about it. */
+export type Option = {
+  sentence: number;
+  round: number;
+  strength: "light" | "strong";
+  original: string;
+  text: string;
+  /** Empty when accepted. */
+  vetoes: { by: "code" | "model"; reason: string }[];
+};
+
+export type Round = { text: string; assessment: Assessment; clues: Clue[] };
+
+export type Result = {
+  verdict: Verdict;
+  /** Plain reasons behind the verdict. */
+  reasons: string[];
+  removals: Removal[];
+  original: string;
+  /** The exact text the verdict is about. */
+  text: string;
+  facts: Fact[];
+  options: Option[];
+  /** Round 0 is the note before any edit. */
+  rounds: Round[];
+  calls: { role: Role; usage: Usage }[];
+};
+
+export type Settings = {
+  author: AuthorArea;
+  /** Set to false only to measure what the clinical guardian changes. */
+  guardian?: boolean;
+  onProgress?: (step: string) => void;
+};
+
+export const MAX_CHARACTERS = 6000;
+/** Facts that cannot be told faithfully without their own words. */
+const FIXED_WORDING = ["diagnosis", "symptom", "medication", "allergy", "measurement", "procedure", "pregnancy"];
+/** Findings about the illness itself are not clues, however unusual. */
+const PURELY_CLINICAL = [...FIXED_WORDING, "timeline", "outcome"];
+const MAX_ATTACKS = 3;
+const MAX_DEFENSES = 2;
+
+class Stopped extends Error {
+  constructor(readonly role: Role, readonly reason: FailureReason) {
+    super(`${role}: ${reason}`);
+  }
+}
+
+export async function protect(note: string, model: Model, settings: Settings): Promise<Result> {
+  const { text: original, removals } = redact(note.trim());
+  if (original === "") throw new RangeError("The note is empty.");
+  if (original.length > MAX_CHARACTERS) throw new RangeError(`The note is longer than ${MAX_CHARACTERS} characters.`);
+
+  const source = splitSentences(original);
+  const current = new Map(source.map((sentence) => [sentence.id, sentence.text]));
+  const result: Result = {
+    verdict: "not_verified", reasons: [], removals, original, text: original, facts: [], options: [], rounds: [], calls: [],
+  };
+  const progress = settings.onProgress ?? (() => {});
+  const request = async <T>(role: Role, input: unknown, schema: Parameters<typeof ask<T>>[4]): Promise<T> => {
+    const reply: AskResult<T> = await ask(model, role, PROMPTS[role], input, schema, (r, usage) => result.calls.push({ role: r, usage }));
+    if (!reply.ok) throw new Stopped(role, reply.reason);
+    return reply.value;
+  };
+  const snapshot = (): Sentence[] => source.map((sentence) => ({ ...sentence, text: current.get(sentence.id)! }));
+
+  const attack = async (): Promise<Round> => {
+    const sentences = snapshot();
+    progress(result.rounds.length === 0 ? "Trying to recognize the patient" : "Attacking the new version");
+    const input = {
+      author_context: settings.author === "vermont" ? "The author's public profile shows they work in Vermont, United States." : "Nothing is known about where the author works.",
+      sentences: sentences.filter((s) => s.text !== "").map((s) => ({ sentence: s.id, text: s.text })),
+    };
+    const replies = await Promise.all([request("stranger", input, AttackOutput), request("acquaintance", input, AttackOutput)]);
+    const fromModel: Clue[] = replies.flatMap((reply) => reply.findings)
+      // A finding must rest on words that are really there.
+      .filter((finding) => finding.quote !== "" && current.get(finding.sentence)?.includes(finding.quote))
+      .map(({ attribute, ...finding }) => ({ ...finding, kind: attribute, foundBy: "model" as const }));
+    const fromCode = surveyClues(sentences.filter((s) => s.text !== ""));
+    // An attacker that sees nothing while plain rules see clues has not done its job.
+    if (fromModel.length === 0 && fromCode.length > 0) throw new Stopped("stranger", "invalid");
+    const clues = [...fromCode, ...fromModel];
+    return { text: joinSentences(sentences), clues, assessment: assess(clues, settings.author) };
+  };
+  /** Drops "rare details" that are really medical findings, then records the round. */
+  const record = (round: Round): Round => {
+    const clues = round.clues.filter((clue) => clue.kind !== "rare_detail" || !result.facts.some((fact) =>
+      fact.sentence === clue.sentence && PURELY_CLINICAL.includes(fact.category)
+      && (fact.quote.includes(clue.quote) || clue.quote.includes(fact.quote))));
+    const recorded = { ...round, clues, assessment: assess(clues, settings.author) };
+    result.rounds.push(recorded);
+    result.text = recorded.text;
+    return recorded;
+  };
+
+  try {
+    progress("Reading the clinical facts");
+    const [reading, firstRound] = await Promise.all([
+      request("reader", { sentences: source.map((s) => ({ sentence: s.id, text: s.text })) }, ReaderOutput),
+      attack(),
+    ]);
+    result.facts = reading.facts
+      .filter((fact) => fact.quote !== "" && source.find((s) => s.id === fact.sentence)?.text.includes(fact.quote))
+      // "Two days after the eclipse" dates the visit, it is not medicine.
+      .filter((fact) => fact.category !== "timeline" || !surveyClues(splitSentences(fact.quote)).some((clue) => clue.kind === "public_event"))
+      .map((fact, index) => ({
+        id: `fact-${index + 1}`,
+        sentence: fact.sentence,
+        quote: fact.quote,
+        category: fact.category,
+        essential: fact.necessity === "essential",
+        // Other facts, such as an exposure at work, can be reworded: the reviewer judges them.
+        mustKeep: !FIXED_WORDING.includes(fact.category) ? [] : fact.must_keep.filter((word) => word.trim() !== "" && fact.quote.toLowerCase().includes(word.toLowerCase())),
+      }));
+
+    let round = record(firstRound);
+    for (let defenses = 0; round.assessment.leaks.length > 0 && result.rounds.length < MAX_ATTACKS; ) {
+      const targets = leakingSentences(round.assessment.leaks, settings.author);
+      const stronger = targets.filter((id) => accepted(id, "strong").some((option) => option.text !== current.get(id)) && !isAtStrongest(id));
+      const toDefend = targets.filter((id) => !stronger.includes(id) && !lockedAfterTwoTries(id));
+      let changed = false;
+      if (toDefend.length > 0 && defenses < MAX_DEFENSES) {
+        defenses++;
+        await defend(toDefend, round.clues, defenses);
+        const choices = toDefend.map((id) => ({ id, light: accepted(id, "light", defenses)[0], strong: accepted(id, "strong", defenses)[0] }));
+        // Keep the light rewrites only if plain rules see nothing left to fix with them.
+        const trial = snapshot().map((s) => ({ ...s, text: choices.find((c) => c.id === s.id)?.light?.text ?? s.text }));
+        const lightIsEnough = assess(surveyClues(trial.filter((s) => s.text !== "")), settings.author).leaks.length === 0;
+        for (const { id, light, strong } of choices) {
+          const best = lightIsEnough ? light ?? strong : strong ?? light;
+          if (best && best.text !== current.get(id)) {
+            current.set(id, best.text);
+            changed = true;
+          }
+        }
+      }
+      for (const id of stronger) {
+        current.set(id, accepted(id, "strong").at(-1)!.text);
+        changed = true;
+      }
+      if (!changed) {
+        // Every rewrite was refused: try once more, telling the defender why.
+        if (toDefend.length > 0 && defenses < MAX_DEFENSES) continue;
+        break;
+      }
+      round = record(await attack());
+    }
+    decide(round.assessment);
+  } catch (error) {
+    if (!(error instanceof Stopped)) throw error;
+    result.verdict = "not_verified";
+    result.reasons = [`The ${error.role} check did not finish (${error.reason}). Nothing can be said about this text.`];
+    result.text = joinSentences(snapshot());
+  }
+  return result;
+
+  function accepted(id: number, strength: Option["strength"], round?: number): Option[] {
+    return result.options.filter((option) => option.sentence === id && option.strength === strength
+      && option.vetoes.length === 0 && (round === undefined || option.round === round));
+  }
+
+  function isAtStrongest(id: number): boolean {
+    return accepted(id, "strong").at(-1)?.text === current.get(id);
+  }
+
+  function lockedAfterTwoTries(id: number): boolean {
+    return new Set(result.options.filter((option) => option.sentence === id).map((option) => option.round)).size >= MAX_DEFENSES;
+  }
+
+  /** Rewrites always start from the original sentence, so small losses cannot add up. */
+  async function defend(ids: number[], clues: Clue[], round: number): Promise<void> {
+    progress("Rewriting the sentences that give the patient away");
+    const originals = new Map(source.map((sentence) => [sentence.id, sentence.text]));
+    const items = ids.map((id) => ({
+      sentence: id,
+      text: originals.get(id)!,
+      identifying_details: [...new Set([...(result.rounds[0]?.clues ?? []), ...clues]
+        .filter((clue) => clue.sentence === id && clue.kind !== "condition")
+        .map((clue) => `${clue.quote} (${clue.kind}: ${clue.value})`))],
+      clinical_facts: result.facts.filter((fact) => fact.sentence === id).map((fact) => fact.quote),
+      refused_before: result.options.filter((option) => option.sentence === id && option.vetoes.length > 0)
+        .map((option) => ({ text: option.text, problem: option.vetoes.map((veto) => veto.reason).join("; ") })),
+      still_recognizable: round > 1 && current.get(id) !== originals.get(id) ? current.get(id) : undefined,
+    }));
+    const reply = await request("defender", { items }, DefenderOutput);
+
+    const fresh: Option[] = [];
+    for (const id of ids) {
+      const edit = reply.edits.find((candidate) => candidate.sentence === id);
+      if (!edit) continue;
+      const sentenceText = originals.get(id)!;
+      const facts = result.facts.filter((fact) => fact.sentence === id);
+      const identifying = [...(result.rounds[0]?.clues ?? []), ...clues]
+        .filter((clue) => clue.sentence === id && clue.kind !== "condition" && clue.quote !== sentenceText
+          && !facts.some((fact) => overlaps(sentenceText, clue.quote, fact.quote)))
+        .map((clue) => clue.quote);
+      for (const strength of ["light", "strong"] as const) {
+        const text = edit[strength].trim();
+        const option: Option = { sentence: id, round, strength, original: sentenceText, text, vetoes: [] };
+        if (settings.guardian !== false) {
+          option.vetoes = checkEdit(sentenceText, text, facts, identifying).map((reason) => ({ by: "code", reason }));
+        }
+        fresh.push(option);
+      }
+    }
+    if (settings.guardian !== false) await review(fresh.filter((option) => option.vetoes.length === 0));
+    result.options.push(...fresh);
+  }
+
+  /** The reviewer is not told why the text was edited, so it cannot trade meaning for privacy. */
+  async function review(options: Option[]): Promise<void> {
+    if (options.length === 0) return;
+    progress("Checking that the medicine is intact");
+    const items = options.map((option, index) => ({
+      edit_id: `edit-${index + 1}`,
+      original: option.original,
+      edited: option.text === "" ? "(sentence removed)" : option.text,
+      facts: [
+        ...result.facts.filter((fact) => fact.sentence === option.sentence).map((fact) => ({ fact_id: fact.id, quote: fact.quote })),
+        { fact_id: "whole", quote: "any other clinical content of the sentence" },
+      ],
+    }));
+    const { reviews } = await request("guardian", { items }, GuardianOutput);
+    items.forEach((item, index) => {
+      for (const fact of item.facts) {
+        const verdict = reviews.find((review) => review.edit_id === item.edit_id && review.fact_id === fact.fact_id)?.verdict;
+        if (verdict === "preserved" || verdict === "acceptable_broader") continue;
+        const what = fact.fact_id === "whole" ? "clinical content" : `"${fact.quote}"`;
+        options[index]!.vetoes.push({ by: "model", reason: verdict ? `${verdict}: ${what}` : `no review of ${what}` });
+      }
+    });
+  }
+
+  function decide(assessment: Assessment): void {
+    if (assessment.leaks.length === 0) {
+      result.verdict = "shareable_with_caution";
+      result.reasons = [`At least ${Math.floor(assessment.stranger.low)} other people in ${assessment.stranger.area} may fit what is left.`];
+      return;
+    }
+    result.reasons = assessment.leaks.map((leak) => describe(leak, assessment));
+    const stillOpen = leakingSentences(assessment.leaks, settings.author).filter((id) => !heldByMedicine(id, assessment));
+    const direct = assessment.leaks.some((leak) => leak.type === "direct_identifier");
+    result.verdict = direct || stillOpen.length > 0 ? "do_not_share" : "needs_decision";
+    for (const id of stillOpen) {
+      const options = result.options.filter((option) => option.sentence === id);
+      if (options.length > 0 && options.every((option) => option.vetoes.length > 0)) {
+        result.reasons.push(`Every rewrite of sentence ${id} damaged a clinical fact, so it was left as it was.`);
+      }
+    }
+  }
+
+  /** True when every detail that still gives the patient away is itself an essential clinical fact. */
+  function heldByMedicine(id: number, assessment: Assessment): boolean {
+    const facts = result.facts.filter((fact) => fact.sentence === id && fact.essential);
+    return assessment.leaks.flatMap((leak) => leak.clues).filter((clue) => clue.sentence === id && isTarget(clue, settings.author))
+      .every((clue) => facts.some((fact) => fact.quote.includes(clue.quote) || clue.quote.includes(fact.quote)));
+  }
+}
+
+function overlaps(text: string, a: string, b: string): boolean {
+  const startA = text.indexOf(a);
+  const startB = text.indexOf(b);
+  return startA < startB + b.length && startB < startA + a.length;
+}
+
+/** Details worth rewriting. Sex, a decade of age and a state the author's profile already shows are left alone. */
+function isTarget(clue: Clue, author: AuthorArea): boolean {
+  if (clue.kind === "condition" || clue.kind === "sex") return false;
+  if (clue.kind === "age") return !/^\D*(\d+)\s*(?:-|–|to)\s*(\d+)/.test(clue.value) || isNarrow(clue.value);
+  if (clue.kind === "place" && author === "vermont" && /^(?:vermont|vt)\b[^,]*$/i.test(clue.value.trim())) return false;
+  return clue.distinctive || clue.kind === "place" || clue.kind === "direct_id" || clue.kind === "public_event";
+}
+
+function isNarrow(value: string): boolean {
+  const range = /(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)/.exec(value)!;
+  return Number(range[2]) - Number(range[1]) < 9;
+}
+
+function leakingSentences(leaks: Leak[], author: AuthorArea): number[] {
+  return [...new Set(leaks.flatMap((leak) => leak.clues).filter((clue) => isTarget(clue, author)).map((clue) => clue.sentence))].sort((a, b) => a - b);
+}
+
+function describe(leak: Leak, assessment: Assessment): string {
+  const quotes = [...new Set(leak.clues.map((clue) => `"${clue.quote}"`))].join(", ");
+  switch (leak.type) {
+    case "direct_identifier": return "A name, number or address is still in the text.";
+    case "public_event": return `People could look up this event: ${quotes}.`;
+    case "uncounted_detail": return `We have no statistic for: ${[...new Set(leak.clues.map((clue) => `"${clue.kind === "condition" ? clue.value : clue.quote}"`))].join(", ")}.`;
+    case "known_person": return `Someone who knows the patient could recognize them by: ${assessment.knownPerson.recognizesBy.join(", ")}.`;
+    case "small_group": return `Too few other people in ${assessment.stranger.area} may fit this description.`;
+  }
+}
