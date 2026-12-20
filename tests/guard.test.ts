@@ -1,0 +1,48 @@
+import { expect, test } from "vitest";
+import { checkEdit } from "../src/engine/guard";
+import type { Fact } from "../src/engine/types";
+
+const fact = (quote: string, ...mustKeep: string[]): Fact =>
+  ({ id: "f1", sentence: 1, quote, category: "diagnosis", essential: true, mustKeep });
+
+const dose = "We started pyridostigmine 60 mg three times daily in her left arm.";
+
+test("accepts a generalization that keeps the medicine", () => {
+  expect(checkEdit(
+    "A 43-year-old dental hygienist has myasthenia gravis.",
+    "A woman in her forties has myasthenia gravis.",
+    [fact("myasthenia gravis", "myasthenia gravis")], ["dental hygienist"],
+  )).toEqual([]);
+  expect(checkEdit(dose, "We started pyridostigmine 60 mg 3 times daily in her left arm.", [fact("pyridostigmine", "pyridostigmine")], [])).toEqual([]);
+});
+
+test.each([
+  ["a dose", dose, "We started pyridostigmine 600 mg three times daily in her left arm."],
+  ["a frequency", dose, "We started pyridostigmine 60 mg twice daily in her left arm."],
+  ["a side", dose, "We started pyridostigmine 60 mg three times daily in her right arm."],
+  ["a negation", "Chest CT showed no thymoma.", "Chest CT showed thymoma."],
+  ["a doubt", "Suspected lupus.", "Lupus."],
+  ["a delay", "Fever three days after the fall.", "Fever after the fall."],
+])("refuses an edit that changes %s", (_, original, edited) => {
+  expect(checkEdit(original, edited, [], [])).not.toEqual([]);
+});
+
+test("refuses to lose a word the fact needs, or the whole sentence", () => {
+  const voice = fact("her voice now faded by the last hymn", "voice");
+  const original = "She sings in her church choir, where her voice now faded by the last hymn.";
+  expect(checkEdit(original, "She is active in her community.", [voice], ["church choir"])).toEqual(['loses "voice"']);
+  expect(checkEdit(original, "", [voice], ["church choir"])).toHaveLength(1);
+  expect(checkEdit(original, "Her voice fades with prolonged use.", [voice], ["church choir"])).toEqual([]);
+});
+
+test("keeps children in their age group", () => {
+  const original = "A five-week-old boy had projectile vomiting.";
+  expect(checkEdit(original, "A young child had projectile vomiting.", [], [])).not.toEqual([]);
+  expect(checkEdit(original, "A patient had projectile vomiting.", [], [])).not.toEqual([]);
+  expect(checkEdit(original, "A one-to-two-month-old boy had projectile vomiting.", [], [])).toEqual([]);
+});
+
+test("refuses invented names and numbers", () => {
+  expect(checkEdit("She works at a bakery.", "She works at Lakeside Bakery.", [], ["a bakery"])).not.toEqual([]);
+  expect(checkEdit("She has children.", "She has 3 children.", [], [])).not.toEqual([]);
+});
