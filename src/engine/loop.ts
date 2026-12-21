@@ -99,12 +99,13 @@ export async function protect(note: string, model: Model, settings: Settings): P
     const fromCode = surveyClues(sentences.filter((s) => s.text !== ""));
     // An attacker that sees nothing while plain rules see clues has not done its job.
     if (fromModel.length === 0 && fromCode.some((clue) => clue.kind !== "sex" && clue.kind !== "age")) throw new Stopped("stranger", "invalid");
-    const clues = [...fromCode, ...fromModel];
+    // "No thymoma" says the patient does not have it.
+    const clues = [...fromCode, ...fromModel].filter((clue) => clue.kind !== "condition" || !isNegated(current.get(clue.sentence) ?? "", clue.quote));
     return { text: joinSentences(sentences), clues, assessment: assess(clues, settings.author) };
   };
   /** Drops "rare details" that are really medical findings, then records the round. */
   const record = (round: Round): Round => {
-    const clues = round.clues.filter((clue) => clue.kind !== "rare_detail" || clue.foundBy === "code" || BODY_SIZE.test(clue.quote)
+    const clues = round.clues.filter((clue) => clue.kind !== "rare_detail" || clue.foundBy === "code" || isBodySize(clue)
       || !result.facts.some((fact) => fact.sentence === clue.sentence && FIXED_WORDING.includes(fact.category) && fact.quote.includes(clue.quote)));
     const recorded = { ...round, clues, assessment: assess(clues, settings.author) };
     result.rounds.push(recorded);
@@ -212,7 +213,8 @@ export async function protect(note: string, model: Model, settings: Settings): P
       const facts = result.facts.filter((fact) => fact.sentence === id);
       const identifying = [...(result.rounds[0]?.clues ?? []), ...clues]
         .filter((clue) => clue.sentence === id && clue.kind !== "condition" && clue.quote !== sentenceText
-          && !facts.some((fact) => overlaps(sentenceText, clue.quote, fact.quote)))
+          // Only medicine that must be told in its own words protects a detail; a body size never does.
+          && (isBodySize(clue) || !facts.some((fact) => (fact.essential || FIXED_WORDING.includes(fact.category)) && overlaps(sentenceText, clue.quote, fact.quote))))
         .map((clue) => (clue.kind === "public_event" ? withItsDelay(sentenceText, clue.quote) : clue.quote));
       for (const strength of ["light", "strong"] as const) {
         const text = edit[strength].trim();
@@ -236,7 +238,8 @@ export async function protect(note: string, model: Model, settings: Settings): P
       original: option.original,
       edited: option.text === "" ? "(sentence removed)" : option.text,
       facts: [
-        ...result.facts.filter((fact) => fact.sentence === option.sentence).map((fact) => ({ fact_id: fact.id, quote: fact.quote })),
+        // Age groups are checked by code; an adult's exact age is not medicine.
+        ...result.facts.filter((fact) => fact.sentence === option.sentence && !(fact.category === "patient_age" && !fact.essential)).map((fact) => ({ fact_id: fact.id, quote: fact.quote })),
         { fact_id: "whole", quote: "any other clinical content of the sentence" },
       ],
     }));
@@ -260,7 +263,7 @@ export async function protect(note: string, model: Model, settings: Settings): P
       return;
     }
     // Neither the clinical reader nor the attackers said anything about these: a person has to read them.
-    const ignored = snapshot().filter((s) => s.text !== "" && !result.facts.some((fact) => fact.sentence === s.id) && !clues.some((clue) => clue.sentence === s.id));
+    const ignored = snapshot().filter((s) => s.text !== "" && !isPlainQuestion(s.text) && !result.facts.some((fact) => fact.sentence === s.id) && !clues.some((clue) => clue.sentence === s.id));
     const unread = ignored.map((s) => `No check had anything to say about this sentence, so read it yourself: "${s.text}"`);
     if (assessment.leaks.length === 0 && unread.length > 0) {
       result.verdict = "needs_decision";
@@ -324,6 +327,22 @@ function locate(quote: string, sentence: number, sentences: Sentence[]): { sente
   const shared = (text: string) => words.filter((word) => plain(text).includes(word)).length;
   const best = ordered.reduce((a, b) => (shared(b.text) > shared(a.text) ? b : a));
   return words.length > 0 && shared(best.text) / words.length >= 0.5 ? { sentence: best.id, quote: best.text } : null;
+}
+
+const NEGATED_BEFORE = /\b(?:no|not|without|negative for|free of|ruled out|excluded|denies|denied|no evidence of|no sign of|no history of)\b(?:[\s,]+(?:or\s+)?[\w-]+){0,4}[\s,]*$/i;
+const NEGATED_AFTER = /^[\s\w-]{0,20}?\b(?:was|were|is|are)\s+(?:ruled out|excluded|absent|negative)\b/i;
+
+export function isNegated(text: string, quote: string): boolean {
+  const at = text.indexOf(quote);
+  return at >= 0 && (NEGATED_BEFORE.test(text.slice(0, at)) || NEGATED_AFTER.test(text.slice(at + quote.length)));
+}
+
+const isBodySize = (clue: Clue) => clue.kind === "rare_detail" && BODY_SIZE.test(clue.quote);
+
+/** A question to colleagues, or a short remark, with no name, number or place in it. */
+function isPlainQuestion(text: string): boolean {
+  const plainWords = !/\d/.test(text) && !/\s[A-Z][a-z]/.test(text.trim().slice(1));
+  return plainWords && (text.trim().endsWith("?") || text.trim().split(/\s+/).length <= 5);
 }
 
 /** "two days after the eclipse" goes away as a whole with the event. */

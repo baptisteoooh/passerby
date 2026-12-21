@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { protect } from "../src/engine/loop";
+import { isNegated, protect } from "../src/engine/loop";
 import type { Model, ModelReply, ModelRequest, Role } from "../src/engine/model";
 
 const usage = { inputTokens: 10, outputTokens: 10 };
@@ -177,4 +177,17 @@ test("a sentence nobody commented on is left to a person", async () => {
   const result = await protect("A woman in her forties had a cough. The whale beside the road is copper.", scripted({}).model, here);
   expect(result.verdict).toBe("needs_decision");
   expect(result.reasons[0]).toContain("whale");
+});
+
+test("a disease the patient does not have is not a clue", () => {
+  expect(isNegated("Chest CT showed no thymoma.", "thymoma")).toBe(true);
+  expect(isNegated("No fever, rash or thymoma.", "thymoma")).toBe(true);
+  expect(isNegated("Lyme disease was ruled out.", "Lyme disease")).toBe(true);
+  expect(isNegated("She has myasthenia gravis.", "myasthenia gravis")).toBe(false);
+});
+
+test("a plain question to colleagues needs no human reading", async () => {
+  const reader = () => json({ facts: [{ sentence: 1, quote: "cough", category: "symptom", necessity: "essential", must_keep: ["cough"] }] });
+  const result = await protect("A woman in her forties had a cough. How would you treat it?", scripted({ reader }).model, here);
+  expect(result.verdict).toBe("shareable_with_caution");
 });

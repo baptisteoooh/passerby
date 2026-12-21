@@ -16,8 +16,8 @@ const SIDE = /\b(?:left|right|bilateral|unilateral)\b/g;
 // "may" only in lower case: May is a month.
 const DOUBT = /\b(?:[Pp]ossibl[ey]|[Pp]robabl[ey]|[Ss]uspected|[Ll]ikely|[Pp]resumed|may|might|[Uu]ncertain)\b/;
 const COMPARATORS: [RegExp, string][] = [
-  [/(?:<|≤|\b(?:below|under|less than|fewer than|at most|up to)\b)/g, "<"],
-  [/(?:>|≥|\b(?:above|over|more than|greater than|at least|exceeding)\b)/g, ">"],
+  [/(?:<|≤|\b(?:below|under|less than|fewer than|at most|up to)\b)(?=\s*(?:about\s+)?\d)/g, "<"],
+  [/(?:>|≥|\b(?:above|over|more than|greater than|at least|exceeding)\b)(?=\s*(?:about\s+)?\d)/g, ">"],
 ];
 /** An edit that swaps one side for the other reverses the meaning. */
 const OPPOSITES: [RegExp, RegExp][] = [
@@ -49,6 +49,8 @@ function normalize(text: string): string {
 const MEASURE = new RegExp(`\\d+(?:[.,/]\\d+)*(?:\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?)?(?:[\\s-]*${UNIT}(?![a-zµμ])|(?![a-z]))`, "g");
 const tidy = (measure: string) => measure.replace(/[\s-]+/g, " ").replace(/ ?(\/|per) ?/g, "/")
   .replace(/\b(week|day|month|year|hour|minute|second|unit|tablet|dose)s\b/g, "$1").trim();
+/** A bare number, or a number of hours, days, weeks, months or years. */
+const TIME_OR_COUNT = /^[\d.,]+(?:\s*(?:-|–|to)\s*[\d.]+)?(?: (?:second|hour|hr|h|minute|min|day|week|month|year))?$/;
 const measures = (normalized: string) => [...normalized.matchAll(MEASURE)].map((m) => tidy(m[0]));
 
 const stem = (word: string) => word.replace(/(?:es|s|ed|ing)$/, "").slice(0, 7);
@@ -112,14 +114,18 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
   const reasons: string[] = [];
   const before = normalize(withoutIdentifiers(original, identifying));
   const after = normalize(withoutIdentifiers(edited, []));
-  const oldMeasures = measures(before);
+  // Doses and lab values always count. Plain numbers and durations count only inside a clinical fact:
+  // "a mother of three" or "three weeks away" may be broadened.
+  const inFacts = facts.flatMap((fact) => measures(normalize(fact.quote)));
+  const oldMeasures = measures(before).filter((m) => !TIME_OR_COUNT.test(m) || inFacts.includes(m));
   if (edited.trim() === "") {
     if (facts.length > 0) return [`would delete the clinical fact "${facts[0]!.quote}"`];
     return oldMeasures.length > 0 ? [`would delete the value "${oldMeasures[0]}"`] : [];
   }
 
   const everything = normalize(edited);
-  for (const fact of facts) {
+  // A fact that is itself an identifying detail ("231 cm tall") may be broadened: the model reviewer judges it.
+  for (const fact of facts.filter((f) => !identifying.some((quote) => f.quote.includes(quote) || quote.includes(f.quote)))) {
     const lost = fact.mustKeep.find((word) => !everything.includes(normalize(word)));
     if (lost) reasons.push(`loses "${lost}"`);
   }
@@ -132,7 +138,7 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
   if (found(before, NEGATION).length !== found(after, NEGATION).length) reasons.push("changes a negation");
   if (!sameItems(found(before, SIDE), found(after, SIDE))) reasons.push("changes the side of the body");
   if (DOUBT.test(withoutIdentifiers(original, identifying)) !== DOUBT.test(edited)) reasons.push("changes how certain a finding is");
-  if (COMPARATORS.some(([pattern]) => oldMeasures.length > 0 && found(before, pattern).length !== found(after, pattern).length)) reasons.push("changes a limit such as above or below");
+  if (COMPARATORS.some(([pattern]) => found(before, pattern).length !== found(after, pattern).length)) reasons.push("changes a limit such as above or below");
   for (const [one, other] of OPPOSITES) {
     const reversed = [[one, other], [other, one]].some(([was, now]) => was!.test(before) && !now!.test(before) && now!.test(after));
     if (reversed) reasons.push(`reverses "${(one.exec(after) ?? other.exec(after))![0]}"`);

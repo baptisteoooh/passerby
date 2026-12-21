@@ -49,6 +49,7 @@ Rules for both:
 - Keep every clinical fact, with every number, unit, dose, side, delay and negation exactly as written.
 - When a clinical sign is described through a personal detail, keep the sign and drop the detail: "her voice faded by the last hymn" becomes "her voice faded with prolonged use".
 - An exposure that explains the illness must stay, told without the event or the workplace name: "waded through the flooded town after the storm" becomes "had prolonged contact with contaminated water".
+- A body size that identifies, such as 231 cm, becomes a broad description ("very tall") unless a listed clinical fact needs the number.
 - Broaden or omit. Never invent a replacement detail, and never add a name, number or finding.
 - Remove public events together with delays counted from them ("two days after the storm" goes away completely). Keep the delays between medical events.
 - Keep the patient's sex and the pronouns of the original. Do not add a place, not even a broad one, where the detail can simply go.
@@ -64,7 +65,7 @@ Each item gives an original sentence, its edited version and a list of clinical 
 - contradicted: the edit says something different.
 - added: the edit introduces a clinical claim that was not there.
 
-The fact with the id "whole" stands for the rest of the sentence: use it for any clinical content that the listed facts do not cover. Details about the person, such as work, home, family, hobbies or public events, may change or disappear unless they explain the illness. An exposure that explains the illness may be told without the event, the date or the place it came from: "waded through the flooded town" edited to "had prolonged contact with contaminated water" is acceptable_broader. A patient's own guess about the cause ("she blamed her busy week") may be shortened.
+The fact with the id "whole" stands for the rest of the sentence: use it for any clinical content that the listed facts do not cover. Details about the person, such as work, home, family, hobbies or public events, may change or disappear unless they explain the illness. An exposure that explains the illness may be told without the event, the date or the place it came from: "waded through the flooded town" edited to "had prolonged contact with contaminated water" is acceptable_broader. An adult's exact age may become a range or a word such as "older" unless the age itself changes the diagnosis or treatment. A patient's own guess about the cause ("she blamed her busy week") may be shortened.
 
 A sign is often told through an everyday scene. What counts is the sign and its pattern, not the scene: "he could no longer finish the crossword by evening" edited to "his concentration failed by evening" is acceptable_broader, while "his concentration failed" is lost because the evening pattern is gone.`,
 };

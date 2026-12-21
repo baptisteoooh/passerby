@@ -24,7 +24,8 @@ test.each([
   ["a doubt", "Suspected lupus.", "Lupus."],
   ["a delay", "Fever three days after the fall.", "Fever after the fall."],
 ])("refuses an edit that changes %s", (_, original, edited) => {
-  expect(checkEdit(original, edited, [], [])).not.toEqual([]);
+  const all = { id: "f", sentence: 1, quote: original, category: "symptom", essential: true, mustKeep: [] };
+  expect(checkEdit(original, edited, [all], [])).not.toEqual([]);
 });
 
 test("refuses to lose a word the fact needs, or the whole sentence", () => {
@@ -57,4 +58,16 @@ test.each([
   ["a deleted value", "Potassium was 2.9 mmol/L.", ""],
 ])("red team: refuses %s", (_, original, edited) => {
   expect(checkEdit(original, edited, [], [])).not.toEqual([]);
+});
+
+test("words that only look like limits or values are not vetoed", () => {
+  expect(checkEdit("He came home from over there.", "He came home.", [], ["over there"])).toEqual([]);
+  expect(checkEdit("He is 231 cm tall.", "He is very tall.", [{ id: "f", sentence: 1, quote: "231 cm tall", category: "measurement", essential: false, mustKeep: ["cm"] }], ["231 cm tall"])).toEqual([]);
+});
+
+test("plain counts outside the medicine may be broadened, doses may not", () => {
+  expect(checkEdit("A mother of three gave birth.", "A mother gave birth.", [], [])).toEqual([]);
+  expect(checkEdit("Potassium was 2.9 mmol/L.", "Potassium was low.", [], [])).not.toEqual([]);
+  const symptom: any = { id: "f", sentence: 1, quote: "three weeks of cough", category: "symptom", essential: true, mustKeep: [] };
+  expect(checkEdit("She had three weeks of cough.", "She had a cough.", [symptom], [])).not.toEqual([]);
 });
