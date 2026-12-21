@@ -56,7 +56,20 @@ export const GuardianOutput = z.object({
   })),
 });
 
-const MAX_TOKENS: Record<Role, number> = { reader: 8000, stranger: 6000, acquaintance: 6000, defender: 8000, guardian: 5000 };
+export const ROLES: Role[] = ["reader", "stranger", "acquaintance", "defender", "guardian"];
+export const MAX_TOKENS: Record<Role, number> = { reader: 8000, stranger: 6000, acquaintance: 6000, defender: 8000, guardian: 5000 };
+export const OUTPUTS: Record<Role, z.ZodType> = {
+  reader: ReaderOutput, stranger: AttackOutput, acquaintance: AttackOutput, defender: DefenderOutput, guardian: GuardianOutput,
+};
+
+/** The JSON Schema sent to the API for an output type. */
+export function jsonSchema(output: z.ZodType): Record<string, unknown> {
+  const { $schema: _, ...schema } = z.toJSONSchema(output, {
+    // The API answers 400 to numeric limits, which zod adds to every integer.
+    override: ({ jsonSchema }) => { delete jsonSchema.minimum; delete jsonSchema.maximum; },
+  }) as Record<string, unknown>;
+  return schema;
+}
 
 export type AskResult<T> = { ok: true; value: T } | { ok: false; reason: FailureReason };
 
@@ -65,11 +78,7 @@ export async function ask<T>(
   model: Model, role: Role, system: string, input: unknown, output: z.ZodType<T>,
   onUsage: (role: Role, usage: Usage) => void,
 ): Promise<AskResult<T>> {
-  const { $schema: _, ...schema } = z.toJSONSchema(output, {
-    // The API answers 400 to numeric limits, which zod adds to every integer.
-    override: ({ jsonSchema }) => { delete jsonSchema.minimum; delete jsonSchema.maximum; },
-  }) as Record<string, unknown>;
-  const request = { role, system, input: JSON.stringify(input), schema, maxTokens: MAX_TOKENS[role] };
+  const request = { role, system, input: JSON.stringify(input), schema: jsonSchema(output), maxTokens: MAX_TOKENS[role] };
   let reply = await model.complete(request);
   if (reply.usage) onUsage(role, reply.usage);
   if (!reply.ok && reply.reason === "truncated") {
