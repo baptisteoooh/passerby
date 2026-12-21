@@ -23,7 +23,7 @@ function scripted(script: Script) {
     reader: () => json({ facts: [] }),
     stranger: attackWith(finding(1, "woman", "sex", "female", false)),
     acquaintance: attackWith(finding(1, "woman", "sex", "female", false)),
-    defender: (input) => json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: item.text, strong: item.text })) }),
+    defender: (input) => json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: item.text, strong: item.text, kept_on_purpose: [] })) }),
     guardian: approveAll,
   };
   const model: Model = {
@@ -47,7 +47,7 @@ test("a harmless note passes without any rewrite", async () => {
 
 const NOTE = "A 43-year-old woman works as a dental hygienist and has twin boys. She took ibuprofen 200 mg.";
 const defend = (light: string, strong: string) => (input: any) =>
-  json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light, strong })) });
+  json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light, strong, kept_on_purpose: [] })) });
 
 test("rewrites, attacks again, and judges the final text only", async () => {
   const { model } = scripted({ reader: readIbuprofen, defender: defend("A woman in her forties works in health care.", "A woman in her forties is employed.") });
@@ -105,7 +105,7 @@ test("an endless leak stops the loop", async () => {
   let version = 0;
   const { model, calls } = scripted({
     stranger: (input) => json({ findings: [finding(1, input.sentences[0].text.split(" ")[0], "rare_detail")] }),
-    defender: (input) => json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: `Patient ${"again ".repeat(++version)}`, strong: `Patient ${"more ".repeat(++version)}` })) }),
+    defender: (input) => json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: `Patient ${"again ".repeat(++version)}`, strong: `Patient ${"more ".repeat(++version)}`, kept_on_purpose: [] })) }),
   });
   const result = await protect("Someone came in.", model, here);
   expect(result.verdict).toBe("do_not_share");
@@ -142,7 +142,7 @@ test("after a refusal the defender gets one more try with the reason", async () 
       tries++;
       const seen = input.items[0].refused_before.length;
       const text = seen === 0 ? "A woman." : "A woman in her forties is employed.";
-      return json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: text, strong: text })) });
+      return json({ edits: input.items.map((item: any) => ({ sentence: item.sentence, light: text, strong: text, kept_on_purpose: [] })) });
     },
     guardian: (input) => json({
       reviews: input.items.flatMap((item: any) => item.facts.map((fact: any) => ({
@@ -190,4 +190,11 @@ test("a plain question to colleagues needs no human reading", async () => {
   const reader = () => json({ facts: [{ sentence: 1, quote: "cough", category: "symptom", necessity: "essential", must_keep: ["cough"] }] });
   const result = await protect("A woman in her forties had a cough. How would you treat it?", scripted({ reader }).model, here);
   expect(result.verdict).toBe("shareable_with_caution");
+});
+
+test("ordinary details that add up to one person are a leak", async () => {
+  const note = "A man in his seventies has Parkinson disease. He was widowed this year, joined a dance group and has a son.";
+  const clues = attackWith(finding(2, "widowed this year", "family", "widowed", false), finding(2, "joined a dance group", "community", "dance group", false), finding(2, "this year", "date", "this year", false));
+  const result = await protect(note, scripted({ stranger: clues, acquaintance: clues }).model, here);
+  expect(result.verdict).not.toBe("shareable_with_caution");
 });

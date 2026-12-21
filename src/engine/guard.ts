@@ -1,4 +1,4 @@
-import { ageGroup, findAges } from "./ages";
+import { findAges, type AgeRange } from "./ages";
 import type { Fact } from "./types";
 
 /**
@@ -96,6 +96,10 @@ function missingFrom(a: string[], b: string[]): string[] {
 const sameItems = (a: string[], b: string[]) => a.length === b.length && missingFrom(a, b).length === 0;
 const found = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[0]);
 
+/** Newborn, infant, child and adult limits, in years. */
+const CHILD_LIMITS = [28 / 365, 60 / 365, 1, 2, 12, 18];
+const contains = (wide: AgeRange, real: AgeRange) => wide.min <= real.min + 1e-6 && wide.max >= real.max - 1e-6;
+
 /** Removes wording that only identifies the patient, so that losing it is not a clinical loss. */
 function withoutIdentifiers(text: string, quotes: string[]): string {
   let result = text;
@@ -113,7 +117,8 @@ const STARTERS = new Set(["a", "an", "the", "she", "he", "they", "her", "his", "
 export function checkEdit(original: string, edited: string, facts: Fact[], identifying: string[]): string[] {
   const reasons: string[] = [];
   const before = normalize(withoutIdentifiers(original, identifying));
-  const after = normalize(withoutIdentifiers(edited, []));
+  // The same identifying words may stay in the edit; they are ignored on both sides.
+  const after = normalize(withoutIdentifiers(edited, identifying));
   // Doses and lab values always count. Plain numbers and durations count only inside a clinical fact:
   // "a mother of three" or "three weeks away" may be broadened.
   const inFacts = facts.flatMap((fact) => measures(normalize(fact.quote)));
@@ -148,13 +153,17 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
     if (moved) reasons.push(`attaches "${moved}" to another finding`);
   }
 
-  const oldAges = findAges(original).filter((age) => !age.relative);
-  const newAges = findAges(edited).filter((age) => !age.relative);
-  const oldGroups = oldAges.map((age) => ageGroup(age.range));
+  // An age may become a range that holds the true value and stays on one side of the
+  // limits that change care for children; it is never removed without a replacement.
+  const oldAges = findAges(original).filter((age) => !age.relative).map((age) => age.range);
+  const newAges = findAges(edited).filter((age) => !age.relative).map((age) => age.range);
   if (oldAges.length > 0) {
-    if (newAges.some((age) => !oldGroups.includes(ageGroup(age.range)))) reasons.push("moves the patient to another age group");
-    const matters = oldAges.find((age) => age.range.min < 18 || age.range.min >= 65);
-    if (matters && !newAges.some((age) => ageGroup(age.range) === ageGroup(matters.range))) reasons.push("removes an age that matters clinically");
+    if (newAges.length === 0) reasons.push("removes the patient's age without a broader one");
+    else if (!newAges.some((age) => oldAges.some((old) => contains(age, old)))) reasons.push("gives an age range that does not hold the real age");
+    else if (newAges.some((age) => CHILD_LIMITS.some((limit) => age.min < limit - 1e-6 && age.max > limit + 1e-6))) reasons.push("crosses an age limit that changes care for children");
+  }
+  if (/\b(?:they|their|them|theirs)\b/i.test(edited) && !/\b(?:they|their|them|theirs)\b/i.test(original) && /\b(?:he|she|his|her)\b/i.test(original)) {
+    reasons.push("changes the patient's pronouns");
   }
 
   const source = original.toLowerCase();

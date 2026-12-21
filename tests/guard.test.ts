@@ -40,7 +40,9 @@ test("keeps children in their age group", () => {
   const original = "A five-week-old boy had projectile vomiting.";
   expect(checkEdit(original, "A young child had projectile vomiting.", [], [])).not.toEqual([]);
   expect(checkEdit(original, "A patient had projectile vomiting.", [], [])).not.toEqual([]);
-  expect(checkEdit(original, "A one-to-two-month-old boy had projectile vomiting.", [], [])).toEqual([]);
+  expect(checkEdit(original, "A four-to-six-week-old boy had projectile vomiting.", [], [])).toEqual([]);
+  // One to two months crosses 60 days, a limit that changes care.
+  expect(checkEdit(original, "A one-to-two-month-old boy had projectile vomiting.", [], [])).not.toEqual([]);
 });
 
 test("refuses invented names and numbers", () => {
@@ -70,4 +72,16 @@ test("plain counts outside the medicine may be broadened, doses may not", () => 
   expect(checkEdit("Potassium was 2.9 mmol/L.", "Potassium was low.", [], [])).not.toEqual([]);
   const symptom: any = { id: "f", sentence: 1, quote: "three weeks of cough", category: "symptom", essential: true, mustKeep: [] };
   expect(checkEdit("She had three weeks of cough.", "She had a cough.", [symptom], [])).not.toEqual([]);
+});
+
+test("identifying words kept as they were do not count as a new side", () => {
+  const injury = "missing the tips of two fingers on the left hand";
+  expect(checkEdit(`He is ${injury} from an old evaporator accident.`, `He is ${injury} from an old injury.`, [], [injury, "evaporator accident"])).toEqual([]);
+});
+
+test("ages: a range must hold the real age, and the age never just disappears", () => {
+  expect(checkEdit("A 61-year-old man has alkaptonuria.", "A man in his sixties has alkaptonuria.", [], [])).toEqual([]);
+  expect(checkEdit("A 19-year-old man fell.", "A man in his twenties fell.", [], [])).not.toEqual([]);
+  expect(checkEdit("A 36-year-old woman fell.", "A woman fell.", [], [])).not.toEqual([]);
+  expect(checkEdit("He fell.", "They fell.", [], [])).not.toEqual([]);
 });

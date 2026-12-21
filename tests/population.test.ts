@@ -47,6 +47,7 @@ test("jobs map to census groups, and shared groups are only upper limits", () =>
   expect(matchOccupation("healthcare worker")!.length).toBeGreaterThan(50);
   expect(matchOccupation("works in health care")!.length).toBeGreaterThan(50);
   expect(matchOccupation("works in agriculture")!).toContain("0205");
+  expect(matchOccupation("works in education administration")).toContain("0230");
   expect(matchOccupation("beekeeper")).toBeNull();
 });
 

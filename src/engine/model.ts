@@ -45,7 +45,7 @@ export const AttackOutput = z.object({
 });
 
 export const DefenderOutput = z.object({
-  edits: z.array(z.object({ sentence, light: text, strong: text })),
+  edits: z.array(z.object({ sentence, light: text, strong: text, kept_on_purpose: z.array(text) })),
 });
 
 export const GuardianOutput = z.object({

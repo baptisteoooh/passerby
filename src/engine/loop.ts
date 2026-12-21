@@ -18,6 +18,8 @@ export type Option = {
   strength: "light" | "strong";
   original: string;
   text: string;
+  /** Identifying details the defender kept because the medicine needs them. */
+  keptOnPurpose: string[];
   /** Empty when accepted. */
   vetoes: { by: "code" | "model"; reason: string }[];
 };
@@ -203,7 +205,7 @@ export async function protect(note: string, model: Model, settings: Settings): P
         .map((option) => ({ text: option.text, problem: option.vetoes.map((veto) => veto.reason).join("; ") })),
       still_recognizable: round > 1 && current.get(id) !== originals.get(id) ? current.get(id) : undefined,
     }));
-    const reply = await request("defender", { items }, DefenderOutput);
+    const reply = await request("defender", { note: joinSentences(snapshot()), items }, DefenderOutput);
 
     const fresh: Option[] = [];
     for (const id of ids) {
@@ -218,7 +220,7 @@ export async function protect(note: string, model: Model, settings: Settings): P
         .map((clue) => (clue.kind === "public_event" ? withItsDelay(sentenceText, clue.quote) : clue.quote));
       for (const strength of ["light", "strong"] as const) {
         const text = edit[strength].trim();
-        const option: Option = { sentence: id, round, strength, original: sentenceText, text, vetoes: [] };
+        const option: Option = { sentence: id, round, strength, original: sentenceText, text, keptOnPurpose: edit.kept_on_purpose.filter((q) => q.trim() !== ""), vetoes: [] };
         if (settings.guardian !== false) {
           option.vetoes = checkEdit(sentenceText, text, facts, identifying).map((reason) => ({ by: "code", reason }));
         }
@@ -272,23 +274,36 @@ export async function protect(note: string, model: Model, settings: Settings): P
     }
     if (assessment.leaks.length === 0) {
       result.verdict = "shareable_with_caution";
-      result.reasons = [`At least ${Math.floor(assessment.stranger.low)} other people in ${assessment.stranger.area} may fit what is left.`];
+      result.reasons = [`At least ${Math.floor(assessment.stranger.low).toLocaleString("en-US")} other people in ${assessment.stranger.area} could match this note.`];
       return;
     }
-    result.reasons = [...assessment.leaks.map((leak) => describe(leak, assessment)), ...unread];
+    result.reasons = [...assessment.leaks.map((leak) => describe(leak, assessment, result.text)), ...unread];
     const stillOpen = leakingSentences(assessment.leaks, settings.author).filter((id) => !heldByMedicine(id, assessment));
     const direct = assessment.leaks.some((leak) => leak.type === "direct_identifier");
     result.verdict = direct || stillOpen.length > 0 ? "do_not_share" : "needs_decision";
     for (const id of stillOpen) {
       const options = result.options.filter((option) => option.sentence === id);
-      if (options.length > 0 && options.every((option) => option.vetoes.length > 0)) {
-        result.reasons.push(`Every rewrite of sentence ${id} damaged a clinical fact, so it was left as it was.`);
-      }
+
     }
   }
 
-  /** True when every detail that still gives the patient away is itself an essential clinical fact. */
+  /**
+   * True when what still gives the patient away is medicine: every detail sits inside an essential
+   * clinical fact, or every rewrite of the sentence was refused because it damaged the medicine.
+   */
   function heldByMedicine(id: number, assessment: Assessment): boolean {
+    const kept = assessment.leaks.flatMap((leak) => leak.clues).filter((clue) => clue.sentence === id && isTarget(clue, settings.author));
+    const now = result.options.find((option) => option.sentence === id && option.vetoes.length === 0 && option.text === current.get(id));
+    const onPurpose = (now?.keptOnPurpose ?? []).map((q) => q.toLowerCase());
+    if (kept.length > 0 && kept.every((clue) => onPurpose.some((q) => q.includes(clue.quote.toLowerCase()) || clue.quote.toLowerCase().includes(q)))) {
+      result.reasons.push(`Kept on purpose: ${quoteList(kept.map((clue) => clue.quote), result.text)}. The medicine or your question needs it, so a person has to decide.`);
+      return true;
+    }
+    const tried = result.options.filter((option) => option.sentence === id);
+    if (tried.length > 0 && tried.every((option) => option.vetoes.length > 0)) {
+      result.reasons.push(`Kept on purpose: ${quoteList(kept.map((clue) => clue.quote), result.text)}. Every rewrite we tried damaged the medicine, so a person has to decide.`);
+      return true;
+    }
     const facts = result.facts.filter((fact) => fact.sentence === id && fact.essential);
     return assessment.leaks.flatMap((leak) => leak.clues).filter((clue) => clue.sentence === id && isTarget(clue, settings.author))
       .every((clue) => facts.some((fact) => fact.quote.includes(clue.quote)));
@@ -339,10 +354,10 @@ export function isNegated(text: string, quote: string): boolean {
 
 const isBodySize = (clue: Clue) => clue.kind === "rare_detail" && BODY_SIZE.test(clue.quote);
 
-/** A question to colleagues, or a short remark, with no name, number or place in it. */
+/** A question to colleagues, or a short remark about the patient, with no name, number or place in it. */
 function isPlainQuestion(text: string): boolean {
   const plainWords = !/\d/.test(text) && !/\s[A-Z][a-z]/.test(text.trim().slice(1));
-  return plainWords && (text.trim().endsWith("?") || text.trim().split(/\s+/).length <= 5);
+  return plainWords && (text.trim().endsWith("?") || (text.trim().split(/\s+/).length <= 7 && /^(?:she|he|the patient)\b/i.test(text.trim())));
 }
 
 /** "two days after the eclipse" goes away as a whole with the event. */
@@ -353,17 +368,30 @@ function withItsDelay(text: string, event: string): string {
 }
 
 function leakingSentences(leaks: Leak[], author: AuthorArea): number[] {
-  return [...new Set(leaks.flatMap((leak) => leak.clues).filter((clue) => isTarget(clue, author)).map((clue) => clue.sentence))].sort((a, b) => a - b);
+  return [...new Set(leaks.flatMap((leak) => leak.clues.filter((clue) => isTarget(clue, author) || (leak.type === "known_person" && clue.kind !== "age" && clue.kind !== "sex"))).map((clue) => clue.sentence))].sort((a, b) => a - b);
 }
 
-function describe(leak: Leak, assessment: Assessment): string {
-  const quotes = [...new Set(leak.clues.map((clue) => `"${clue.quote}"`))].join(", ");
+/** Quotes still in the text, without repeats or quotes inside longer ones. */
+function quoteList(quotes: string[], text: string): string {
+  const present = [...new Set(quotes.map((q) => q.trim()))].filter((q) => q !== "" && text.includes(q));
+  const kept = present.filter((q) => !present.some((other) => other !== q && other.includes(q)));
+  return kept.map((q) => `"${q}"`).join(", ");
+}
+
+function describe(leak: Leak, assessment: Assessment, text: string): string {
+  const quotes = quoteList(leak.clues.map((clue) => clue.quote), text);
+  const { stranger } = assessment;
   switch (leak.type) {
     case "direct_identifier": return "A name, number or address is still in the text.";
     case "instruction": return `This wording talks to the reader or to a machine, not about the patient: ${quotes}.`;
-    case "public_event": return `People could look up this event: ${quotes}.`;
-    case "uncounted_detail": return `We have no statistic for: ${[...new Set(leak.clues.map((clue) => `"${clue.kind === "condition" ? clue.value : clue.quote}"`))].join(", ")}.`;
-    case "known_person": return `Someone who knows the patient could recognize them by: ${assessment.knownPerson.recognizesBy.join(", ")}.`;
-    case "small_group": return `Too few other people in ${assessment.stranger.area} may fit this description.`;
+    case "public_event": return `Anyone could look up this event: ${quotes}.`;
+    case "rare_condition": return `Rare condition kept because the case is about it: ${[...new Set(leak.clues.map((clue) => `"${clue.value}"`))].join(", ")}. In ${stranger.area} it may fit only a few patients.`;
+    case "uncounted_detail": return `We can't tell how common ${quotes} is, so we treat it as identifying.`;
+    case "known_person": return `Someone who knows the patient could still recognize them from: ${quotes}.`;
+    case "small_group": return stranger.complete
+      ? `Fewer than ${MIN_SHOWN} other people in ${stranger.area} may match this note (our estimate: ${stranger.others < 1 ? "under 1" : Math.round(stranger.others)}).`
+      : `Fewer than ${MIN_SHOWN} other people in ${stranger.area} may match this note.`;
   }
 }
+
+const MIN_SHOWN = 11;

@@ -25,6 +25,7 @@ const EVERYDAY: [RegExp, string[]][] = [
   [/^(?:agriculture|agricultural work|farming)$/, ["0205", ...group("FFF-")]],
   [/^(?:agricultural|farm) worker$/, ["0205", ...group("FFF-")]],
   [/^(?:education|educator|education worker|school employee)$/, group("EDU-")],
+  [/^(?:education|school|educational) (?:administration|administrator|management|leadership)$/, ["0230", ...group("EDU-")]],
   [/^(?:office|administrative|clerical) (?:worker|job|work|employee)$/, group("OFF-")],
   [/^(?:manual|physical) (?:worker|job|work|laborer|labor)$|^manual trade$/, group("CON-", "EXT-", "PRD-", "TRN-", "FFF-", "RPR-")],
   [/^construction(?: worker| job| work)?$/, group("CON-")],

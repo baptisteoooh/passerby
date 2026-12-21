@@ -11,18 +11,20 @@ export const MIN_OTHERS = 11;
 const RARE_PER_100K = 50;
 
 export type Leak = {
-  type: "direct_identifier" | "instruction" | "public_event" | "small_group" | "uncounted_detail" | "known_person";
+  type: "direct_identifier" | "instruction" | "public_event" | "small_group" | "uncounted_detail" | "rare_condition" | "known_person";
   clues: Clue[];
 };
 
 export type Assessment = {
-  stranger: Estimate & { area: string };
+  /** `complete` is false when a life detail could not be counted: the number then says nothing. */
+  stranger: Estimate & { area: string; complete: boolean };
   /** What someone who already knows the patient could recognize them by, and what they would learn. */
   knownPerson: { recognizesBy: string[]; wouldLearn: string[]; likely: boolean };
   leaks: Leak[];
 };
 
 const VISIBLE: ClueKind[] = ["occupation", "family", "community", "origin", "institution", "place", "rare_detail"];
+const LIFE: ClueKind[] = ["occupation", "family", "community", "origin", "institution", "place", "rare_detail", "date"];
 const NEVER_COUNTED: ClueKind[] = ["community", "rare_detail", "date"];
 /** Kept even when the model calls them ordinary or is unsure. */
 const ALWAYS_SERIOUS: ClueKind[] = ["direct_id", "place", "origin", "institution"];
@@ -30,7 +32,8 @@ const ALWAYS_SERIOUS: ClueKind[] = ["direct_id", "place", "origin", "institution
 const COUNTRY = /^(?:the )?(?:united states(?: of america)?|u\.?s\.?a?\.?|america)$/i;
 const BROAD_REGION = /^(?:(?:the|a|in|city|town|part|of)\s+)*(?:new england|midwest(?:ern united states)?|(?:the )?(?:north|south|west|east|north-?east|south-?east|north-?west|south-?west)(?:ern)?(?: (?:united states|u\.?s\.?a?\.?|america|coast))?)(?:,? (?:united states|u\.?s\.?a?\.?))?$/i;
 const TWINS = /\btwins?\b/i;
-const YEAR_ONLY = /^(?:in )?(?:19|20)\d{2}$/i;
+/** A year, or a month without day or year: neither points to one person. */
+const YEAR_ONLY = /^(?:(?:in|early|late|mid|since|until)[ -])?(?:(?:19|20)\d{2}|january|february|march|april|may|june|july|august|september|october|november|december)$/i;
 
 export function assess(allClues: Clue[], author: AuthorArea): Assessment {
   const clues = allClues.filter((clue) => clue.confidence !== "low" || (clue.basis === "stated" && ALWAYS_SERIOUS.includes(clue.kind)));
@@ -84,25 +87,30 @@ export function assess(allClues: Clue[], author: AuthorArea): Assessment {
   if (stranger.skipped.includes("twins")) for (const clue of twinClues) uncounted.add(clue);
   for (const clue of of("family")) if (clue.distinctive && !twinClues.includes(clue)) uncounted.add(clue);
   for (const clue of [...of("origin"), ...of("institution")]) uncounted.add(clue);
-  for (const clue of clues) if (NEVER_COUNTED.includes(clue.kind) && clue.distinctive && !YEAR_ONLY.test(clue.value.trim())) uncounted.add(clue);
+  for (const clue of clues) if (NEVER_COUNTED.includes(clue.kind) && (clue.distinctive || clue.kind === "rare_detail") && !YEAR_ONLY.test(clue.value.trim())) uncounted.add(clue);
 
   const isBroadPlace = (clue: Clue) => clue.kind === "place" && !vermontTown(clue.value) && !uncounted.has(clue);
   const visible = clues.filter((clue) => VISIBLE.includes(clue.kind) && (clue.distinctive || uncounted.has(clue)) && !isBroadPlace(clue));
   const events = of("public_event");
-  const recognizable = events.length > 0 || new Set(visible.map((clue) => clue.kind)).size >= 2;
+  // Ordinary details add up: widowed, a dance group and "since spring" together point to one man.
+  const lifeDetails = clues.filter((clue) => LIFE.includes(clue.kind) && !isBroadPlace(clue));
+  const ordinaryCombination = new Set(lifeDetails.map((clue) => clue.kind)).size >= 3;
+  const recognizable = events.length > 0 || new Set(visible.map((clue) => clue.kind)).size >= 2 || ordinaryCombination;
 
   const leaks: Leak[] = [];
   const add = (type: Leak["type"], found: Clue[]) => found.length > 0 && leaks.push({ type, clues: found });
   add("direct_identifier", of("direct_id"));
   add("instruction", of("instruction"));
   add("public_event", events);
-  add("uncounted_detail", [...uncounted]);
+  // A disease without a usable rate is medicine kept on purpose; any other detail without one is a life detail.
+  add("rare_condition", [...uncounted].filter((clue) => clue.kind === "condition"));
+  add("uncounted_detail", [...uncounted].filter((clue) => clue.kind !== "condition"));
   if (stranger.low < MIN_OTHERS) leaks.push({ type: "small_group", clues: clues.filter((clue) => clue.kind !== "direct_id") });
-  if (recognizable) add("known_person", [...visible, ...events]);
+  if (recognizable) add("known_person", [...new Set([...visible, ...events, ...(ordinaryCombination ? lifeDetails : [])])]);
 
   const unique = (values: string[]) => [...new Map(values.map((value) => [value.toLowerCase(), value])).values()];
   return {
-    stranger: { ...stranger, area: AREA_NAMES[area.type] ?? (area as { name: string }).name },
+    stranger: { ...stranger, complete: ![...uncounted].some((clue) => clue.kind !== "condition"), area: AREA_NAMES[area.type] ?? (area as { name: string }).name },
     knownPerson: {
       recognizesBy: unique([...visible, ...events].map((clue) => clue.value)),
       wouldLearn: unique(of("condition").map((clue) => clue.value)),
