@@ -108,7 +108,7 @@ export async function protect(note: string, model: Model, settings: Settings): P
   /** Drops "rare details" that are really medical findings, then records the round. */
   const record = (round: Round): Round => {
     const clues = round.clues.filter((clue) => clue.kind !== "rare_detail" || clue.foundBy === "code" || isBodySize(clue)
-      || !result.facts.some((fact) => fact.sentence === clue.sentence && FIXED_WORDING.includes(fact.category) && fact.quote.includes(clue.quote)));
+      || !result.facts.some((fact) => fact.sentence === clue.sentence && FIXED_WORDING.includes(fact.category) && bare(fact.quote).includes(bare(clue.quote))));
     const recorded = { ...round, clues, assessment: assess(clues, settings.author) };
     result.rounds.push(recorded);
     result.text = recorded.text;
@@ -274,7 +274,10 @@ export async function protect(note: string, model: Model, settings: Settings): P
     }
     if (assessment.leaks.length === 0) {
       result.verdict = "shareable_with_caution";
-      result.reasons = [`At least ${Math.floor(assessment.stranger.low).toLocaleString("en-US")} other people in ${assessment.stranger.area} could match this note.`];
+      result.reasons = [
+        `No stranger match found: at least ${Math.floor(assessment.stranger.low).toLocaleString("en-US")} other people in ${assessment.stranger.area} could match this note.`,
+        "Someone who already knows the patient: no remaining detail found. This is not a guarantee.",
+      ];
       return;
     }
     result.reasons = [...assessment.leaks.map((leak) => describe(leak, assessment, result.text)), ...unread];
@@ -352,12 +355,15 @@ export function isNegated(text: string, quote: string): boolean {
   return at >= 0 && (NEGATED_BEFORE.test(text.slice(0, at)) || NEGATED_AFTER.test(text.slice(at + quote.length)));
 }
 
+const bare = (text: string) => text.toLowerCase().replace(/^(?:a|an|the)\s+/, "").replace(/[.,;]+$/, "").trim();
 const isBodySize = (clue: Clue) => clue.kind === "rare_detail" && BODY_SIZE.test(clue.quote);
 
 /** A question to colleagues, or a short remark about the patient, with no name, number or place in it. */
 function isPlainQuestion(text: string): boolean {
   const plainWords = !/\d/.test(text) && !/\s[A-Z][a-z]/.test(text.trim().slice(1));
-  return plainWords && (text.trim().endsWith("?") || (text.trim().split(/\s+/).length <= 7 && /^(?:she|he|the patient)\b/i.test(text.trim())));
+  const words = text.trim().split(/\s+/).length;
+  return plainWords && (text.trim().endsWith("?") || words <= 6 || /^(?:my question|i would|i wonder|i am thinking|i plan)\b/i.test(text.trim())
+    || (words <= 7 && /^(?:she|he|the patient)\b/i.test(text.trim())));
 }
 
 /** "two days after the eclipse" goes away as a whole with the event. */

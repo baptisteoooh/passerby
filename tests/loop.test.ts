@@ -198,3 +198,26 @@ test("ordinary details that add up to one person are a leak", async () => {
   const result = await protect(note, scripted({ stranger: clues, acquaintance: clues }).model, here);
   expect(result.verdict).not.toBe("shareable_with_caution");
 });
+
+test("one vague life detail left is enough for someone who knows the patient", async () => {
+  const note = "A man in his twenties has Crohn disease. His twin does not have the disease. He wants to return to his sport.";
+  const clues = attackWith(finding(2, "His twin", "family", "has a twin", true), finding(3, "his sport", "community", "plays a sport", false));
+  const result = await protect(note, scripted({ stranger: clues, acquaintance: clues }).model, here);
+  expect(result.verdict).not.toBe("shareable_with_caution");
+});
+
+test("a detail the attacker is unsure about still counts when it is written", async () => {
+  const note = "A woman in her nineties has aortic stenosis. She fainted during an outdoor public event.";
+  const low = { ...finding(2, "fainted during an outdoor public event", "public_event", "an outdoor public event", true), confidence: "low" };
+  const clues = (input: any) => json({ findings: input.sentences.some((s: any) => s.text.includes("public event")) ? [low] : [] });
+  const result = await protect(note, scripted({ stranger: clues, acquaintance: clues }).model, here);
+  expect(result.verdict).not.toBe("shareable_with_caution");
+});
+
+test("plain household details do not block a harmless note", async () => {
+  const note = "A school-age child has had four ear infections. Nobody smokes at home. The caregivers keep asking about tubes.";
+  const reader = () => json({ facts: [{ sentence: 1, quote: "four ear infections", category: "symptom", necessity: "essential", must_keep: ["ear"] }] });
+  const clues = attackWith(finding(2, "Nobody smokes at home", "family", "smoke-free household", false), finding(3, "the caregivers keep asking", "family", "has caregivers", false));
+  const result = await protect(note, scripted({ reader, stranger: clues, acquaintance: clues }).model, here);
+  expect(result.verdict).toBe("shareable_with_caution");
+});

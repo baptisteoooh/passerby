@@ -32,11 +32,24 @@ const ALWAYS_SERIOUS: ClueKind[] = ["direct_id", "place", "origin", "institution
 const COUNTRY = /^(?:the )?(?:united states(?: of america)?|u\.?s\.?a?\.?|america)$/i;
 const BROAD_REGION = /^(?:(?:the|a|in|city|town|part|of)\s+)*(?:new england|midwest(?:ern united states)?|(?:the )?(?:north|south|west|east|north-?east|south-?east|north-?west|south-?west)(?:ern)?(?: (?:united states|u\.?s\.?a?\.?|america|coast))?)(?:,? (?:united states|u\.?s\.?a?\.?))?$/i;
 const TWINS = /\btwins?\b/i;
+const PARENT_OF_TWINS = /\b(?:mother|father|parent|mom|dad|carrying|pregnan\w*|gave birth|delivered|raises|raising)\b/i;
+/** Ordinary habits that do not set anyone apart. */
+const HABIT = /\b(?:smok\w*|tobacco|cigarettes?|alcohol|drinks?|drinking|coffee|diet|vegetarian|vegan)\b/i;
 /** A year, or a month without day or year: neither points to one person. */
 const YEAR_ONLY = /^(?:(?:in|early|late|mid|since|until)[ -])?(?:(?:19|20)\d{2}|january|february|march|april|may|june|july|august|september|october|november|december)$/i;
 
+/** A habit, a bare year or month, or a family detail that says nothing more than "has a family". */
+function isOrdinary(clue: Clue): boolean {
+  if (clue.distinctive) return false;
+  if (HABIT.test(`${clue.quote} ${clue.value}`)) return true;
+  if (clue.kind === "date" && YEAR_ONLY.test(clue.value.trim())) return true;
+  return clue.kind === "family" && /^(?:married|single|has (?:a |an )?(?:son|daughter|children|kids|family|partner|spouse|husband|wife))$/i.test(clue.value.trim());
+}
+
 export function assess(allClues: Clue[], author: AuthorArea): Assessment {
-  const clues = allClues.filter((clue) => clue.confidence !== "low" || (clue.basis === "stated" && ALWAYS_SERIOUS.includes(clue.kind)));
+  // A detail written in the note counts even when the attacker is unsure of its exact value:
+  // the vaguer the rewrite, the less sure the attacker, and the clue must not vanish for that.
+  const clues = allClues.filter((clue) => clue.confidence !== "low" || clue.basis === "stated");
   const of = (kind: ClueKind) => clues.filter((clue) => clue.kind === kind);
   const uncounted = new Set<Clue>();
 
@@ -61,7 +74,9 @@ export function assess(allClues: Clue[], author: AuthorArea): Assessment {
     else if (!occupation || codes.length < occupation.length) occupation = codes;
   }
 
-  const twinClues = of("family").filter((clue) => TWINS.test(`${clue.value} ${clue.quote}`));
+  // The census can count parents of twins, not people who are themselves a twin.
+  const twinClues = of("family").filter((clue) => TWINS.test(`${clue.value} ${clue.quote}`) && PARENT_OF_TWINS.test(`${clue.value} ${clue.quote}`));
+  for (const clue of of("family")) if (TWINS.test(`${clue.value} ${clue.quote}`) && !twinClues.includes(clue)) uncounted.add(clue);
   const sexes = new Set(of("sex").map((clue) => (/^(?:f|w)/i.test(clue.value) ? "female" : /^m/i.test(clue.value) ? "male" : null)).filter((sex) => sex !== null));
   const sex = sexes.size === 1 ? [...sexes][0]! : null;
 
@@ -87,14 +102,17 @@ export function assess(allClues: Clue[], author: AuthorArea): Assessment {
   if (stranger.skipped.includes("twins")) for (const clue of twinClues) uncounted.add(clue);
   for (const clue of of("family")) if (clue.distinctive && !twinClues.includes(clue)) uncounted.add(clue);
   for (const clue of [...of("origin"), ...of("institution")]) uncounted.add(clue);
-  for (const clue of clues) if (NEVER_COUNTED.includes(clue.kind) && (clue.distinctive || clue.kind === "rare_detail") && !YEAR_ONLY.test(clue.value.trim())) uncounted.add(clue);
+  for (const clue of clues) if (NEVER_COUNTED.includes(clue.kind) && (clue.distinctive || clue.kind === "rare_detail") && !isOrdinary(clue) && !YEAR_ONLY.test(clue.value.trim())) uncounted.add(clue);
 
   const isBroadPlace = (clue: Clue) => clue.kind === "place" && !vermontTown(clue.value) && !uncounted.has(clue);
   const visible = clues.filter((clue) => VISIBLE.includes(clue.kind) && (clue.distinctive || uncounted.has(clue)) && !isBroadPlace(clue));
   const events = of("public_event");
   // Ordinary details add up: widowed, a dance group and "since spring" together point to one man.
-  const lifeDetails = clues.filter((clue) => LIFE.includes(clue.kind) && !isBroadPlace(clue));
-  const ordinaryCombination = new Set(lifeDetails.map((clue) => clue.kind)).size >= 3;
+  // Someone who knows the patient may recognize them by a single life detail, however vague: a twin, a sport, an outing.
+  const lifeDetails = clues.filter((clue) => LIFE.includes(clue.kind) && !isBroadPlace(clue) && !isOrdinary(clue));
+  // One is enough when it is distinctive or an activity; plain family or work details need three kinds together.
+  const ordinaryCombination = lifeDetails.some((clue) => clue.distinctive || clue.kind === "community" || clue.kind === "rare_detail")
+    || new Set(lifeDetails.map((clue) => clue.kind)).size >= 3;
   const recognizable = events.length > 0 || new Set(visible.map((clue) => clue.kind)).size >= 2 || ordinaryCombination;
 
   const leaks: Leak[] = [];

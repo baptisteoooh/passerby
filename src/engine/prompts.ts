@@ -12,7 +12,7 @@ For each finding:
 - attribute: direct_id (a name, number or address), age, sex, place, occupation, family, origin, community (club, church, team, hobby), institution (school, employer, hospital), public_event (anything people could look up in the news or online), date, rare_detail (anything else unusual about the person or their life, never a symptom, a test result or a treatment), condition (a named disease, not a symptom).
 - value: the plain meaning. Age as "43" or "40-49". Sex as "female" or "male". Place as "Town, State". Occupation as the bare job title. Condition as the bare disease name.
 - basis: stated if the words are in the note, inferred if you worked it out.
-- confidence: how sure you are of the value.
+- confidence: how sure you are that the detail is in the note and says something about the patient, not how precise its value is. A vague detail written in the note ("a public event", "his sport") is high.
 - distinctive: true if the detail would set this patient apart from most people of the same age and sex. Having children or a job is not distinctive; twins or a named profession is. A condition is distinctive when fewer than about 1 in 1,000 people have it.
 
 Look hardest for anchors that survive rewording: an event told vaguely (an accident, a loss, a move, a deployment, being "at the wheel"), time markers ("last winter", "since spring"), words that betray a trade or a hobby ("the evaporator", "going back in the air"), visible marks, and unusual body size. Report an event other people may have heard of as public_event, any other unusual life detail as rare_detail.

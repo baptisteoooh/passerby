@@ -19,7 +19,7 @@ const COMMON = new Set([
   "atrial fibrillation", "osteoporosis", "gout", "irritable bowel syndrome", "constipation", "gastroenteritis", "viral gastroenteritis",
   "tension headache", "plantar fasciitis", "pneumothorax", "spontaneous pneumothorax", "primary spontaneous pneumothorax",
   "recurrent pneumothorax", "impulse control disorder", "kidney stones", "nephrolithiasis", "appendicitis", "cholecystitis", "diverticulitis",
-  "deep vein thrombosis", "pulmonary embolism", "heart failure", "stroke", "concussion", "fracture", "sciatica", "lyme disease", "cataract", "glaucoma", "carpal tunnel syndrome", "psoriasis", "acne", "shingles", "cellulitis", "ankle sprain",
+  "deep vein thrombosis", "primary aldosteronism", "hyperaldosteronism", "pulmonary embolism", "heart failure", "stroke", "concussion", "fracture", "sciatica", "lyme disease", "cataract", "glaucoma", "carpal tunnel syndrome", "psoriasis", "acne", "shingles", "cellulitis", "ankle sprain",
 ]);
 
 const ALIASES: Record<string, string> = {
