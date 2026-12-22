@@ -116,6 +116,14 @@ function changesWhoHasIt(original: string, edited: string): boolean {
   return PATIENT_FIRST.test(before) && OTHERS_FINDING.test(after) && !PATIENT_FIRST.test(after);
 }
 
+const FEMALE = /\b(?:she|her|hers|herself|woman|female|girl)\b|\b\d{1,3}F\b/i;
+const MALE = /\b(?:he|him|his|himself|man|male|boy|gentleman)\b|\b\d{1,3}M\b/i;
+
+/** "A 59-year-old man" told as "a woman". Sentences that speak of both sexes are left to the reader. */
+function changesSex(original: string, edited: string): boolean {
+  return [[FEMALE, MALE], [MALE, FEMALE]].some(([was, now]) => was!.test(original) && !now!.test(original) && now!.test(edited));
+}
+
 /** Removes wording that only identifies the patient, so that losing it is not a clinical loss. */
 function withoutIdentifiers(text: string, quotes: string[]): string {
   let result = text;
@@ -155,6 +163,7 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
   const kept = edited.toUpperCase();
   const acronym = found(withoutIdentifiers(original, identifying), /\b[A-Z]{2,6}\b/g).find((word) => !["VT", "US", "USA"].includes(word) && !kept.includes(word));
   if (acronym) reasons.push(`loses "${acronym}"`);
+  if (changesSex(original, edited)) reasons.push("changes the patient's sex");
   if (changesWhoHasIt(original, edited)) reasons.push("changes who the finding belongs to");
 
   const missing = missingFrom(oldMeasures, measures(after))[0];

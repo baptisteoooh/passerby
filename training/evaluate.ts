@@ -5,7 +5,7 @@
 //                    npx tsx training/evaluate.ts <dev|final> <report.json> file:<answers.json>
 import { readFileSync, writeFileSync } from "node:fs";
 import { checkEdit } from "../src/engine/guard";
-import { REWRITE_PROMPT, rewriteInput } from "../src/engine/rewrite";
+import { REWRITE_PROMPT, rewriteInput, stillTold } from "../src/engine/rewrite";
 import type { Fact } from "../src/engine/types";
 
 const [set, out, model] = process.argv.slice(2);
@@ -36,7 +36,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const text = stored ? stored[id]! : await ask(rewriteInput(sentence, details));
     const medical = details.reduce((rest, quote) => rest.split(quote).join(" "), sentence);
     const facts: Fact[] = [{ id: "m", sentence: 1, quote: medical, category: "symptom", essential: true, mustKeep: [] }];
-    const left = details.filter((quote) => text.toLowerCase().includes(quote.toLowerCase()));
+    const left = details.filter((quote) => stillTold(quote, text));
     const refused = checkEdit(sentence, text, facts, details);
     answers.push({ id, sentence, details, text, left, refused, usable: left.length === 0 && refused.length === 0 });
   }

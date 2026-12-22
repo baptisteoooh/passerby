@@ -5,7 +5,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import vermont from "../data/vermont.json";
 import { checkEdit } from "../src/engine/guard";
 import type { Fact } from "../src/engine/types";
-import { REWRITE_PROMPT, rewriteInput } from "../src/engine/rewrite";
+import { REWRITE_PROMPT, rewriteInput, stillTold } from "../src/engine/rewrite";
 
 const [out, wantedText, seedText] = process.argv.slice(2);
 if (!out || !wantedText) throw new Error("usage: make-examples <out.jsonl> <how many> [seed]");
@@ -37,15 +37,17 @@ const CHILD_DETAILS: (() => string)[] = [
 
 function profile(): string {
   const child = random() < 0.2;
-  const details = Array.from({ length: 1 + Math.floor(random() * 2) }, () => pick(child ? CHILD_DETAILS : DETAILS)());
+  const details = Array.from({ length: 1 + Math.floor(random() * 3) }, () => pick(child ? CHILD_DETAILS : DETAILS)());
   if (child || random() < 0.6) details.unshift((child ? CHILD_AGE : ADULT_AGE)());
   return `${child ? pick(["girl", "boy"]) : pick(["woman", "man"])}; personal details: ${[...new Set(details)].join("; ")}`;
 }
 const FIELDS = ["cardiology", "neurology", "dermatology", "infectious disease", "endocrinology", "oncology", "psychiatry", "pediatrics", "obstetrics", "orthopedics", "gastroenterology",
   "nephrology", "pulmonology", "rheumatology", "emergency medicine", "ophthalmology", "hematology", "toxicology", "occupational medicine", "geriatrics", "urology", "ENT", "allergy", "sleep medicine"];
 const CONTENT = ["symptoms with their timing", "a drug with its dose", "a lab value with its unit", "an imaging finding with a side", "a finding that is absent (no, without, denies)", "a procedure and its result",
-  "an exposure that explains the illness", "a relative's disease", "how a sign shows in daily life", "a treatment that was stopped", "a delay between two medical events", "a suspected diagnosis"];
-const STYLES = ["a complete, formal sentence", "short telegraphic clinic notes", "a conversational sentence to a colleague", "a long sentence with two clauses", "an abbreviated opening line such as '54F, ...'"];
+  "an exposure that explains the illness", "a relative's disease", "how a sign shows in daily life", "a treatment that was stopped", "a delay between two medical events", "a suspected diagnosis",
+  "a symptom that interrupted the hobby or the job", "a symptom first noticed by someone close", "what the patient wants or refuses"];
+const STYLES = ["a complete, formal sentence", "short telegraphic clinic notes", "a conversational sentence to a colleague", "a long sentence with two clauses", "an abbreviated opening line such as '54F, ...'",
+  "a story-like sentence where the personal details and the illness are tangled together", "a sentence that hints at the personal details without naming them"];
 
 type Draft = { sentence: string; details: string[]; medical: string };
 
@@ -65,7 +67,9 @@ Answer with one numbered line per request and nothing else. Examples of lines:
 1. [[58-year-old]] man who [[repairs church organs]] in [[Barre]], with a tremor of the right hand at rest and no bradykinesia.
 2. [[31F]], [[mother of twins]], ferritin 6 ng/mL, started ferrous sulfate 325 mg every other day.
 3. Since [[the barge accident]] he has woken twice a night with palpitations, and propranolol 20 mg did not help.
-4. Her [[older sister, a judge in Stowe]], had the same rash after amoxicillin.`;
+4. Her [[older sister, a judge in Stowe]], had the same rash after amoxicillin.
+5. [[The night the river took the lower bridge]] she had been [[carrying sandbags with her crew]] for six hours, and the chest pain began then.
+6. He had to [[stop in the middle of the second reel]], because his left calf cramped after ten minutes.`;
 
 async function drafts(): Promise<Draft[]> {
   const specs = Array.from({ length: 6 }, (_, i) => `${i + 1}. ${pick(FIELDS)}; ${profile()}; medical content: ${pick(CONTENT)}; style: ${pick(STYLES)}`);
@@ -104,8 +108,7 @@ async function worker(): Promise<void> {
       const facts: Fact[] = [{ id: "m", sentence: 1, quote: medical, category: "symptom", essential: true, mustKeep: [] }];
       const input = rewriteInput(sentence, details);
       const text = (await teacher(REWRITE_PROMPT, input, 0.3)).replace(/^Answer:\s*/i, "");
-      const lower = text.toLowerCase();
-      if (details.some((quote) => lower.includes(quote.toLowerCase()))) { count("detail left"); continue; }
+      if (details.some((quote) => stillTold(quote, text))) { count("detail left"); continue; }
       if (wordsKept(medical, text) < 0.75) { count("medical words lost"); continue; }
       const vetoes = checkEdit(sentence, text, facts, details);
       if (vetoes.length > 0) { count("refused by code"); if (process.env.SHOW) console.log("CODE", vetoes.join("; "), "\n  ", sentence, "\n  ", text); continue; }

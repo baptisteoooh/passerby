@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { checkEdit } from "../src/engine/guard";
 import { parseAge } from "../src/engine/ages";
-import { broadAge } from "../src/engine/rewrite";
+import { broadAge, stillTold } from "../src/engine/rewrite";
 import type { Fact } from "../src/engine/types";
 
 const fact = (quote: string, ...mustKeep: string[]): Fact =>
@@ -120,4 +120,16 @@ test("every broad age holds the real one and passes the checks", () => {
 
 test("refuses to lose a test named in capitals", () => {
   expect(checkEdit("Locksmith, CT shows a 2.4 cm mass.", "The patient shows a 2.4 cm mass.", [], ["Locksmith"])).toContain('loses "CT"');
+});
+
+test("keeps the patient's sex", () => {
+  expect(checkEdit("A 59-year-old man has a cough.", "A woman in her fifties has a cough.", [], [])).toContain("changes the patient's sex");
+  expect(checkEdit("34F with a cough.", "A woman in her thirties with a cough.", [], [])).toEqual([]);
+});
+
+test("sees a detail that is only slightly reworded", () => {
+  const parade = "rode at the front of the Fourth of July parade this summer";
+  expect(stillTold(parade, "She rode at the front of a parade this summer and fainted.")).toBe(true);
+  expect(stillTold(parade, "She fainted during a public event.")).toBe(false);
+  expect(stillTold("52-year-old woman", "A woman in her fifties has a cough.")).toBe(false);
 });

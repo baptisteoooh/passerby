@@ -21,3 +21,15 @@ export function rewriteInput(sentence: string, details: string[]): string {
   const age = own ? broadAge(own.range) : null;
   return `Sentence: ${sentence}\nDetails: ${details.join("; ")}${age ? `\nAge: ${age}` : ""}`;
 }
+
+const PLAIN = new Set(("year years old month months week weeks woman man female male girl boy patient person people works working worked lives living resident member "
+  + "from with that this their they them after before during since last still about some where when while which there have been").split(" "));
+const stems = (text: string) => [...new Set((text.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []).filter((word) => !PLAIN.has(word)).map((word) => word.slice(0, 5)))];
+
+/** True when a personal detail is still told, word for word or with half of its telling words. */
+export function stillTold(detail: string, text: string): boolean {
+  if (text.toLowerCase().includes(detail.toLowerCase())) return true;
+  const telling = stems(detail);
+  const present = new Set(stems(text));
+  return telling.length > 0 && telling.filter((word) => present.has(word)).length / telling.length >= 0.5;
+}

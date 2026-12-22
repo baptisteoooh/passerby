@@ -29,7 +29,8 @@ parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
 parser.add_argument("--epochs", type=float, default=2)
 parser.add_argument("--rank", type=int, default=16)
 parser.add_argument("--lr", type=float, default=2e-4)
-parser.add_argument("--batch", type=int, default=8)
+parser.add_argument("--batch", type=int, default=4)
+parser.add_argument("--accumulate", type=int, default=2, help="batches added up before each weight update")
 parser.add_argument("--steps", type=int, default=0, help="stop early, for a quick trial")
 args = parser.parse_args()
 
@@ -70,7 +71,7 @@ model.print_trainable_parameters()
 
 weights = [p for p in model.parameters() if p.requires_grad]
 optimizer = torch.optim.AdamW(weights, lr=args.lr, weight_decay=0.01)
-total = args.steps or math.ceil(len(rows) / args.batch * args.epochs)
+total = args.steps or math.ceil(len(rows) / args.batch / args.accumulate * args.epochs)
 schedule = torch.optim.lr_scheduler.LambdaLR(
     optimizer, lambda step: min(1, (step + 1) / 10) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(1, step / total)))))
 
@@ -93,10 +94,11 @@ while step < total:
     order = [sorted(rows[i:i + args.batch * 16], key=lambda row: len(row[0])) for i in range(0, len(rows), args.batch * 16)]
     batches = [chunk[i:i + args.batch] for chunk in order for i in range(0, len(chunk), args.batch)]
     random.shuffle(batches)
-    for batch in batches:
-        ids, mask, labels = collate(batch)
-        loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
-        loss.backward()
+    for i in range(0, len(batches) - args.accumulate + 1, args.accumulate):
+        for batch in batches[i:i + args.accumulate]:
+            ids, mask, labels = collate(batch)
+            loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+            (loss / args.accumulate).backward()
         torch.nn.utils.clip_grad_norm_(weights, 1.0)
         optimizer.step()
         schedule.step()
