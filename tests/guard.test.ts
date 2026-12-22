@@ -96,6 +96,7 @@ test("keeps a relative's disease with the relative", () => {
   expect(checkEdit(twin, "A male patient who is a sibling of another individual has had an ICD for two years.", [], twinQuotes)).toContain(moved);
   expect(checkEdit(twin, "He was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD.", [], twinQuotes)).toContain(moved);
   expect(checkEdit(twin, "A close relative was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD.", [], twinQuotes)).toEqual([]);
+  expect(checkEdit("Her niece found her confused on the floor.", "She was found confused on the floor.", [], ["Her niece found her"])).toEqual([]);
   expect(checkEdit("A mother of three has lupus.", "A woman with children has lupus.", [], ["mother of three"])).not.toContain(moved);
 });
 
