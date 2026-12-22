@@ -48,7 +48,8 @@ const CONTENT = ["symptoms with their timing", "a drug with its dose", "a lab va
   "an exposure that explains the illness", "a relative's disease", "how a sign shows in daily life", "a treatment that was stopped", "a delay between two medical events", "a suspected diagnosis",
   "a symptom that interrupted the hobby or the job", "a symptom first noticed by someone close", "what the patient wants or refuses"];
 const STYLES = ["a complete, formal sentence", "short telegraphic clinic notes", "a conversational sentence to a colleague", "a long sentence with two clauses", "an abbreviated opening line such as '54F, ...'",
-  "a story-like sentence where the personal details and the illness are tangled together", "a sentence that hints at the personal details without naming them"];
+  "a story-like sentence where the personal details and the illness are tangled together", "a sentence that hints at the personal details without naming them",
+  "a sentence from the middle of a note, starting with She, He, Her or His", "a sentence from the middle of a note, starting with a time or a place"];
 
 type Draft = { sentence: string; details: string[]; medical: string };
 
