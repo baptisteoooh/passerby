@@ -8,6 +8,7 @@ OUT_DIR receives the adapter and a merged model ready for conversion.
 """
 
 import argparse
+import gc
 import json
 import math
 import os
@@ -31,6 +32,7 @@ parser.add_argument("--rank", type=int, default=16)
 parser.add_argument("--lr", type=float, default=2e-4)
 parser.add_argument("--batch", type=int, default=4)
 parser.add_argument("--accumulate", type=int, default=2, help="batches added up before each weight update")
+parser.add_argument("--memory", type=float, default=0.75, help="share of the graphics memory PyTorch may keep")
 parser.add_argument("--steps", type=int, default=0, help="stop early, for a quick trial")
 args = parser.parse_args()
 
@@ -62,7 +64,10 @@ held = rows[: max(16, len(rows) // 20)]
 rows = rows[len(held):]
 print(len(rows), "examples to learn,", len(held), "held out; longest", max(len(ids) for ids, _ in rows), "tokens", flush=True)
 
+# Without a limit PyTorch hoards the whole card, and Windows backs all of it with main memory.
+torch.cuda.set_per_process_memory_fraction(args.memory)
 model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).cuda()
+gc.collect()
 model.config.use_cache = False
 model.gradient_checkpointing_enable()
 model.enable_input_require_grads()
