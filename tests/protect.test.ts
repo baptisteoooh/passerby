@@ -46,3 +46,17 @@ test("never deletes a result that shares its sentence with a trap", async () => 
   const edits = await proposeEdits(await readNote(note, { residents }), { residents });
   expect(edits[0]).toMatchObject({ status: "by hand", text: note });
 });
+
+test("leaves vague ages, viral loads and unborn twins alone", async () => {
+  for (const note of ["A woman in her thirties has migraine.", "Man in his mid fifties with a viral load of 310,000 copies/mL.", "The donor twin has a deepest pocket of 1.3 cm."])
+    expect(await proposeEdits(await readNote(note, { residents }), { residents })).toEqual([]);
+});
+
+test("asks the person before it removes a detail in medical words", async () => {
+  const note = "She walks with a fixed lumbar lordosis.";
+  const wrong: Tools = { residents, ask: async () => "She walks.", findPhrases: async (text) => {
+    const quote = "with a fixed lumbar lordosis", start = text.indexOf(quote);
+    return start < 0 ? [] : [{ start, end: start + quote.length, quote, kind: "look", chance: 0.9 }];
+  } };
+  expect((await proposeEdits(await readNote(note, wrong), wrong))[0]).toMatchObject({ status: "by hand" });
+});

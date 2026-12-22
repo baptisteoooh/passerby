@@ -148,3 +148,7 @@ test("sends a detail left behind back to the model, and never accepts a damaged 
   expect(await rewriteSentence(async () => answers.shift()!, sentence, details, facts)).toMatchObject({ text: "She takes warfarin 5 mg.", usable: true, calls: 2 });
   expect(await rewriteSentence(async () => "She takes warfarin 10 mg.", sentence, details, facts)).toMatchObject({ usable: false });
 });
+
+test("a finding of an unborn twin stays with that twin", () => {
+  expect(checkEdit("The donor twin has no visible bladder.", "The patient has no visible bladder.", [], ["twin"])).toContain("changes who the finding belongs to");
+});

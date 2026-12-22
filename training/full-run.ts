@@ -31,7 +31,7 @@ for (const { id, note, clues } of cases.filter((_, i) => i % Number(parts) === N
   const before = await readNote(note, tools);
   const edits = await proposeEdits(before, tools);
   const text = applyEdits(before, new Map(edits.filter((e) => e.status === "ready").map((e) => [e.sentence, e.text])));
-  const after = await readNote(text, tools);
+  const after = await readNote(text, tools, { from: note, texts: new Set(edits.filter((e) => e.status === "ready").map((e) => e.text)) });
   rows.push({ id, before: before.trace.left, after: after.trace.left, uncounted: after.trace.uncounted.filter((c) => c.kind !== "condition").map((c) => c.quote),
     stillThere: clues.filter((c) => text.includes(c.quote)).map((c) => c.quote), byHand: edits.filter((e) => e.status === "by hand").map((e) => ({ sentence: e.original, details: e.details, tried: e.text, reasons: e.reasons })), note, text });
 }

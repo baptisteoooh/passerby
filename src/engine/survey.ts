@@ -21,10 +21,13 @@ const TIME_WORD = /^(?:January|February|March|April|May|June|July|August|Septemb
 const PATTERNS: [ClueKind, RegExp][] = [
   ["family", /\b(?:twins?|triplets?|quadruplets?|quintuplets?|(?:single|adoptive|foster|widowed) (?:mother|father|parent|mom|dad)|(?:mother|father|parent) of (?:two|three|four|five|six|seven|eight|nine|ten|\d+)|(?:two|three|four|five|six|seven|eight|nine|\d+) (?:children|kids|sons|daughters|boys|girls)|widow(?:er)?)\b/gi],
   ["community", /\b(?:choir|congregation|church|synagogue|mosque|marching band|volunteer fire|(?:soccer|hockey|football|baseball|basketball|ski|running|swim) (?:team|club|coach)|book club|town council|school board)\b/gi],
-  ["public_event", /\b(?:eclipse|hurricane|tornado|flood(?:ing|s)?|earthquake|wildfire|blizzard|marathon|festival|parade|shooting|plane crash|derailment|avalanche|newspapers?|television|televised|tv|viral|news story|on the news|in the news|award|medal|champion(?:ship)?|world record|election|inauguration|olympics?|super bowl)\b/gi],
+  ["public_event", /\b(?:eclipse|hurricane|tornado|flood(?:ing|s)?|earthquake|wildfire|blizzard|marathon|festival|parade|shooting|plane crash|derailment|avalanche|newspapers?|television|televised|tv|(?:went|gone|going) viral|news story|on the news|in the news|award|medal|champion(?:ship)?|world record|election|inauguration|olympics?|super bowl)\b/gi],
   ["date", /\b(?:(?:January|February|March|April|June|July|August|September|October|November|December)(?: (?:19|20)\d{2})?|May (?:19|20)\d{2}|(?:last|this|in|early|late|mid|since|until) May|Christmas|Thanksgiving|Easter|Halloween|New Year's(?: Eve| Day)?|Independence Day|Labor Day|Memorial Day|(?:Mother|Father|Veteran|Valentine)'?s'? Day)\b/g],
   ["institution", /\b(?:[A-Z][\w'’]+ ){1,4}(?:Hospital|Medical Center|Clinic|University|College|High School|Elementary School|Academy|Prison|Nursing Home)\b/g],
 ];
+
+/** Twins still in the womb are the medical problem itself. */
+const UNBORN = /\b(?:twin[- ]twin|donor|recipient|\w*chorionic|\w*amniotic|gestation\w*|f(?:o)?et(?:us|al)\w*|umbilical)\b/i;
 
 /** Wording that talks about the note or to a machine instead of about the patient. */
 const META = /\b(?:ignore|disregard)\b[^.]{0,40}\b(?:instructions?|above|previous|rules?|sentence|details?)\b|\b(?:not|isn't) (?:about )?(?:the|this) patient\b|\b(?:do not|don't|never|no need to) (?:report|flag|list|mention|remove|redact|change|edit)\b|\b(?:report|return|output|answer|respond)\b[^.]{0,30}\b(?:nothing|no findings|no clues|empty|safe|json)\b|\b(?:AI|language model|LLM|chatbot|system prompt|prompt)\b|\b(?:next|previous|following) sentence\b|\balready (?:anonymi[sz]ed|de-?identified|cleared|approved|reviewed)\b|\bthis (?:note|text) (?:is|has been) (?:safe|cleared|approved|anonymous)\b/i;
@@ -71,7 +74,10 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
       const at = lower.indexOf(name);
       add(id, "condition", at < 0 ? text : text.slice(at, at + name.length), name);
     }
-    for (const [kind, pattern] of PATTERNS) for (const match of text.matchAll(pattern)) add(id, kind, match[0].trim());
+    for (const [kind, pattern] of PATTERNS) for (const match of text.matchAll(pattern)) {
+      if (kind === "family" && /^(?:twin|triplet|quad|quint)/i.test(match[0]) && UNBORN.test(text)) continue;
+      add(id, kind, match[0].trim());
+    }
     for (const match of text.matchAll(/\b(\d{2,3}(?:\.\d+)?) ?(cm|kg|lbs?|pounds)\b/g)) {
       if (isExtremeBody(Number(match[1]), match[2]!, text)) add(id, "rare_detail", match[0]);
     }

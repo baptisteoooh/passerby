@@ -15,7 +15,7 @@ const NAMED: [RegExp, AgeRange][] = [
   [/\byoung adult\b/, { min: 18, max: 40 }],
   [/\bmiddle[- ]aged\b/, { min: 40, max: 65 }],
   [/\b(?:older|elderly) (?:adult|man|woman|patient|person)\b|\bsenior\b/, { min: 65, max: 120 }],
-  [/\bchild\b(?!ren)/, { min: 2, max: 12 }],
+  [/(?<!\b(?:first|second|third|fourth|fifth|only|another|each|one|last|foster|unborn|her|his|their) )\bchild\b/, { min: 2, max: 12 }],
   [/\badult\b/, { min: 18, max: 65 }],
 ];
 const UNIT = { day: 1 / 365, week: 7 / 365, month: 1 / 12, year: 1 } as const;

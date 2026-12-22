@@ -29,13 +29,17 @@ export const chatText = (system: string, user: string) =>
   `<|im_start|>system\n${system}<|im_end|>\n<|im_start|>user\n${user}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n`;
 
 const PLAIN = new Set(("year years old month months week weeks woman man female male girl boy patient person people works working worked lives living resident member "
+  + "gentleman lady both each together where helping home house same "
   + "from with that this their they them after before during since last still about some where when while which there have been").split(" "));
 const stems = (text: string) => [...new Set((text.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []).filter((word) => !PLAIN.has(word)).map((word) => word.slice(0, 5)))];
+
+/** "Her parents own a business" still speaks of the parents, but no longer tells which ones. */
+const KIN = new Set("mother father parents parent brother sister daughter wife husband spouse partner children child sibling uncle aunt cousin family couple".split(" ").map((word) => word.slice(0, 5)));
 
 /** True when a personal detail is still told, word for word or with half of its telling words. */
 export function stillTold(detail: string, text: string): boolean {
   if (text.toLowerCase().includes(detail.toLowerCase())) return true;
-  const telling = stems(detail);
+  const telling = stems(detail).filter((word) => !KIN.has(word));
   const present = new Set(stems(text));
   return telling.length > 0 && telling.filter((word) => present.has(word)).length / telling.length >= 0.5;
 }

@@ -110,8 +110,12 @@ const ANY_KIN = new RegExp(`\\b${KIN}\\b`, "i");
 const PATIENT_FIRST = /^(?:(?:an?|the|this)\s+)?(?:[\w-]+\s+){0,3}?(?:man|woman|boy|girl|patient|male|female)\b|^(?:he|she|they)\b/i;
 const firstWords = (text: string) => text.trim().split(/\s+/).slice(0, 6).join(" ").replace(/’/g, "'");
 
+const UNBORN = /\b(?:f(?:o)?etus|donor|recipient)\b/g;
+
 /** True when a relative's finding is told as the patient's, or the other way round. */
 function changesWhoHasIt(original: string, edited: string): boolean {
+  // "The donor twin has no visible bladder" must not become "The patient has no visible bladder".
+  if (found(original.toLowerCase(), UNBORN).some((word) => !edited.toLowerCase().includes(word))) return true;
   const before = firstWords(original);
   const after = firstWords(edited);
   if (WITNESS.test(original)) return false;
