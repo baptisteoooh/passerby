@@ -21,8 +21,8 @@ const PAST_JOB = /\b(?:retired|former(?:ly)?|used to|ex-)\W+(?:\w+\W+){0,3}$/i;
 const PASSING_THROUGH = /\b(?:transferred|referred|admitted|presented|seen|sent|flown|airlifted|evaluated|hospital\w*|clinic|visit\w*|travel\w*|trip|drove|driving)\W+(?:\w+\W+){0,4}$/i;
 const PARENT_OF_TWINS = /\b(?:mother|father|parent|mom|dad) of (?:\w+ ){0,2}twins\b|\b(?:her|his|their) (?:[\w-]+ ){0,2}twins\b/i;
 
-/** What a note says about the patient that a census can count, and what it cannot. */
-export function traitsOf(note: string): { traits: { trait: Trait; quote: string }[]; uncounted: Clue[] } {
+/** What a note says about the patient that a census can count, and what it cannot. `found` holds clues from the small model. */
+export function traitsOf(note: string, found: Clue[] = []): { traits: { trait: Trait; quote: string }[]; uncounted: Clue[] } {
   const sentences = splitSentences(note);
   const clues = surveyClues(sentences);
   const textOf = (clue: Clue) => sentences.find((s) => s.id === clue.sentence)!.text;
@@ -62,25 +62,28 @@ export function traitsOf(note: string): { traits: { trait: Trait; quote: string 
   const isChild = age !== undefined && age.range.max <= 18;
   const seen = new Set<string>();
   for (const { id, text } of sentences) {
-    for (const found of [...findConditions(text), ...commonConditions(text)]) {
-      const info = lookupCondition(found);
-      const at = text.toLowerCase().indexOf(found);
-      if (seen.has(info.name) || NOT_THE_PATIENT.test(text.slice(0, at)) || ONLY_A_RISK.test(text.slice(at + found.length))) continue;
+    for (const name of [...findConditions(text), ...commonConditions(text)]) {
+      const info = lookupCondition(name);
+      const at = text.toLowerCase().indexOf(name);
+      if (seen.has(info.name) || NOT_THE_PATIENT.test(text.slice(0, at)) || ONLY_A_RISK.test(text.slice(at + name.length))) continue;
       const trait: Trait | null = info.type === "rated" ? { kind: "disease", name: info.name, per100k: info.per100k }
         : info.type === "common" && info.adultPercent && !isChild ? { kind: "common disease", name: info.name, adultPercent: info.adultPercent } : null;
       if (!trait) continue;
       seen.add(info.name);
-      traits.push({ trait, quote: found });
-      clues.filter((c) => c.kind === "condition" && c.sentence === id && c.value === found).forEach((c) => counted.add(c));
+      traits.push({ trait, quote: name });
+      clues.filter((c) => c.kind === "condition" && c.sentence === id && c.value === name).forEach((c) => counted.add(c));
     }
   }
-  const uncounted = clues.filter((c) => !counted.has(c) && c.kind !== "age" && c.kind !== "sex" && !(c.kind === "place" && c.value === "Vermont"));
+  // "a firefighter in Burlington for 12 years" says more than the job and the town that were counted.
+  const same = (a: Clue, b: Clue) => a.sentence === b.sentence && (a.quote.includes(b.quote) || b.quote.includes(a.quote));
+  const more = found.filter((c) => ![...counted].some((k) => k.sentence === c.sentence && k.quote.includes(c.quote)));
+  const uncounted = [...more, ...clues.filter((c) => !more.some((m) => same(m, c)))].filter((c) => !counted.has(c) && c.kind !== "age" && c.kind !== "sex" && !(c.kind === "place" && c.value === "Vermont"));
   return { traits, uncounted };
 }
 
 /** Counts the fictional residents who fit a note, one detail after the other. */
-export function trace(residents: Residents, note: string): Trace {
-  const { traits, uncounted } = traitsOf(note);
+export function trace(residents: Residents, note: string, found: Clue[] = []): Trace {
+  const { traits, uncounted } = traitsOf(note, found);
   const { left, fits } = matchResidents(residents, traits.map((t) => t.trait));
   return { steps: traits.map((t, i) => ({ ...t, left: left[i]! })), left: left.at(-1) ?? residents.size, fits, uncounted };
 }

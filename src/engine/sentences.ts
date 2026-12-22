@@ -1,6 +1,7 @@
 import type { Sentence } from "./types";
 
-const ABBREVIATION = /(?:\b(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Jr|Sr|vs|approx|No|Fig|e\.g|i\.e)|\b[A-Z])\.$/;
+/** "J. Smith" goes on, "a fever of 39.4 C." ends. */
+const ABBREVIATION = /(?:\b(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Jr|Sr|vs|approx|No|Fig|e\.g|i\.e)|(?<!\d ?°? ?)\b[A-Z])\.$/;
 
 export function splitSentences(text: string): Sentence[] {
   const sentences: Sentence[] = [];

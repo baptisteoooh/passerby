@@ -26,6 +26,8 @@ const DETAILS: (() => string)[] = [
   () => `family, in a few words inside the first sentence: ${pick(["widowed", "a number of children", "divorced with children", "an only child", "one of several siblings", "a twin", "expecting a baby with a partner who has a visible job"])}`,
   () => `hobby: ${pick(["music", "a team sport", "an individual sport with a result", "a craft", "animals", "a religious role", "a local committee", "a collection", "dance", "theatre", "volunteering", "gardening or cooking contests", "a rare language or art"])}`,
   () => `event: ${pick(["a natural disaster", "a local celebration", "something reported in the press", "an award", "a rescue", "a public accident", "a competition", "a wedding or a birth with a striking circumstance", "a trip", "a village meeting", "a holiday tradition"])}`,
+  () => `event, in a short phrase later in the note: ${pick(["a prize or an honour received", "a performance or a match that had to stop", "being watched or known by the public", "a newspaper or radio story", "the last day of a season or a show", "something the whole village saw"])}`,
+  () => `family, in one to three words: ${pick(["widow or widower", "husband of a man or wife of a woman", "number of children", "a twin mentioned again later", "foster child", "grandparent raising a child"])}`,
   () => `school: ${pick(["a very small class", "a named college", "a school team", "an exchange year", "a role at the school"])}`,
   () => `origin: ${pick(["a foreign country", "a religious community", "a refugee family", "a childhood in an unusual place"])}`,
   () => `look: ${pick(["an old injury anyone can see", "a tattoo", "an unusual size", "a rare eye or hair colour", "an unusual aid to walk"])}`,

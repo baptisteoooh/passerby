@@ -13,7 +13,7 @@ const EMPTY = /^(?:an?|the|and|or|of|in|on|at|to|for|with|by|from|his|her|their|
 const VAGUE_AGE = /^(?:(?:an?|in|his|her|their|the|early|mid|late|adult|elderly|older|young|middle-aged|school-age|teenage|man|woman|patient|child|person|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)[\s-]*)+$/i;
 
 /** Turns token chances into whole phrases of the note. Never cuts a word in two. */
-export function cluePhrases(note: string, tokens: TokenChance[]): CluePhrase[] {
+export function cluePhrases(note: string, tokens: TokenChance[], maybe = MAYBE, sure = SURE): CluePhrase[] {
   const words = [...note.matchAll(/\S+/g)].map((m) => {
     const start = m.index, end = start + m[0].length;
     const inside = tokens.filter(([a, b]) => a < end && b > start && note.slice(Math.max(a, start), Math.min(b, end)).match(/[\p{L}\p{N}]/u));
@@ -22,12 +22,12 @@ export function cluePhrases(note: string, tokens: TokenChance[]): CluePhrase[] {
   });
   const phrases: CluePhrase[] = [];
   for (let i = 0; i < words.length; i++) {
-    if (words[i]!.chance < MAYBE) continue;
+    if (words[i]!.chance < maybe) continue;
     let j = i;
     // One weak word inside a phrase does not break it, a full stop does.
     while (j + 1 < words.length && !/[.?!;]$/.test(note.slice(words[j]!.start, words[j]!.end))
-      && (words[j + 1]!.chance >= MAYBE || (words[j + 2]?.chance ?? 0) >= MAYBE)) j++;
-    while (words[j]!.chance < MAYBE) j--;
+      && (words[j + 1]!.chance >= maybe || (words[j + 2]?.chance ?? 0) >= maybe)) j++;
+    while (words[j]!.chance < maybe) j--;
     const part = words.slice(i, j + 1);
     const best = part.reduce((a, b) => (b.chance > a.chance ? b : a));
     const raw = note.slice(part[0]!.start, part.at(-1)!.end);
@@ -35,7 +35,7 @@ export function cluePhrases(note: string, tokens: TokenChance[]): CluePhrase[] {
     const start = part[0]!.start + raw.indexOf(quote);
     i = j;
     const telling = quote.split(/\s+/).filter((w) => !EMPTY.test(w));
-    if (best.chance < SURE || telling.length === 0 || VAGUE_AGE.test(quote) || findAges(quote).some((a) => a.quote === quote)) continue;
+    if (best.chance < sure || telling.length === 0 || VAGUE_AGE.test(quote) || findAges(quote).some((a) => a.quote === quote)) continue;
     phrases.push({ start, end: start + quote.length, quote, kind: best.kind, chance: best.chance });
   }
   return phrases;
