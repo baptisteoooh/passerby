@@ -50,9 +50,9 @@ export function wordsKept(sentence: string, details: string[], text: string): nu
 const MIN_WORDS_KEPT = 0.75;
 
 /** Everything the code holds against a rewrite: details still told, and damage to the rest. */
-export function reviewRewrite(sentence: string, details: string[], text: string, facts: Fact[]): { left: string[]; refused: string[]; usable: boolean } {
+export function reviewRewrite(sentence: string, details: string[], text: string, facts: Fact[], sex: "female" | "male" | null = null): { left: string[]; refused: string[]; usable: boolean } {
   const left = details.filter((quote) => stillTold(quote, text));
-  const refused = checkEdit(sentence, text, facts, details);
+  const refused = checkEdit(sentence, text, facts, details, sex);
   if (wordsKept(sentence, details, text) < MIN_WORDS_KEPT) refused.push("loses part of the sentence that is not personal");
   return { left, refused, usable: left.length === 0 && refused.length === 0 };
 }
@@ -75,13 +75,13 @@ export type Rewrite = {
  * is tried again with some variety. When nothing passes, the best attempt is returned with
  * `usable: false` and the person edits the sentence.
  */
-export async function rewriteSentence(ask: Ask, sentence: string, details: string[], facts: Fact[], tries = 4): Promise<Rewrite> {
+export async function rewriteSentence(ask: Ask, sentence: string, details: string[], facts: Fact[], tries = 4, sex: "female" | "male" | null = null): Promise<Rewrite> {
   let calls = 0;
   let best: Rewrite | null = null;
   const attempt = async (from: string, wanted: string[], temperature: number): Promise<Rewrite> => {
     calls++;
     const text = (await ask(REWRITE_PROMPT, rewriteInput(from, wanted), temperature)).trim();
-    const result = { text, ...reviewRewrite(sentence, details, text, facts), calls };
+    const result = { text, ...reviewRewrite(sentence, details, text, facts, sex), calls };
     if (!best || Number(result.refused.length > 0) - Number(best.refused.length > 0) < 0
       || (result.refused.length > 0 === best.refused.length > 0 && result.left.length < best.left.length)) best = result;
     return result;

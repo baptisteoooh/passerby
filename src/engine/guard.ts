@@ -127,6 +127,15 @@ function changesSex(original: string, edited: string): boolean {
   return [[FEMALE, MALE], [MALE, FEMALE]].some(([was, now]) => was!.test(original) && !now!.test(original) && now!.test(edited));
 }
 
+type Sex = "female" | "male";
+const HINTS_FEMALE = /\b(?:widow|mother|mom|wife|daughter|sister|aunt|niece|grandmother|granddaughter|pregnant|pregnancy|\w+(?:woman|girl|ress))\b/i;
+const HINTS_MALE = /\b(?:widower|father|dad|husband|son|brother|uncle|nephew|grandfather|grandson|\w+(?:man|boy))\b/i;
+
+/** "A 50-year-old librarian" told as "a woman": the sentence never said so. Allowed when the rest of the note does. */
+function addsSex(original: string, edited: string, known: Sex | null): boolean {
+  return ([["female", FEMALE, HINTS_FEMALE], ["male", MALE, HINTS_MALE]] as const).some(([name, sex, hint]) => name !== known && sex.test(edited) && !sex.test(original) && !hint.test(original));
+}
+
 /** Removes wording that only identifies the patient, so that losing it is not a clinical loss. */
 function withoutIdentifiers(text: string, quotes: string[]): string {
   let result = text;
@@ -139,9 +148,9 @@ const STARTERS = new Set(["a", "an", "the", "she", "he", "they", "her", "his", "
 
 /**
  * Reasons to refuse an edit; an empty list means the code found no damage.
- * `identifying` holds the quotes the edit is meant to remove.
+ * `identifying` holds the quotes the edit is meant to remove, `sex` what the whole note says about the patient.
  */
-export function checkEdit(original: string, edited: string, facts: Fact[], identifying: string[]): string[] {
+export function checkEdit(original: string, edited: string, facts: Fact[], identifying: string[], sex: Sex | null = null): string[] {
   const reasons: string[] = [];
   const before = normalize(withoutIdentifiers(original, identifying));
   // The same identifying words may stay in the edit; they are ignored on both sides.
@@ -167,6 +176,7 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
   const acronym = found(withoutIdentifiers(original, identifying), /\b[A-Z]{2,6}\b/g).find((word) => !["VT", "US", "USA"].includes(word) && !kept.includes(word));
   if (acronym) reasons.push(`loses "${acronym}"`);
   if (changesSex(original, edited)) reasons.push("changes the patient's sex");
+  else if (addsSex(original, edited, sex)) reasons.push("adds a sex that the sentence does not give");
   if (changesWhoHasIt(original, edited)) reasons.push("changes who the finding belongs to");
 
   const missing = missingFrom(oldMeasures, measures(after))[0];

@@ -13,7 +13,7 @@ test("accepts a generalization that keeps the medicine", () => {
   expect(checkEdit(
     "A 43-year-old dental hygienist has myasthenia gravis.",
     "A woman in her forties has myasthenia gravis.",
-    [fact("myasthenia gravis", "myasthenia gravis")], ["dental hygienist"],
+    [fact("myasthenia gravis", "myasthenia gravis")], ["dental hygienist"], "female",
   )).toEqual([]);
   expect(checkEdit(dose, "We started pyridostigmine 60 mg 3 times daily in her left arm.", [fact("pyridostigmine", "pyridostigmine")], [])).toEqual([]);
 });
@@ -115,7 +115,7 @@ test("every broad age holds the real one and passes the checks", () => {
   for (const age of ["5 days old", "5 weeks old", "3 months old", "11 months old", "18 months old", "2 years old", "5 years old", "11 years old", "12 years old", "17 years old", "19 years old", "43 years old", "99 years old"]) {
     const broad = broadAge(parseAge(age)!);
     expect(broad, age).not.toBeNull();
-    expect(checkEdit(`The patient is ${age}.`, /ties$/.test(broad!) ? `The patient is in her ${broad}.` : `The patient is ${broad}.`, [], []), age).toEqual([]);
+    expect(checkEdit(`The patient is ${age}.`, /ties$/.test(broad!) ? `The patient is in their ${broad}.` : `The patient is ${broad}.`, [], []), age).toEqual([]);
   }
 });
 
@@ -125,6 +125,9 @@ test("refuses to lose a test named in capitals", () => {
 
 test("keeps the patient's sex", () => {
   expect(checkEdit("A 59-year-old man has a cough.", "A woman in her fifties has a cough.", [], [])).toContain("changes the patient's sex");
+  expect(checkEdit("A 50-year-old librarian has a cough.", "A woman in her fifties has a cough.", [], [])).toContain("adds a sex that the sentence does not give");
+  expect(checkEdit("A 50-year-old librarian has a cough.", "A woman in her fifties has a cough.", [], [], "male")).toContain("adds a sex that the sentence does not give");
+  expect(checkEdit("90-year-old widow with a cough.", "A woman in her nineties with a cough.", [], [])).toEqual([]);
   expect(checkEdit("34F with a cough.", "A woman in her thirties with a cough.", [], [])).toEqual([]);
 });
 
