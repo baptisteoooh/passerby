@@ -85,3 +85,21 @@ test("ages: a range must hold the real age, and the age never just disappears", 
   expect(checkEdit("A 36-year-old woman fell.", "A woman fell.", [], [])).not.toEqual([]);
   expect(checkEdit("He fell.", "They fell.", [], [])).not.toEqual([]);
 });
+
+const twin = "His identical twin brother was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD.";
+const twinQuotes = ["identical twin brother", "twin"];
+
+test("keeps a relative's disease with the relative", () => {
+  const moved = "changes who the finding belongs to";
+  expect(checkEdit(twin, "A male patient who is a sibling of another individual has had an ICD for two years.", [], twinQuotes)).toContain(moved);
+  expect(checkEdit(twin, "He was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD.", [], twinQuotes)).toContain(moved);
+  expect(checkEdit(twin, "A close relative was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD.", [], twinQuotes)).toEqual([]);
+  expect(checkEdit("A mother of three has lupus.", "A woman with children has lupus.", [], ["mother of three"])).not.toContain(moved);
+});
+
+test("reads ages written as 76M, and does not take a temperature for an age", () => {
+  expect(checkEdit("76M with chest pain.", "A man in his sixties with chest pain.", [], [])).not.toEqual([]);
+  expect(checkEdit("76M with chest pain.", "A man in his seventies with chest pain.", [], [])).toEqual([]);
+  expect(checkEdit("Placed a 14F catheter.", "Placed a 14F catheter.", [], [])).toEqual([]);
+  expect(checkEdit("Warmed saline at 42 °C.", "Warmed saline at 42 °C.", [], [])).toEqual([]);
+});

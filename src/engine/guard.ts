@@ -100,6 +100,22 @@ const found = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map
 const CHILD_LIMITS = [28 / 365, 60 / 365, 1, 2, 12, 18];
 const contains = (wide: AgeRange, real: AgeRange) => wide.min <= real.min + 1e-6 && wide.max >= real.max - 1e-6;
 
+const KIN = "(?:(?:half-|step-?|grand)?(?:mother|father|brother|sister|son|daughter|parents?|child(?:ren)?|sibling)s?|twin|aunt|uncle|cousin|niece|nephew|wife|husband|spouse|partner|relatives?|family)";
+/** "His twin brother was diagnosed": the finding belongs to someone else. "A mother of three" is the patient. */
+const OTHERS_FINDING = new RegExp(`\\b(?:his|her|their|(?:the )?patient's)\\s+(?:[\\w-]+\\s+){0,3}?${KIN}\\b|\\b(?:an?|one)\\s+(?:[\\w-]+\\s+){0,2}?(?:brother|sister|sibling|twin|aunt|uncle|cousin|relative)\\b`, "i");
+const ANY_KIN = new RegExp(`\\b${KIN}\\b`, "i");
+const PATIENT_FIRST = /^(?:(?:an?|the|this)\s+)?(?:[\w-]+\s+){0,3}?(?:man|woman|boy|girl|patient|male|female)\b|^(?:he|she|they)\b/i;
+const firstWords = (text: string) => text.trim().split(/\s+/).slice(0, 6).join(" ").replace(/’/g, "'");
+
+/** True when a relative's finding is told as the patient's, or the other way round. */
+function changesWhoHasIt(original: string, edited: string): boolean {
+  const before = firstWords(original);
+  const after = firstWords(edited);
+  const relativeFirst = OTHERS_FINDING.test(before) && !PATIENT_FIRST.test(before);
+  if (relativeFirst) return PATIENT_FIRST.test(after) || !ANY_KIN.test(edited);
+  return PATIENT_FIRST.test(before) && OTHERS_FINDING.test(after) && !PATIENT_FIRST.test(after);
+}
+
 /** Removes wording that only identifies the patient, so that losing it is not a clinical loss. */
 function withoutIdentifiers(text: string, quotes: string[]): string {
   let result = text;
@@ -134,6 +150,8 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
     const lost = fact.mustKeep.find((word) => !everything.includes(normalize(word)));
     if (lost) reasons.push(`loses "${lost}"`);
   }
+
+  if (changesWhoHasIt(original, edited)) reasons.push("changes who the finding belongs to");
 
   const missing = missingFrom(oldMeasures, measures(after))[0];
   const added = missingFrom(measures(after), measures(normalize(original)))[0];
