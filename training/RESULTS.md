@@ -19,3 +19,21 @@ Model: Qwen3.5-2B, LoRA, 2,761 training sentences written by Gemma 12B and filte
 - So a person must approve every rewrite.
 
 Chrome, RTX 3060 (WebGPU): 8 s to load, 0.9 s per sentence, 1.0 s with the retry loop (median), 9 s at worst. Without a graphics card (12 threads): about 7.5 s per sentence.
+
+# Results of the clue finder (22 December 2026)
+
+Model: ModernBERT-base (150 million weights), trained 66 seconds on 1,351 fictional notes written and marked by Gemma 12B. 8-bit ONNX, 166 MB. It works together with the rules of `survey.ts`.
+
+| Exam | Clues found | False alarms | Notes without clues left alone |
+|---|---|---|---|
+| dev (40 notes, 92 clues), rules only | 16 (17 %) | 4 | 10 of 10 |
+| dev, model and rules | 87 (95 %) | 7 | 8 of 10 |
+| final (40 notes, 50 clues), rules only | 5 (10 %) | 0 | 12 of 12 |
+| **final, model and rules** | **48 (96 %)** | **7** | 10 of 12 |
+
+- The target (85 % found, at most 12 false alarms) and the labels were fixed before any training. The labels were written by an AI assistant, not by a clinician.
+- A clue is found when half of its letters are covered. Phrases labelled optional count neither way.
+- `dev` guided the work. `final` was taken once, at commit 1c59644. No run of 7 words is shared between `final` and the training notes.
+- Missed in `final`: arguing against the school budget at the town meeting, and "the whole town is asking how he's doing".
+
+Chrome, one note (measured with an earlier training of the same size): 0.06 s with a graphics card (WebGPU), 0.8 s without.
