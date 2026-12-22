@@ -2,8 +2,9 @@
 // a clue is found when at least half of its letters are covered; a false alarm is a predicted phrase that touches
 // neither a clue nor a phrase labelled optional. Ages, sex and diseases are found by code and are not scored here.
 // Usage: npx tsx training/evaluate-clues.ts <dev|final> <rules | file:predictions.json> [show]
-//   predictions.json: { "<note id>": [[start, end], ...] }, character positions in the note
+//   predictions.json, written by train-clues.py: { "<note id>": [[start, end, chance, kind], ...] }, one line per token
 import { readFileSync } from "node:fs";
+import { cluePhrases, type TokenChance } from "../src/engine/clue-phrases";
 import { splitSentences } from "../src/engine/sentences";
 import { surveyClues } from "../src/engine/survey";
 
@@ -13,7 +14,11 @@ type Note = { id: string; note: string; clues: { kind: string; quote: string }[]
 const notes = JSON.parse(readFileSync(`training/eval/clues-${set}.json`, "utf8")) as Note[];
 const SCORED = ["occupation", "place", "family", "community", "origin", "institution", "public_event", "date", "rare_detail"];
 
-const predicted: Record<string, [number, number][]> = source.startsWith("file:") ? JSON.parse(readFileSync(source.slice(5), "utf8")) : {};
+const predicted: Record<string, [number, number][]> = {};
+if (source.startsWith("file:")) {
+  const chances = JSON.parse(readFileSync(source.slice(5), "utf8")) as Record<string, TokenChance[]>;
+  for (const { id, note } of notes) predicted[id] = cluePhrases(note, chances[id]!).map(({ start, end }) => [start, end]);
+}
 if (source === "rules") for (const { id, note } of notes) {
   let from = 0;
   const starts = new Map<number, number>();

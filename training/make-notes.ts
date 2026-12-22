@@ -20,9 +20,10 @@ const JOBS = Object.values(vermont.occupations as Record<string, string>).map((l
 const TOWNS = (vermont.towns as unknown as [string, string, number][]).map(([name]) => name.replace(/ (?:city|town)$/, ""));
 const HOW_LONG = ["", "", "", " (say for how many years)", " (say how many, with a number)", " (say it is a family business)", " (retired)", " (say where, by the name of the workplace)"];
 const DETAILS: (() => string)[] = [
-  () => `job: ${pick(JOBS)}${pick(HOW_LONG)}`, () => `job: ${pick(JOBS)}${pick(HOW_LONG)}`, () => `job of a close relative: ${pick(JOBS)}`,
+  () => `job: ${pick(JOBS)}${pick(HOW_LONG)}`, () => `job: ${pick(JOBS)}${pick(HOW_LONG)}`, () => `job, in one or two words right after the age: ${pick(JOBS)}`, () => `job of a close relative: ${pick(JOBS)}`,
   () => `place: ${pick(TOWNS)}`, () => `place: ${pick(TOWNS)}`, () => `place, never named, only described by ${pick(["a landmark", "a local record", "its main employer", "a famous person born there", "its position on the map", "something visitors come to see", "an old disaster"])}`,
   () => `family: ${pick(["a multiple birth", "a recent death in the family", "an adoption", "a very large family", "an unusual marriage", "raising someone else's child", "caring for a disabled relative", "several generations in the same trade", "a same-sex couple", "a divorce known to everybody"])}`,
+  () => `family, in a few words inside the first sentence: ${pick(["widowed", "a number of children", "divorced with children", "an only child", "one of several siblings", "a twin", "expecting a baby with a partner who has a visible job"])}`,
   () => `hobby: ${pick(["music", "a team sport", "an individual sport with a result", "a craft", "animals", "a religious role", "a local committee", "a collection", "dance", "theatre", "volunteering", "gardening or cooking contests", "a rare language or art"])}`,
   () => `event: ${pick(["a natural disaster", "a local celebration", "something reported in the press", "an award", "a rescue", "a public accident", "a competition", "a wedding or a birth with a striking circumstance", "a trip", "a village meeting", "a holiday tradition"])}`,
   () => `school: ${pick(["a very small class", "a named college", "a school team", "an exchange year", "a role at the school"])}`,
@@ -33,6 +34,9 @@ const FIELDS = ["cardiology", "neurology", "dermatology", "infectious disease", 
   "rheumatology", "emergency medicine", "ophthalmology", "hematology", "toxicology", "occupational medicine", "geriatrics", "urology", "ENT", "allergy", "sleep medicine", "a rare genetic disease", "drug side effects"];
 const OPENINGS = ["a terse opening such as '54F,'", "a full opening sentence", "the medical problem first and the person later", "'I would like advice about'", "'We saw'", "He or She as the first word", "the age and the job in one phrase", "the reason for the visit"];
 const PLACEMENT = ["all in the first two sentences", "spread over the note, one in the last sentence", "one tangled with a symptom (what the person was doing when it began)", "one hidden in the middle of the medical part", "one in the treatment plan or in what the patient wants"];
+const AGES = ["the exact age", "the exact age", "the exact age", "the exact age", "only the decade of the age, in words", "only a word such as adult, elderly or school-age"];
+const ORDINARY = ["how the patient walks, talks, sleeps or behaves because of the illness", "a relative who noticed the symptom or drove the patient in", "smoking, alcohol, diet or exercise in general terms", "how the symptom disturbs meals, stairs or housework",
+  "the patient's or the parents' worry and wishes about treatment", "a referral centre and the delay to be seen", "strange speech, staring or a change of mood", "nothing else than the medical facts"];
 const LENGTHS = ["about 80 words", "about 110 words", "about 140 words"];
 
 async function teacher(system: string, user: string, temperature: number): Promise<string> {
@@ -47,7 +51,7 @@ async function teacher(system: string, user: string, temperature: number): Promi
 
 const WHAT = `A clue is a phrase about the person's life that a neighbour or a colleague could recognise:
 job (job, workplace, years in the trade, a relative's job), place (town, area, or a description of it), family (twins, number of children, a death, an adoption), hobby (sport, music, club, church role, animals), event (disaster, contest, award, press, holiday tradition), school, origin (country, community), look (visible mark).
-Never a clue: age, sex, symptoms, diagnoses, drugs, tests, medical history, a relative's disease, smoking or alcohol, the hospital or the clinic, how the patient was brought in, "lives alone", and an ordinary relative or colleague who only notices a symptom.`;
+Never a clue: age, sex, symptoms, diagnoses, drugs, tests, medical history, a relative's disease, how the patient moves, talks or behaves because of the illness, smoking or alcohol, the hospital or the clinic, how the patient was brought in, "lives alone", and an ordinary relative or colleague who only notices a symptom.`;
 const WRITER = `You write fictional clinical case notes that a clinician posts to ask colleagues for advice. They are realistic and precise: real drugs with doses, values with units, exact findings, a question at the end. No names of people. One paragraph, no title, no list.
 ${WHAT}
 Write every clue as [[kind|the exact words]], with the whole phrase inside: the verb, the place and the numbers that belong to it. Mark every clue, and mark nothing else.
@@ -87,8 +91,8 @@ async function worker(): Promise<void> {
     const none = random() < 0.22;
     const details = none ? [] : [...new Set(Array.from({ length: 1 + Math.floor(random() * 5) }, () => pick(DETAILS)()))];
     const person = pick(["woman", "man", "woman", "man", "girl", "boy"]);
-    const request = [`Field: ${pick(FIELDS)}. Patient: ${person}, ${/girl|boy/.test(person) ? "a child or a teenager" : `${18 + Math.floor(random() * 78)} years old`}. Length: ${pick(LENGTHS)}. Opening: ${pick(OPENINGS)}.`,
-      none ? "Clues: none at all. The note tells nothing about the person's life, only medicine and ordinary care." : `Clues to include, in your own words, invented and specific: ${details.join("; ")}. Position of the clues: ${pick(PLACEMENT)}.`].join("\n");
+    const request = [`Field: ${pick(FIELDS)}. Patient: ${person}, ${/girl|boy/.test(person) ? "a child or a teenager" : `${18 + Math.floor(random() * 78)} years old`}. Give ${pick(AGES)}. Length: ${pick(LENGTHS)}. Also tell, without marking it: ${pick(ORDINARY)}. Opening: ${pick(OPENINGS)}.`,
+      none ? "Clues: none at all. The note tells nothing about the person's life, only medicine, the illness in daily life and ordinary care." : `Clues to include, in your own words, invented and specific: ${details.join("; ")}. Position of the clues: ${pick(PLACEMENT)}.`].join("\n");
     try {
       const read = readMarks(await teacher(WRITER, request, 1));
       if (!read) { count("unreadable"); continue; }

@@ -4,7 +4,7 @@ Usage: python training/train-clues.py OUT_DIR NOTES.jsonl [NOTES.jsonl ...] --mo
 
 Each token gets a label: nothing, or the first/next token of a clue of some kind. Tokens that only the
 teacher's second reading marked are doubtful: they do not count in the loss.
-OUT_DIR receives the model and dev.json (predicted positions), read by evaluate-clues.ts.
+OUT_DIR receives the model and dev.json (the chance of each token), read by evaluate-clues.ts.
 """
 
 import argparse
@@ -117,27 +117,18 @@ model.save_pretrained(out)
 tokenizer.save_pretrained(out)
 
 
-def find(note, threshold=0.5):
-    """Positions of the clues: neighbouring tokens whose chance of being a clue passes the threshold."""
+def chances(note):
+    """For each token: its position in the note, its chance of being a clue, its likeliest kind."""
     piece = tokenizer(note, truncation=True, max_length=512, return_offsets_mapping=True, return_tensors="pt")
     with torch.no_grad():
         chance = model(input_ids=piece["input_ids"].cuda(), attention_mask=piece["attention_mask"].cuda()).logits[0].float().softmax(-1)
-    spans = []
-    for (start, end), row in zip(piece["offset_mapping"][0].tolist(), chance.tolist()):
-        if start == end or 1 - row[0] < threshold:
-            continue
-        begins = max(range(1, len(row)), key=row.__getitem__) % 2 == 1
-        if spans and not begins and not note[spans[-1][1] : start].strip():
-            spans[-1][1] = end
-        elif spans and start == spans[-1][1] and note[start] != " ":
-            spans[-1][1] = end
-        else:
-            spans.append([start + (note[start] == " "), end])
-    return [s for s in spans if s[1] - s[0] > 2]
+    return [
+        [start, end, round(1 - row[0], 4), KINDS[(max(range(1, len(row)), key=row.__getitem__) - 1) // 2]]
+        for (start, end), row in zip(piece["offset_mapping"][0].tolist(), chance.tolist())
+        if start < end
+    ]
 
 
 for name in args.sets.split(","):
     exam = json.load(open(f"training/eval/clues-{name}.json", encoding="utf-8"))
-    for threshold in (0.3, 0.5, 0.7):
-        answers = {x["id"]: find(x["note"], threshold) for x in exam}
-        json.dump(answers, open(out / f"{name}-{int(threshold * 100)}.json", "w"))
+    json.dump({x["id"]: chances(x["note"]) for x in exam}, open(out / f"{name}.json", "w"))
