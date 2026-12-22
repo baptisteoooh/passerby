@@ -1,4 +1,4 @@
-"""Build data/vermont.json and data/us-age-sex.json from US Census Bureau files.
+"""Build data/vermont.json from US Census Bureau files.
 
 Usage: python scripts/build_population.py CACHE_DIR
 
@@ -27,7 +27,6 @@ FILES = {
     "csv_pvt.zip": "programs-surveys/acs/data/pums/2024/5-Year/csv_pvt.zip",
     "dict.csv": "programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2020-2024.csv",
     "towns.csv": "programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024_50.csv",
-    "us_agesex.csv": "programs-surveys/popest/datasets/2020-2024/national/asrh/nc-est2024-agesex-res.csv",
     "tract_puma.txt": "geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt",
 }
 OWN_CHILD = {"25", "26", "27"}  # biological, adopted, step
@@ -113,20 +112,6 @@ def main():
     OUTPUT.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(people)} respondents, {result['population']} people, "
           f"{len(result['rows'])} rows, {len(towns)} towns, {OUTPUT.stat().st_size} bytes")
-
-    by_sex = {"1": {}, "2": {}}
-    with open(fetch(cache, "us_agesex.csv"), encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            if row["SEX"] in by_sex and row["AGE"] != "999":
-                by_sex[row["SEX"]][int(row["AGE"])] = int(row["POPESTIMATE2024"])
-    national = {
-        "source": "US Census Bureau, Population Estimates 2024",
-        "male": [by_sex["1"][age] for age in range(101)],  # index = age, 100 means 100+
-        "female": [by_sex["2"][age] for age in range(101)],
-    }
-    (DATA / "us-age-sex.json").write_text(
-        json.dumps(national, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-    print(sum(national["male"]) + sum(national["female"]), "people in the United States")
 
 
 if __name__ == "__main__":
