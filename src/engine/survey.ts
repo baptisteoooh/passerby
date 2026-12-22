@@ -13,6 +13,8 @@ const NAME = "[A-Z][\\p{L}'’.-]+(?: (?:of )?[A-Z][\\p{L}'’.-]+){0,3}";
 /** "from Orwell", "lives in White River Junction". Wells score or Huntington disease do not match. */
 const LIVES_IN = new RegExp(`\\b(?:from|lives? in|living in|lived in|resident of|native of|home in|farm in|near|outside|town of|city of|village of) (${NAME})`, "gu");
 const IN_PLACE = new RegExp(`\\b(?:in|at|to) (${NAME})`, "gu");
+/** "38-year-old Burlington firefighter". */
+const AFTER_AGE = new RegExp(`\\byear[- ]old (${NAME})`, "gu");
 const NAMED_IN_STATE = new RegExp(`(${NAME}),? (?:Vermont|VT)\\b`, "gu");
 const TIME_WORD = /^(?:January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
 
@@ -53,7 +55,7 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
       const name = match[1]!.replace(/[.'’-]+$/, "");
       if (name !== "Vermont" && !TIME_WORD.test(name)) add(id, "place", name, isTown(name) ? `${name}, Vermont` : name);
     }
-    for (const match of text.matchAll(IN_PLACE)) {
+    for (const match of [...text.matchAll(IN_PLACE), ...text.matchAll(AFTER_AGE)]) {
       const name = match[1]!.replace(/[.'’-]+$/, "");
       if (isTown(name)) add(id, "place", name, `${name}, Vermont`);
     }
@@ -63,7 +65,7 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
     const lower = text.toLowerCase();
     for (const job of findOccupations(text)) {
       const at = lower.replace(/\s/g, " ").indexOf(job);
-      if (at >= 0) add(id, "occupation", text.slice(at, at + job.length), job);
+      if (at >= 0) add(id, "occupation", text.slice(at, at + job.length), withoutTown(job));
     }
     for (const name of findConditions(text)) {
       const at = lower.indexOf(name);
@@ -85,6 +87,12 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
   }
   return clues;
 }
+
+/** "burlington firefighter" is the job "firefighter". */
+const withoutTown = (job: string) => {
+  const town = TOWNS.find(({ name }) => job.startsWith(`${clean(name)} `));
+  return town ? job.slice(town.name.length + 1) : job;
+};
 
 /** A body size almost nobody has identifies like a name. */
 function isExtremeBody(value: number, unit: string, text: string): boolean {

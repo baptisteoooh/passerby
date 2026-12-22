@@ -93,3 +93,11 @@ export function findConditions(text: string): string[] {
   }
   return found;
 }
+
+const COUNTED_COMMON = [...Object.keys(COMMON_RATES), ...Object.keys(COMMON_ALIASES)].sort((a, b) => b.length - a.length);
+
+/** Frequent diagnoses with a published rate, written in a sentence. */
+export function commonConditions(text: string): string[] {
+  const lower = normalize(text);
+  return COUNTED_COMMON.filter((name) => new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`).test(lower));
+}

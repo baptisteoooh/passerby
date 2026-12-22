@@ -2,24 +2,24 @@ import { expect, test } from "vitest";
 import vermont from "../data/vermont.json";
 import { lookupCondition } from "../src/engine/conditions";
 import { matchOccupation } from "../src/engine/occupations";
-import { buildResidents, matchResidents } from "../src/engine/town";
+import { buildResidents, matchResidents, type Trait } from "../src/engine/town";
 
 const residents = buildResidents();
 const left = (...traits: Parameters<typeof matchResidents>[1]) => matchResidents(residents, traits).left;
 
 test("holds as many residents as the census, spread over every town", () => {
   expect(residents.size).toBe(vermont.population);
-  const burlington = left({ kind: "town", name: "Burlington" })[0]!;
+  const burlington = left({ kind: "town", names: ["Burlington"] })[0]!;
   const real = (vermont.towns as [string, string, number][]).find(([name]) => name === "Burlington city")![2];
   expect(Math.abs(burlington - real) / real).toBeLessThan(0.05);
   expect(new Set(residents.town).size).toBeGreaterThan(245);
 });
 
 test("each detail leaves fewer people, whatever the order", () => {
-  const traits = [
+  const traits: Trait[] = [
     { kind: "sex", value: "female" }, { kind: "age", range: { min: 40, max: 50 } },
-    { kind: "job", codes: matchOccupation("dental hygienist")! }, { kind: "town", name: "Burlington" },
-  ] as const;
+    { kind: "job", codes: matchOccupation("dental hygienist")! }, { kind: "town", names: ["Burlington"] },
+  ];
   const counts = left(...traits);
   expect(counts).toEqual([...counts].sort((a, b) => b - a));
   expect(counts[0]).toBeGreaterThan(300_000);

@@ -78,7 +78,7 @@ export function buildResidents(seed = 1791): Residents {
 export type Trait =
   | { kind: "age"; range: AgeRange }
   | { kind: "sex"; value: "female" | "male" }
-  | { kind: "town"; name: string }
+  | { kind: "town"; names: string[] }
   /** Census job codes. */
   | { kind: "job"; codes: string[] }
   | { kind: "twins" }
@@ -130,7 +130,7 @@ function testFor(residents: Residents, trait: Trait): (person: number) => boolea
       return (person) => residents.sex[person] === sex;
     }
     case "town": {
-      const wanted = new Set(residents.towns.flatMap((name, i) => (name.toLowerCase() === trait.name.toLowerCase() ? [i] : [])));
+      const wanted = new Set(residents.towns.flatMap((name, i) => (trait.names.includes(name) ? [i] : [])));
       return (person) => wanted.has(residents.town[person]!);
     }
     case "job": {
