@@ -52,6 +52,15 @@ test("leaves vague ages, viral loads and unborn twins alone", async () => {
     expect(await proposeEdits(await readNote(note, { residents }), { residents })).toEqual([]);
 });
 
+test("asks the person when a clue also tells the symptom", async () => {
+  const quote = "passed out mid-game during a basketball match";
+  const wrong: Tools = { residents, ask: async () => "A man came round in under a minute.", findPhrases: async (text) => {
+    const start = text.indexOf(quote);
+    return start < 0 ? [] : [{ start, end: start + quote.length, quote, kind: "event", chance: 0.9 }];
+  } };
+  expect((await proposeEdits(await readNote(`A man ${quote}; came round in under a minute.`, wrong), wrong))[0]).toMatchObject({ status: "by hand" });
+});
+
 test("asks the person before it removes a detail in medical words", async () => {
   const note = "She walks with a fixed lumbar lordosis.";
   const wrong: Tools = { residents, ask: async () => "She walks.", findPhrases: async (text) => {

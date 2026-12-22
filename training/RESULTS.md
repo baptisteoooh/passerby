@@ -37,3 +37,20 @@ Model: ModernBERT-base (150 million weights), trained 66 seconds on 1,351 fictio
 - Missed in `final`: arguing against the school budget at the town meeting, and "the whole town is asking how he's doing".
 
 Chrome, one note (measured with an earlier training of the same size): 0.06 s with a graphics card (WebGPU), 0.8 s without.
+
+# The whole tool, and cloud models on the same notes (22 December 2026)
+
+40 `final` notes, run once at commit 91e96bb with both small models on this computer. "Ready" changes are accepted, sentences left to the person stay unchanged. The cloud models rewrote the same notes in one call, with a strict privacy prompt. Same measure for all: a clue is still told when half of its telling words remain.
+
+| | Clues still told (of 50) | Median number of fictional residents who fit | Notes with fewer than 100 | Medical values lost (of 122) |
+|---|---|---|---|---|
+| Original notes | 50 | 3,392 | 10 | 0 |
+| Claude Haiku 5.5, cloud | 21 | 16,210 | 6 | 0 |
+| **This tool, offline, nobody helping** | **10** | **29,340** | **4** | **0** |
+| Claude Sonnet 5.6, cloud | 1 | 36,526 | 3 | 0 |
+| Claude Opus 5.6, cloud | 0 | 39,234 | 3 | 0 |
+
+- 8 of the 10 clues left by this tool are in sentences it hands to the person, with the reason. 2 stay without a warning (v34, v36).
+- A large cloud model still rewrites better. It also receives the patient's note; this tool sends nothing.
+- "Medical values" are numbers with a unit. They do not show every loss: in v17 "passed out" disappeared with the match, and nothing warned about it. The check was added afterwards, and the table was not changed.
+- Notes that stay under 100 residents mostly name a very rare disease, which colleagues need to know.

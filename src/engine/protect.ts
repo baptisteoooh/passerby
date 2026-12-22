@@ -67,7 +67,7 @@ function toClues(note: string, sentences: Sentence[], phrases: CluePhrase[]): Cl
 }
 
 /** A detail in medical words: the model may have taken a finding for a clue, so a person decides. */
-const MEDICAL = /\b(?:\w{3,}(?:itis|osis|emia|aemia|pathy|ectomy|plasty|plegia|paresis|algia|uria|pnea|scopy|trophy|genic)|rash|pain|tremor|fever|cough|seizures?|swelling|lesions?|cartilage|surge(?:on|ry)|biopsy|tumou?r|contact sports|transplant)\b/i;
+const MEDICAL = /\b(?:\w{3,}(?:itis|osis|emia|aemia|pathy|ectomy|plasty|plegia|paresis|algia|uria|pnea|scopy|trophy|genic)|passed out|faint(?:ed|ing|s)?|blacked out|collaps\w+|unconscious|dizz\w+|vomit\w*|bleed\w*|bled|injur\w+|fractur\w+|burn(?:s|ed|ing)?|numb\w*|weakness|breathless\w*|rash|pain\w*|tremor|fever|cough|seizures?|swelling|lesions?|cartilage|surge(?:on|ry)|biopsy|tumou?r|contact sports|transplant)\b/i;
 
 /** The details to take out of one sentence, longest wording first, without repeats. */
 export function detailsOf({ id, text }: Sentence, reading: Reading): string[] {

@@ -30,6 +30,8 @@ test("ages", () => {
   expect(findAges("a woman in her early 40s")[0]!.range).toEqual({ min: 40, max: 44 });
   expect(findAges("Her mother had a clot at 35, and she is well.")[0]!.relative).toBe(true);
   expect(findAges("Her mother is well. She had a clot at 35.")[0]!.relative).toBe(false);
+  expect(findAges("A woman in her sixties, her daughter drove her in.")[0]!.relative).toBe(false);
+  expect(findAges("Her 24-year-old daughter")[0]!.relative).toBe(true);
   expect(findAges("a five-week-old boy")[0]!.range.max).toBeLessThan(0.2);
   expect(findAges("took 60 mg for 3 weeks")).toEqual([]);
   expect(parseAge("40-49")).toEqual({ min: 40, max: 50 });

@@ -73,7 +73,7 @@ export function findAges(text: string): FoundAge[] {
   return found.sort((a, b) => a.index - b.index)
     .map(({ index, length, range }) => {
       const before = lower.slice(0, index).replace(/’/g, "'");
-      const relative = RELATIVE_BEFORE.test(before) || (OWNED_BEFORE.test(before) && RELATIVE_AFTER.test(lower.slice(index + length)))
+      const relative = RELATIVE_BEFORE.test(before) || (OWNED_BEFORE.test(before) && !/\bin (?:her|his|their)\s+$/.test(before) && RELATIVE_AFTER.test(lower.slice(index + length)))
         || (/^at\s/.test(lower.slice(index)) && RELATIVE_SUBJECT.test(before));
       return { quote: text.slice(index, index + length), range, relative };
     });
