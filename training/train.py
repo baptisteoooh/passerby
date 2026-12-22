@@ -112,6 +112,8 @@ while step < total:
         if step % 20 == 0 or step == total:
             minutes = (time.time() - started) / 60
             print(f"step {step}/{total} loss {loss.item():.3f} {minutes:.1f} min, {torch.cuda.max_memory_allocated() / 1e9:.1f} GB", flush=True)
+        if step % 200 == 0:
+            model.save_pretrained(Path(args.out) / "adapter")  # something to keep if the run is cut
         if step >= total:
             break
 print(f"after: held-out loss {held_out_loss():.3f}", flush=True)
