@@ -100,11 +100,12 @@ const found = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map
 const CHILD_LIMITS = [28 / 365, 60 / 365, 1, 2, 12, 18];
 const contains = (wide: AgeRange, real: AgeRange) => wide.min <= real.min + 1e-6 && wide.max >= real.max - 1e-6;
 
-const KIN = "(?:(?:half-|step-?|grand)?(?:mother|father|brother|sister|son|daughter|parents?|child(?:ren)?|sibling)s?|twin|aunt|uncle|cousin|niece|nephew|wife|husband|spouse|partner|relatives?|family)";
+const KIN = "(?:(?:half-|step-?|grand)?(?:mother|father|brother|sister|son|daughter|parents?|child(?:ren)?|sibling)s?|twin|aunt|uncle|cousin|niece|nephew|wife|husband|spouse|partner|relatives?|family|mom|mum|mommy|dad|daddy|grandma|grandpa)";
 /** "His twin brother was diagnosed": the finding belongs to someone else. "A mother of three" is the patient. */
-const OTHERS_FINDING = new RegExp(`\\b(?:his|her|their|(?:the )?patient's)\\s+(?:[\\w-]+\\s+){0,3}?${KIN}\\b|\\b(?:an?|one)\\s+(?:[\\w-]+\\s+){0,2}?(?:brother|sister|sibling|twin|aunt|uncle|cousin|relative)\\b`, "i");
-/** "Her niece found her confused": a relative speaks or acts, the finding is still the patient's. */
-const WITNESS = new RegExp(`\\b${KIN}\\b(?:\\s+\\w+)?\\s+(?:found|noticed|noted|saw|says|said|reports?|reported|brought|called|describes?|described|witnessed|drove|took|thinks?|worries|heard|recalls?)\\b`, "i");
+const OTHERS_FINDING = new RegExp(`\\b(?:his|her|their|(?:the )?patient's)\\s+(?:[\\w-]+\\s+){0,3}?${KIN}\\b|\\b(?:an?|one)\\s+(?:[\\w-]+\\s+){0,2}?(?:brother|sister|sibling|twin|aunt|uncle|cousin|relative)\\b|^${KIN}\\b(?!\\s+of\\b)`, "i");
+/** "Her niece found her confused": a relative speaks or acts, the finding is still the patient's.
+ *  "Mom also reports heavy periods" names nobody else: the finding is hers. */
+const WITNESS = new RegExp(`\\b${KIN}\\b(?:\\s+\\w+)?\\s+(?:found|noticed|noted|saw|says|said|reports?|reported|brought|called|describes?|described|witnessed|drove|took|thinks?|worries|heard|recalls?)\\s+(?:that\\s+)?(?:he|she|him|her|his|the patient)\\b`, "i");
 const ANY_KIN = new RegExp(`\\b${KIN}\\b`, "i");
 const PATIENT_FIRST = /^(?:(?:an?|the|this)\s+)?(?:[\w-]+\s+){0,3}?(?:man|woman|boy|girl|patient|male|female)\b|^(?:he|she|they)\b/i;
 const firstWords = (text: string) => text.trim().split(/\s+/).slice(0, 6).join(" ").replace(/’/g, "'");
