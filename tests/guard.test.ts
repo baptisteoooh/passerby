@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { checkEdit } from "../src/engine/guard";
 import { parseAge } from "../src/engine/ages";
-import { broadAge, stillTold } from "../src/engine/rewrite";
+import { broadAge, rewriteSentence, stillTold } from "../src/engine/rewrite";
 import type { Fact } from "../src/engine/types";
 
 const fact = (quote: string, ...mustKeep: string[]): Fact =>
@@ -133,4 +133,13 @@ test("sees a detail that is only slightly reworded", () => {
   expect(stillTold(parade, "She rode at the front of a parade this summer and fainted.")).toBe(true);
   expect(stillTold(parade, "She fainted during a public event.")).toBe(false);
   expect(stillTold("52-year-old woman", "A woman in her fifties has a cough.")).toBe(false);
+});
+
+test("sends a detail left behind back to the model, and never accepts a damaged dose", async () => {
+  const sentence = "She sings in a choir in Barre and takes warfarin 5 mg.";
+  const details = ["sings in a choir", "in Barre"];
+  const facts = [{ id: "m", sentence: 1, quote: "takes warfarin 5 mg", category: "drug", essential: true, mustKeep: [] }];
+  const answers = ["She sings in a choir and takes warfarin 5 mg.", "She takes warfarin 5 mg."];
+  expect(await rewriteSentence(async () => answers.shift()!, sentence, details, facts)).toMatchObject({ text: "She takes warfarin 5 mg.", usable: true, calls: 2 });
+  expect(await rewriteSentence(async () => "She takes warfarin 10 mg.", sentence, details, facts)).toMatchObject({ usable: false });
 });

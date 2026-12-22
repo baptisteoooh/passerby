@@ -2,10 +2,11 @@
 // The teacher writes fictional sentences and rewrites them; plain code keeps only the rewrites that pass every check.
 // Usage: npx tsx training/make-examples.ts <out.jsonl> <how many> [seed]
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { isBarePerson, JUDGE, judgeInput } from "./judge";
 import vermont from "../data/vermont.json";
 import { checkEdit } from "../src/engine/guard";
 import type { Fact } from "../src/engine/types";
-import { REWRITE_PROMPT, rewriteInput, stillTold } from "../src/engine/rewrite";
+import { REWRITE_PROMPT, rewriteInput, stillTold, wordsKept } from "../src/engine/rewrite";
 
 const [out, wantedText, seedText] = process.argv.slice(2);
 if (!out || !wantedText) throw new Error("usage: make-examples <out.jsonl> <how many> [seed]");
@@ -37,7 +38,7 @@ const CHILD_DETAILS: (() => string)[] = [
 
 function profile(): string {
   const child = random() < 0.2;
-  const details = Array.from({ length: 1 + Math.floor(random() * 3) }, () => pick(child ? CHILD_DETAILS : DETAILS)());
+  const details = Array.from({ length: 1 + Math.floor(random() * 4) }, () => pick(child ? CHILD_DETAILS : DETAILS)());
   if (child || random() < 0.6) details.unshift((child ? CHILD_AGE : ADULT_AGE)());
   return `${child ? pick(["girl", "boy"]) : pick(["woman", "man"])}; personal details: ${[...new Set(details)].join("; ")}`;
 }
@@ -69,28 +70,18 @@ Answer with one numbered line per request and nothing else. Examples of lines:
 3. Since [[the barge accident]] he has woken twice a night with palpitations, and propranolol 20 mg did not help.
 4. Her [[older sister, a judge in Stowe]], had the same rash after amoxicillin.
 5. [[The night the river took the lower bridge]] she had been [[carrying sandbags with her crew]] for six hours, and the chest pain began then.
-6. He had to [[stop in the middle of the second reel]], because his left calf cramped after ten minutes.`;
+6. She [[has rung the bells of the white church every Sunday since her husband died]] and [[everyone in Ripton knows her]].
+7. He had to [[stop in the middle of the second reel]], because his left calf cramped after ten minutes.`;
 
 async function drafts(): Promise<Draft[]> {
-  const specs = Array.from({ length: 6 }, (_, i) => `${i + 1}. ${pick(FIELDS)}; ${profile()}; medical content: ${pick(CONTENT)}; style: ${pick(STYLES)}`);
+  const specs = Array.from({ length: 6 }, (_, i) => `${i + 1}. ${pick(FIELDS)}; ${profile()}; ${random() < 0.25 ? "medical content: none, the sentence only tells about the person's life" : `medical content: ${pick(CONTENT)}`}; style: ${pick(STYLES)}`);
   return (await teacher(WRITER, specs.join("\n"), 1)).split("\n").flatMap((line) => {
     const marked = line.replace(/^\s*\d+[.)]\s*/, "").trim();
     const details = [...marked.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]!.trim());
     const sentence = marked.replace(/\[\[|\]\]/g, "");
     const medical = marked.replace(/\[\[.+?\]\]/g, " ");
-    return details.length > 0 && !/[[\]]/.test(sentence) && sentence.length > 40 && sentence.length < 420 && medical.trim().length > 25 ? [{ sentence, details, medical }] : [];
+    return details.length > 0 && !/[[\]]/.test(sentence) && sentence.length > 40 && sentence.length < 420 ? [{ sentence, details, medical }] : [];
   });
-}
-
-const JUDGE = `You compare a sentence of a medical note with its rewritten version. Personal details (age, job, place, family, hobby, event, origin, looks) are meant to become vaguer or to disappear: never object to that. Answer with one word.
-yes: every medical statement is still there with the same meaning and about the same person, nothing was added, and the rewrite is a natural sentence or clinic note.
-no: something medical was lost, changed, moved to another person or invented, a personal fact was invented, or the rewrite still gives an exact job, town, event or hobby.`;
-
-/** Share of the medical words that the rewrite still holds. */
-function wordsKept(medical: string, text: string): number {
-  const words = medical.toLowerCase().match(/[a-z]{5,}/g) ?? [];
-  const lower = text.toLowerCase();
-  return words.length === 0 ? 1 : words.filter((word) => lower.includes(word.slice(0, 5))).length / words.length;
 }
 
 const counts: Record<string, number> = {};
@@ -109,10 +100,10 @@ async function worker(): Promise<void> {
       const input = rewriteInput(sentence, details);
       const text = (await teacher(REWRITE_PROMPT, input, 0.3)).replace(/^Answer:\s*/i, "");
       if (details.some((quote) => stillTold(quote, text))) { count("detail left"); continue; }
-      if (wordsKept(medical, text) < 0.75) { count("medical words lost"); continue; }
+      if (wordsKept(sentence, details, text) < 0.75) { count("medical words lost"); continue; }
       const vetoes = checkEdit(sentence, text, facts, details);
       if (vetoes.length > 0) { count("refused by code"); if (process.env.SHOW) console.log("CODE", vetoes.join("; "), "\n  ", sentence, "\n  ", text); continue; }
-      if (!/^yes/i.test(await teacher(JUDGE, `Original: ${sentence}\nRewritten: ${text}`, 0))) { count("refused by teacher"); if (process.env.SHOW) console.log("TEACHER\n  ", sentence, "\n  ", text); continue; }
+      if (!isBarePerson(text) && !/^yes/i.test(await teacher(JUDGE, judgeInput(sentence, details, text), 0))) { count("refused by teacher"); if (process.env.SHOW) console.log("TEACHER\n  ", sentence, "\n  ", text); continue; }
       appendFileSync(out!, `${JSON.stringify({ sentence, details, text })}\n`);
       kept++;
       if (kept - reported >= 100) { reported = kept; console.log(`${kept} kept, ${((Date.now() - started) / 60_000).toFixed(1)} min`, JSON.stringify(counts)); }
