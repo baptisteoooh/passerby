@@ -1,0 +1,51 @@
+// Scores a clue finder on hand-labelled notes. Rules fixed before any training:
+// a clue is found when at least half of its letters are covered; a false alarm is a predicted phrase that touches
+// neither a clue nor a phrase labelled optional. Ages, sex and diseases are found by code and are not scored here.
+// Usage: npx tsx training/evaluate-clues.ts <dev|final> <rules | file:predictions.json> [show]
+//   predictions.json: { "<note id>": [[start, end], ...] }, character positions in the note
+import { readFileSync } from "node:fs";
+import { splitSentences } from "../src/engine/sentences";
+import { surveyClues } from "../src/engine/survey";
+
+const [set, source, show] = process.argv.slice(2);
+if (!set || !source) throw new Error("usage: evaluate-clues <dev|final> <rules|file:x> [show]");
+type Note = { id: string; note: string; clues: { kind: string; quote: string }[]; optional: string[] };
+const notes = JSON.parse(readFileSync(`training/eval/clues-${set}.json`, "utf8")) as Note[];
+const SCORED = ["occupation", "place", "family", "community", "origin", "institution", "public_event", "date", "rare_detail"];
+
+const predicted: Record<string, [number, number][]> = source.startsWith("file:") ? JSON.parse(readFileSync(source.slice(5), "utf8")) : {};
+if (source === "rules") for (const { id, note } of notes) {
+  let from = 0;
+  const starts = new Map<number, number>();
+  const sentences = splitSentences(note);
+  for (const s of sentences) { const at = note.indexOf(s.text, from); starts.set(s.id, at); from = at + s.text.length; }
+  predicted[id] = surveyClues(sentences).filter((c) => SCORED.includes(c.kind)).map((c) => {
+    const at = note.indexOf(c.quote, starts.get(c.sentence)!);
+    return [at, at + c.quote.length] as [number, number];
+  });
+}
+
+const letters = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "").length;
+let found = 0, total = 0, alarms = 0, clean = 0, empty = 0, whole = 0;
+const kinds: Record<string, [number, number]> = {};
+for (const { id, note, clues, optional } of notes) {
+  const spans = predicted[id] ?? [];
+  const at = (quote: string): [number, number] => { const a = note.indexOf(quote); return [a, a + quote.length]; };
+  let missed = 0;
+  for (const { kind, quote } of clues) {
+    const [a, b] = at(quote);
+    let covered = "";
+    for (let i = a; i < b; i++) if (spans.some(([s, e]) => i >= s && i < e)) covered += note[i];
+    const ok = letters(covered) >= letters(quote) / 2;
+    kinds[kind] ??= [0, 0]; kinds[kind][1]++; total++;
+    if (ok) { found++; kinds[kind][0]++; } else { missed++; if (show) console.log(id, "MISSED", kind, "|", quote); }
+  }
+  const known = [...clues.map((c) => at(c.quote)), ...optional.map(at)];
+  const wrong = spans.filter(([s, e]) => !known.some(([a, b]) => s < b && e > a));
+  if (show) for (const [s, e] of wrong) console.log(id, "FALSE ALARM |", note.slice(s, e));
+  alarms += wrong.length;
+  if (missed === 0) whole++;
+  if (clues.length === 0) { empty++; if (wrong.length === 0) clean++; }
+}
+console.log(`${source} on ${set}: found ${found}/${total} (${Math.round((100 * found) / total)} %), false alarms ${alarms} in ${notes.length} notes, no clue missed in ${whole}/${notes.length} notes, quiet on ${clean}/${empty} notes without clues`);
+console.log(Object.entries(kinds).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(", "));
