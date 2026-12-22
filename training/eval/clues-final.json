@@ -1,0 +1,527 @@
+[
+ {
+  "id": "v01",
+  "note": "6-week-old girl, born at term, 3 days of rhinorrhea and cough, now feeding less than half her usual volumes. RR 64, subcostal retractions, diffuse crackles and wheeze, SpO2 89% in room air. RSV PCR positive. No apnea episodes. Started high-flow nasal cannula at 2 L/kg/min with FiO2 0.30, and NG feeds at two-thirds maintenance. No bronchodilators or steroids, per guideline. Hypertonic saline not used. Weaned off high-flow on day 4, full oral feeds day 5. The mother's question, which I'd put to the group: is nirsevimab still worth giving her next season, or does this infection make it pointless?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v02",
+  "note": "38-year-old Burlington firefighter brought in from the Pine Street warehouse fire on October 3 after his SCBA air ran out during interior attack. GCS 13, soot in nares, carbonaceous sputum, hoarse voice. Lactate 9.4 mmol/L, COHb 14%, anion gap 24. Given hydroxocobalamin 5 g IV over 15 min empirically for presumed cyanide toxicity; lactate down to 3.1 at 4 hours. Intubated early for upper airway edema seen on fiberoptic laryngoscopy. Urine turned dark red as expected. Extubated day 3. Teaching point: hydroxocobalamin's color interference made bedside creatinine and co-oximetry unreliable for hours. Has anyone had dialysis machines alarm after hydroxocobalamin?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "Burlington firefighter"
+   },
+   {
+    "kind": "event",
+    "quote": "Pine Street warehouse fire on October 3"
+   }
+  ],
+  "optional": [
+   "after his SCBA air ran out during interior attack"
+  ]
+ },
+ {
+  "id": "v03",
+  "note": "76M, plays fiddle every Saturday night at the contra dance and is upset he couldn't hold the bow last weekend. Six weeks of bilateral shoulder and hip girdle pain and morning stiffness lasting 2 hours; can't lift his arms to comb his hair. No headache, jaw claudication, or visual symptoms. ESR 58, CRP 41 mg/L, CK normal, RF and anti-CCP negative. Shoulder ultrasound: bilateral subdeltoid bursitis. Started prednisone 15 mg daily with dramatic improvement within 72 hours. Plan slow taper to 10 mg over 8 weeks, then 1 mg per month. Calcium, vitamin D, and alendronate 70 mg weekly for bone protection. Would you add methotrexate early to spare steroids in someone this active?",
+  "clues": [
+   {
+    "kind": "hobby",
+    "quote": "plays fiddle every Saturday night at the contra dance"
+   }
+  ],
+  "optional": [
+   "couldn't hold the bow last weekend"
+  ]
+ },
+ {
+  "id": "v04",
+  "note": "26F, third ED visit in two months for severe diffuse abdominal pain with a benign exam, plus vomiting, constipation, tachycardia to 128 and new proximal leg weakness. Attacks cluster in the luteal phase. Na 124 mmol/L. Urine turned reddish-brown standing on the counter. Spot urine porphobilinogen 48 mg/g creatinine, markedly elevated. Diagnosis: acute intermittent porphyria. Stopped her recently started combined oral contraceptive. IV hemin 3 mg/kg daily for 4 days plus 10% dextrose; pain control with IV morphine. Weakness stabilized by day 3. Discussing givosiran 2.5 mg/kg monthly for recurrent attacks. Thoughts on GnRH analogue versus givosiran first?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v05",
+  "note": "88-year-old woman, has played the organ at her church every Sunday for decades and is terrified she won't manage the Christmas Eve service. Progressive bilateral action tremor of the hands, worse holding a cup, with voice tremor; improves with a glass of wine. No rigidity, bradykinesia or rest tremor. Asthma on inhaled steroids, so propranolol avoided. Started primidone 25 mg at bedtime; plan to increase slowly to 50 mg twice daily, monitoring for sedation and falls. TSH normal. Cut back her albuterol to as-needed only. Any experience with topiramate or focused ultrasound in patients this age?",
+  "clues": [
+   {
+    "kind": "hobby",
+    "quote": "played the organ at her church every Sunday for decades"
+   },
+   {
+    "kind": "event",
+    "quote": "Christmas Eve service"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v06",
+  "note": "81-year-old woman from Danby, retired postmistress, still sews for the quilting guild and took a blue ribbon at the county fair this summer. Daughter found her confused and unsteady after 2 days of vomiting. Na 118 mmol/L, serum osm 248, urine Na 46, urine osm 410. Started on hydrochlorothiazide 25 mg daily 3 weeks ago for BP. HCTZ stopped. Got a 100 mL 3% saline bolus for confusion, then fluid restriction. Goal correction no more than 8 mmol/L in 24 h given age and low weight (47 kg); Na 125 at 24 h, so we started D5W and desmopressin 2 mcg IV to clamp. Anyone else using DDAVP proactively in thiazide cases?",
+  "clues": [
+   {
+    "kind": "place",
+    "quote": "from Danby"
+   },
+   {
+    "kind": "job",
+    "quote": "retired postmistress"
+   },
+   {
+    "kind": "hobby",
+    "quote": "sews for the quilting guild"
+   },
+   {
+    "kind": "event",
+    "quote": "took a blue ribbon at the county fair this summer"
+   }
+  ],
+  "optional": [
+   "Daughter found her"
+  ]
+ },
+ {
+  "id": "v07",
+  "note": "30-year-old woman, migraine with aura since her teens, about 3 attacks per month: visual zigzag for 20 minutes, then unilateral throbbing headache. Was on a combined oral contraceptive (ethinyl estradiol 30 mcg/levonorgestrel) started by another provider. Non-smoker, BP 118/72, neuro exam normal. Given the aura, stopped the combined pill because of stroke risk and switched to a levonorgestrel IUD. Acute: sumatriptan 50 mg at headache onset, may repeat after 2 hours, max 200 mg/day. Prevention: propranolol 40 mg twice daily, headache diary. Does anyone still allow low-dose combined pills in aura without other risk factors?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v08",
+  "note": "66M, longtime fishing guide out of Newport, went through the ice on Lake Memphremagog during the February ice-fishing derby; pulled out by other competitors after about 8 minutes in the water. Core temp 30.4 °C (esophageal) on arrival, shivering absent, GCS 12. ECG: sinus bradycardia 42 with Osborn J waves, QTc 520 ms. K 4.8 mmol/L. Handled gently, active external rewarming with forced-air blankets plus warmed IV saline at 42 °C. Avoided atropine. No arrhythmia during rewarming; reached 35 °C at 5 hours. On warfarin for mechanical AVR, INR 3.4, small scalp laceration. Would you bother with ECMO standby at 30 °C when he's perfusing?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "longtime fishing guide out of Newport"
+   },
+   {
+    "kind": "event",
+    "quote": "went through the ice on Lake Memphremagog during the February ice-fishing derby"
+   }
+  ],
+  "optional": [
+   "pulled out by other competitors"
+  ]
+ },
+ {
+  "id": "v09",
+  "note": "5-year-old boy, 6 days of fever to 40.1 °C, bilateral non-purulent conjunctivitis, strawberry tongue, cracked lips, swollen red hands, polymorphous rash. His big sister had Kawasaki disease at this same hospital two years ago, which is the only reason mom pushed for us to look harder. They had just come back from the family camp on the lake. CRP 142 mg/L, albumin 2.8, ALT 88, platelets 410 and rising. Echo: LAD Z-score 2.6 (dilated). IVIG 2 g/kg over 12 hours plus aspirin 40 mg/kg/day. Afebrile at 36 hours. Given sibling history and the dilation, would you add steroids? Our team is split.",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "come back from the family camp on the lake"
+   }
+  ],
+  "optional": [
+   "His big sister had Kawasaki disease at this same hospital two years ago"
+  ]
+ },
+ {
+  "id": "v10",
+  "note": "90-year-old man, the last of the three brothers who ran the dairy on the Bristol flats; still drives the tractor in haying season. Two weeks of new right temporal headache, jaw claudication when chewing, scalp tender combing his hair. One episode of amaurosis fugax in the right eye yesterday. ESR 92 mm/h, CRP 64 mg/L, platelets 512. Started prednisone 60 mg daily the same day; temporal artery ultrasound showed a halo sign, biopsy booked within the week. Diabetic on metformin, glucose climbing into the 300s; adding insulin. Wondering about tocilizumab up front at his age to spare steroids. Experiences?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "the last of the three brothers who ran the dairy on the Bristol flats"
+   },
+   {
+    "kind": "job",
+    "quote": "still drives the tractor in haying season"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v11",
+  "note": "2-year-old girl; she and her cousin both got sick after the family reunion at the grandparents' place over Labor Day weekend, and the cousin is admitted elsewhere. Bloody diarrhea for 4 days, now pale, puffy, urine output down. Hb 7.4 g/dL, platelets 38 x10^9/L, schistocytes on smear, LDH 1,840 U/L, creatinine 2.4 mg/dL. Stool PCR: Shiga toxin 2, E. coli O157:H7. No antibiotics given, by design. Anuric at 24 hours, started peritoneal dialysis. Transfused packed RBCs 10 mL/kg at Hb 6.8. Question: anyone using eculizumab for neurologic involvement in STEC-HUS? She had a brief seizure last night.",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "the family reunion at the grandparents' place over Labor Day weekend"
+   }
+  ],
+  "optional": [
+   "she and her cousin both got sick",
+   "the cousin is admitted elsewhere"
+  ]
+ },
+ {
+  "id": "v12",
+  "note": "40-year-old man, recurrent non-itchy swelling of hands, face and once the scrotum since adolescence, each episode lasting about 3 days, plus attacks of severe colicky abdominal pain with ascites on CT. No urticaria. Antihistamines, steroids and epinephrine never helped. Last week, laryngeal swelling after a dental extraction needed ICU observation. C4 low, C1-inhibitor antigen 22% and function 18% of normal, C1q normal: hereditary angioedema type 1. Stopped his lisinopril. Icatibant 30 mg SC on demand, two doses kept at home. Starting lanadelumab 300 mg SC every 2 weeks for long-term prophylaxis. Before procedures we'd use plasma-derived C1-INH 1000 units. Any other suggestions?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v13",
+  "note": "34F, large-animal vet, the only one covering the Island Pond area. Presented with 9 days of fever to 39.8 °C, severe retro-orbital headache, myalgias and dry cough, about three weeks after assisting with a difficult goat kidding season at a client farm (several abortions in the herd). AST 184 U/L, ALT 221 U/L, platelets 98 x10^9/L. CXR: patchy right lower lobe opacity. Coxiella burnetii phase II IgG 1:1024, IgM positive. Started doxycycline 100 mg twice daily for 14 days. TTE: no vegetations, valves normal. Plan: repeat serology at 3 and 6 months to screen for progression to chronic infection. Would anyone also check antiphospholipid antibodies at this stage?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "large-animal vet"
+   },
+   {
+    "kind": "place",
+    "quote": "the only one covering the Island Pond area"
+   }
+  ],
+  "optional": [
+   "assisting with a difficult goat kidding season at a client farm"
+  ]
+ },
+ {
+  "id": "v14",
+  "note": "24F, senior on the Middlebury College Nordic ski team, came in after her coach noticed she was 'flat' at the January carnival. Amenorrhea for 14 months, BMI 17.6, resting HR 38, orthostatic rise to 74. Navicular stress fracture on MRI. Estradiol low, LH 1.1 IU/L, FSH 2.4. DXA: lumbar Z-score -2.3. Phosphate 2.4 mg/dL at baseline. Fits relative energy deficiency in sport. Not cleared to race; refeeding monitored with daily phosphate for the first week. Started transdermal estradiol 100 mcg patch with cyclic oral micronized progesterone 200 mg for 12 days per month rather than the pill. Sports dietitian on board. Thoughts on when to let her back on skis?",
+  "clues": [
+   {
+    "kind": "school",
+    "quote": "senior on the Middlebury College Nordic ski team"
+   },
+   {
+    "kind": "event",
+    "quote": "at the January carnival"
+   }
+  ],
+  "optional": [
+   "her coach",
+   "back on skis"
+  ]
+ },
+ {
+  "id": "v15",
+  "note": "72-year-old man, retired granite carver, 41 years in the Barre sheds, mostly before modern dust controls. Known simple silicosis; CT now shows conglomerate upper-lobe masses consistent with progressive massive fibrosis. FEV1 54% predicted, DLCO 48%. Screened for TB given silicosis: QuantiFERON-TB Gold positive, sputum AFB smears x3 negative, cultures pending. No fevers or weight loss. Plan rifampin 600 mg daily for 4 months for latent TB once cultures are negative. He still carves headstones in his garage on weekends. Would you repeat CT at 6 months or rely on symptoms? Also wondering about pirfenidone off-label in PMF - any data?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "retired granite carver"
+   },
+   {
+    "kind": "job",
+    "quote": "41 years in the Barre sheds"
+   },
+   {
+    "kind": "job",
+    "quote": "still carves headstones in his garage on weekends"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v16",
+  "note": "63-year-old woman who owns the yarn shop on Main Street in St. Albans; her customers noticed the blisters before she did. Six weeks of intensely itchy tense bullae on thighs, forearms and abdomen, no mucosal involvement. Started sitagliptin 100 mg daily 7 months ago. Biopsy: subepidermal blister with eosinophils; direct immunofluorescence linear IgG and C3 at the basement membrane. BP180 ELISA positive. Diagnosis: DPP-4 inhibitor-associated bullous pemphigoid. Sitagliptin stopped; clobetasol 0.05% cream 30 g daily to the whole body, doxycycline 100 mg twice daily. Should we start dupilumab now or wait 4 weeks?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "owns the yarn shop on Main Street in St. Albans"
+   }
+  ],
+  "optional": [
+   "her customers"
+  ]
+ },
+ {
+  "id": "v17",
+  "note": "19-year-old man, passed out mid-game during a pickup basketball run with friends; came round in under a minute, no CPR needed. His identical twin brother was diagnosed with hypertrophic cardiomyopathy two years ago and already has an ICD. Echo: asymmetric septal hypertrophy 23 mm, LVOT gradient 64 mmHg at rest, SAM present. Holter: 6-beat run of NSVT. Genetic testing pending (twin carries an MYBPC3 variant). He wants to keep playing in the Thursday night league with his brother. Plan: ICD given unexplained syncope and NSVT, start metoprolol, discuss mavacamten later. Anyone allowing shared decision-making return to basketball after ICD?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "identical twin brother"
+   },
+   {
+    "kind": "hobby",
+    "quote": "playing in the Thursday night league with his brother"
+   }
+  ],
+  "optional": [
+   "during a pickup basketball run with friends",
+   "twin carries"
+  ]
+ },
+ {
+  "id": "v18",
+  "note": "58M, sugarmaker, Craftsbury. Brought in by his son after 6 hours boiling sap in a closed sugarhouse with a new oil-fired evaporator during the first big run of March. Throbbing headache, nausea, confusion; no loss of consciousness. COHb 22% on co-oximetry, SpO2 reading 98% (falsely reassuring). Troponin I 0.08 ng/mL, ECG with lateral ST depression that resolved. Placed on 100% oxygen by non-rebreather mask; COHb 4% after 5 hours. No neuro deficits now, MoCA 26/30. Question for colleagues: given the troponin rise, would you have pushed for hyperbaric oxygen even without loss of consciousness? Nearest chamber is a long transfer for us. Any experience with delayed neurological sequelae at this level?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "sugarmaker"
+   },
+   {
+    "kind": "place",
+    "quote": "Craftsbury"
+   },
+   {
+    "kind": "event",
+    "quote": "during the first big run of March"
+   }
+  ],
+  "optional": [
+   "Brought in by his son",
+   "boiling sap in a closed sugarhouse with a new oil-fired evaporator",
+   "Nearest chamber is a long transfer for us"
+  ]
+ },
+ {
+  "id": "v19",
+  "note": "61-year-old woman, drinking heavily since her husband died last spring; she now lives alone and her neighbor found her confused on the kitchen floor. Unsteady broad-based gait, horizontal nystagmus, bilateral 6th nerve palsy. Down 11 kg over the year. Glucose 82. Ethanol undetectable. Given thiamine 500 mg IV three times daily for 3 days, then 250 mg daily for 5 days, before any dextrose. Mg 1.2 mg/dL, repleted. MRI: T2 hyperintensity in the mammillary bodies and medial thalami. Eye movements better at 48 hours, confusion persists. Question: anyone still seeing benefit from extended high-dose thiamine beyond the first week when memory deficits persist?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "her husband died last spring"
+   }
+  ],
+  "optional": [
+   "she now lives alone",
+   "her neighbor found her"
+  ]
+ },
+ {
+  "id": "v20",
+  "note": "45-year-old man, 4 days of productive cough, fever 38.6 °C, pleuritic right-sided chest pain. Nobody smokes at home and he never has. RR 22, SpO2 94% on room air, crackles at the right base. CXR: right lower lobe consolidation. WBC 15.2, CRP 118 mg/L, urea normal, CURB-65 score 0. No comorbidities, no antibiotics in the last 3 months. Treated as an outpatient with amoxicillin 1 g three times daily for 5 days. Pneumococcal urinary antigen positive. Follow-up in 48 hours and repeat CXR at 6 weeks. Is the 6-week film still worth it in a never-smoker under 50 who recovers fully?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v21",
+  "note": "44M, runs the overnight snowmaking crew at the mountain in Stowe; started 3 weeks ago with fever, painful red nodules on both shins and swollen ankles, could barely walk. CXR: bilateral hilar lymphadenopathy. ACE 88 U/L, calcium 10.9 mg/dL. Diagnosis: Löfgren syndrome. Treated with naproxen 500 mg twice daily. Ophthalmology exam normal. Plan to recheck calcium and CXR at 3 months; no steroids unless calcium rises. Any experience with hypercalciuria causing stones in Löfgren?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "runs the overnight snowmaking crew at the mountain in Stowe"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v22",
+  "note": "95-year-old woman, lives with her son, normally independent with a walker and sharp enough to do the crossword. Three weeks of increasing confusion, visual hallucinations at night, dry mouth, constipation. Started oxybutynin 5 mg twice daily for urge incontinence a month ago. Afebrile, urinalysis clean, Na 138, glucose normal, CT head no acute change. Post-void residual 380 mL. Diagnosis: anticholinergic delirium with urinary retention. Oxybutynin stopped, intermittent catheterization, bowel regimen. Back to baseline by day 6, PVR 90 mL. For the urge incontinence going forward, would you try mirabegron 25 mg daily or just timed voiding and pelvic floor work?",
+  "clues": [],
+  "optional": [
+   "lives with her son",
+   "sharp enough to do the crossword"
+  ]
+ },
+ {
+  "id": "v23",
+  "note": "40-year-old woman, mother of 8-month-old triplets, still breastfeeding one of them. Sudden crushing chest pain while carrying the car seats up the stairs. Troponin T 412 ng/L, anterior T-wave inversions. No traditional risk factors. Angiography: long smooth narrowing of the mid-to-distal LAD with TIMI 3 flow, typical type 2 spontaneous coronary artery dissection. Managed conservatively, no stent. Discharged on metoprolol 25 mg twice daily and aspirin 81 mg daily; no second antiplatelet. CTA head-to-pelvis found fibromuscular dysplasia of both renal arteries. Advised against future pregnancy. Question: do people routinely enroll these women in cardiac rehab with a lower heart-rate cap?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "mother of 8-month-old triplets"
+   }
+  ],
+  "optional": [
+   "still breastfeeding one of them",
+   "while carrying the car seats up the stairs"
+  ]
+ },
+ {
+  "id": "v24",
+  "note": "22-year-old woman, 2 days of dysuria, frequency and suprapubic pain. No fever, no flank pain, no vaginal discharge. Urine hCG negative. Dipstick: leukocyte esterase and nitrite positive. Uncomplicated cystitis. Prescribed nitrofurantoin 100 mg twice daily for 5 days; culture sent because she had a similar episode 4 months ago. Culture grew E. coli >100,000 CFU/mL, sensitive to nitrofurantoin, resistant to trimethoprim-sulfamethoxazole. Symptoms resolved by day 3. Discussed post-coital voiding and fluids. If she has a third episode within the year, would you favor postcoital prophylaxis or continuous low-dose prophylaxis?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v25",
+  "note": "67F, her daughter drove her in for a routine visit. Fasting glucose 148 and 156 mg/dL on two occasions, HbA1c 7.4%. BMI 31. eGFR 72 mL/min/1.73m2, urine albumin-creatinine ratio 45 mg/g. BP 138/84. No retinopathy on screening photos. Started metformin 500 mg twice daily with meals, titrating to 1000 mg twice daily over 4 weeks. Added lisinopril 10 mg daily for the albuminuria, and atorvastatin 20 mg nightly. Referral to diabetes education and nutrition. Would you start an SGLT2 inhibitor now given the albuminuria, or wait to see the metformin response first?",
+  "clues": [],
+  "optional": [
+   "her daughter drove her in"
+  ]
+ },
+ {
+  "id": "v26",
+  "note": "33-year-old woman, the only woman who plays in the men's over-30 softball league. Did the 'Murph' workout on Memorial Day with her teammates (pull-ups, push-ups, squats) after months off. Next day severe thigh and arm pain, swelling, cola-colored urine. CK 48,000 U/L, creatinine 1.1 mg/dL, K 4.6, urine dipstick heme 3+ with no RBCs on microscopy. Given IV crystalloid aiming for urine output 200-300 mL/h; CK peaked at 61,000 on day 2, creatinine stayed normal. No compartment syndrome. Discharged day 4. When would you let her return to training? Also, any value in screening for metabolic myopathy after a single episode like this?",
+  "clues": [
+   {
+    "kind": "hobby",
+    "quote": "the only woman who plays in the men's over-30 softball league"
+   },
+   {
+    "kind": "event",
+    "quote": "the 'Murph' workout on Memorial Day with her teammates"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v27",
+  "note": "27F, every New Year's Day she jumps in the lake with her whole family for the charity plunge; this year within 5 minutes she developed diffuse hives, lip swelling and lightheadedness, BP 78/40 on the shore. Given IM epinephrine 0.5 mg, recovered. Similar milder hives with iced drinks. Ice cube test: wheal at 3 minutes. Cryoglobulins, C3, C4, and hepatitis serologies normal. Diagnosis: cold urticaria with anaphylaxis. Started cetirizine 10 mg daily, up-titrating to 20 mg twice daily if needed; two epinephrine auto-injectors. Counseled no cold-water immersion. She asked if omalizumab would let her plunge next year. Anyone used it for that?",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "every New Year's Day she jumps in the lake with her whole family for the charity plunge"
+   }
+  ],
+  "optional": [
+   "would let her plunge next year"
+  ]
+ },
+ {
+  "id": "v28",
+  "note": "55-year-old man, living in a camper in his yard since the flood took his house in July. No working fridge, generator only at night, so his insulin has been sitting in a cooler and he's been skipping doses. HbA1c 11.8%, random glucose 412 mg/dL, no ketones, serum osm 302. Lost 7 kg. Foot exam: new plantar ulcer under the right first MTP that probes to bone; X-ray shows erosions. Started glargine 20 units at bedtime plus lispro correction scale; MRI ordered for osteomyelitis. Social work got him a small fridge through a flood relief group. Thoughts on switching to a once-weekly basal insulin given storage and adherence issues?",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "living in a camper in his yard since the flood took his house in July"
+   }
+  ],
+  "optional": [
+   "through a flood relief group"
+  ]
+ },
+ {
+  "id": "v29",
+  "note": "31-year-old man, burning pain in hands and feet since childhood, worse with fever or exercise, and he has never sweated much. Dark red papules in the bathing-trunk area that dermatology called angiokeratomas. Urine protein 1.1 g/day, eGFR 74. Slit lamp: cornea verticillata. Alpha-galactosidase A activity 2% of normal; pathogenic GLA variant confirmed. Lyso-Gb3 markedly raised. Cardiac MRI: low native T1, mild LVH. Started agalsidase beta 1 mg/kg IV every 2 weeks, plus an ACE inhibitor for proteinuria and gabapentin for neuropathic pain. Family cascade screening offered. Has anyone switched an adult male with classic disease to migalastat, and how did proteinuria respond?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v30",
+  "note": "29M, ski patroller at Jay Peak in winter, works the mountain-bike trail crew there in summer. Two episodes of near-syncope this week, presented in late July. Recalls a ring-shaped rash on his calf about 3 weeks ago, didn't think much of it. ECG: complete heart block, ventricular escape 38 bpm. Lyme serology: ELISA positive, IgM western blot 3/3 bands. Temporary transvenous pacer placed. Ceftriaxone 2 g IV daily started; conduction improved to first-degree AV block (PR 320 ms) by day 5. Plan to switch to oral doxycycline 100 mg twice daily to complete 21 days total. TTE normal. Would you hold off on a permanent pacemaker entirely? We're inclined to.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "ski patroller at Jay Peak in winter"
+   },
+   {
+    "kind": "job",
+    "quote": "works the mountain-bike trail crew there in summer"
+   }
+  ],
+  "optional": [
+   "in late July"
+  ]
+ },
+ {
+  "id": "v31",
+  "note": "74-year-old man with newly detected atrial fibrillation at a routine visit, asymptomatic, rate 88. CHA2DS2-VASc 3 (age, hypertension, diabetes), HAS-BLED 2. Weight 72 kg, creatinine 1.3 mg/dL. Started apixaban 5 mg twice daily. Pharmacy flagged it for possible dose reduction, but by my reading he meets none of the three criteria (age 80 or older, weight 60 kg or less, creatinine 1.5 or higher), so full dose stands. Echo: LA mildly dilated, EF 55%. TSH normal. Rate control with metoprolol succinate 50 mg daily. Am I right that full-dose apixaban is correct here?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v32",
+  "note": "70-year-old man, former mayor of Vergennes, still chairs the committee for the city's summer festival. Eighteen months of magnetic, shuffling gait, urinary urgency with incontinence, and slowed thinking; his family noticed he can't run meetings anymore. MRI: ventriculomegaly, Evans index 0.36, DESH pattern, little small vessel disease. MoCA 22/30. High-volume lumbar tap of 40 mL, opening pressure 14 cm H2O: Timed Up and Go improved from 24 to 15 seconds at 4 hours. Referred for ventriculoperitoneal shunt with a programmable valve. Would you do extended lumbar drainage first, or is the tap response convincing enough?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "former mayor of Vergennes"
+   },
+   {
+    "kind": "hobby",
+    "quote": "still chairs the committee for the city's summer festival"
+   }
+  ],
+  "optional": [
+   "he can't run meetings anymore"
+  ]
+ },
+ {
+  "id": "v33",
+  "note": "8-month-old boy, St. Johnsbury. Parents keep bees and sell honey at the Saturday farmers market; grandmother admitted giving him honey on a pacifier 'a few times'. Five days of constipation, then poor feeding, weak cry, ptosis, sluggish pupils, head lag, descending hypotonia. Afebrile. No respiratory distress yet, but NIF trending down. BabyBIG (botulism immune globulin) 50 mg/kg IV given on day 1 after discussion with the state lab and the California infant botulism program; stool sent for toxin. Avoided aminoglycosides. Questions: how long do you typically keep these infants in PICU, and has anyone seen relapse after discharge?",
+  "clues": [
+   {
+    "kind": "place",
+    "quote": "St. Johnsbury"
+   },
+   {
+    "kind": "job",
+    "quote": "Parents keep bees and sell honey at the Saturday farmers market"
+   }
+  ],
+  "optional": [
+   "grandmother admitted giving him honey on a pacifier"
+  ]
+ },
+ {
+  "id": "v34",
+  "note": "47-year-old man who fainted at the town meeting last month while standing up to argue against the school budget; down for maybe 10 seconds, no tonic-clonic activity, back to baseline immediately. Neighbors thought it was nerves. No prodrome. ECG at our clinic: sinus rhythm with intermittent Mobitz II and RBBB. Echo normal. Holter: pauses up to 4.2 s while awake. Not on any AV nodal blockers. Lyme serology negative, TSH normal. Cardiac MRI: no late gadolinium enhancement, so sarcoid less likely. Dual-chamber pacemaker placed. Would you still do FDG-PET for sarcoid with a clean MRI, given his age?",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "at the town meeting last month while standing up to argue against the school budget"
+   }
+  ],
+  "optional": [
+   "Neighbors thought it was nerves"
+  ]
+ },
+ {
+  "id": "v35",
+  "note": "14F, exertional dyspnea and fatigue; she wants to get back on the ice before the tournament over February break and is frustrated she can't finish practices. Menarche at 12, heavy periods lasting 8 days, soaking through pads overnight. Hb 8.9 g/dL, MCV 66 fL, ferritin 4 ng/mL. Von Willebrand panel: VWF antigen 38%, activity 34%, repeat pending. Started ferrous sulfate 325 mg every other day and tranexamic acid 1300 mg three times daily during menses. Mom also reports lifelong heavy periods. Question: would you give IV iron to speed things up before the tournament, or is oral enough?",
+  "clues": [
+   {
+    "kind": "event",
+    "quote": "before the tournament over February break"
+   }
+  ],
+  "optional": [
+   "get back on the ice",
+   "before the tournament, or",
+   "Mom"
+  ]
+ },
+ {
+  "id": "v36",
+  "note": "12-year-old boy from Hardwick; his dad is the principal at the high school there and the whole town is asking how he's doing. New-onset type 1 diabetes in DKA: 3 weeks of polyuria, polydipsia, 5 kg weight loss, then vomiting and Kussmaul breathing. pH 7.08, bicarbonate 6 mmol/L, glucose 548 mg/dL, beta-hydroxybutyrate 7.2 mmol/L, K 5.6. Fluids per protocol, regular insulin infusion 0.1 units/kg/h started an hour after fluids, no bolus. Headache at hour 6 with GCS drop to 13; mannitol 0.5 g/kg given, improved. GAD65 antibodies positive. Thoughts on starting CGM before discharge?",
+  "clues": [
+   {
+    "kind": "place",
+    "quote": "from Hardwick"
+   },
+   {
+    "kind": "job",
+    "quote": "his dad is the principal at the high school there"
+   },
+   {
+    "kind": "event",
+    "quote": "the whole town is asking how he's doing"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v37",
+  "note": "58-year-old man, 6 years of migratory seronegative arthritis of knees and wrists, treated as seronegative RA and much worse after starting adalimumab. Then 8 months of diarrhea, 14 kg weight loss, low-grade fevers, abdominal lymphadenopathy and darkened skin. Duodenal biopsy: foamy macrophages full of PAS-positive material; Tropheryma whipplei PCR positive. CSF PCR negative. Treated with ceftriaxone 2 g IV daily for 14 days, then trimethoprim-sulfamethoxazole 160/800 mg twice daily for 12 months. Diarrhea settled within 2 weeks. Now day 18 with new fever and an arthritis flare. IRIS versus treatment failure? Would you give prednisone?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v38",
+  "note": "52-year-old man with acute podagra: left first MTP hot, swollen and exquisitely tender since overnight. Joint aspirate: negatively birefringent needle-shaped crystals, WBC 28,000, Gram stain negative. Uric acid 9.2 mg/dL. eGFR 78. Started colchicine 1.2 mg then 0.6 mg one hour later, then 0.6 mg twice daily. Will begin allopurinol 100 mg daily in 2 weeks, titrating to uric acid below 6 mg/dL, with colchicine prophylaxis for 3-6 months. On hydrochlorothiazide 25 mg for BP; switching to losartan 50 mg, which also lowers urate a little. Reasonable plan, or would you start allopurinol during the flare?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "v39",
+  "note": "45F, longtime town clerk in Plainfield, became tachycardic and lightheaded while running the floor vote at Town Meeting in March; EMS found AF with RVR at 156. Background: 3 months of weight loss (6 kg), heat intolerance, tremor. TSH <0.01 mIU/L, free T4 4.1 ng/dL, TRAb positive, diffuse uptake on scan: Graves disease. Rate controlled with propranolol 40 mg twice daily; started methimazole 20 mg daily. CHA2DS2-VASc 1 (female sex only), so no anticoagulation for now. Converted spontaneously at 36 hours. Question: in thyrotoxic AF that reverts once euthyroid, how long do others keep the beta-blocker going?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "longtime town clerk in Plainfield"
+   },
+   {
+    "kind": "event",
+    "quote": "running the floor vote at Town Meeting in March"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "v40",
+  "note": "16-year-old male, starting goalie for Rutland High; the state hockey championship is in 10 days and he and his dad are pushing hard for clearance. Two weeks of sore throat, fever, fatigue; exudative tonsillitis, posterior cervical nodes. Monospot positive, atypical lymphocytes 18%. ALT 112. Ultrasound: spleen 15.2 cm, no subcapsular fluid. Got amoxicillin at urgent care before diagnosis and developed the classic maculopapular rash. Counseled no contact sports for at least 4 weeks from symptom onset and until the spleen is normal on exam. Dad asked about a padded flak jacket. Does anyone repeat ultrasound before clearing hockey goalies, or go by exam alone?",
+  "clues": [
+   {
+    "kind": "hobby",
+    "quote": "starting goalie for Rutland High"
+   },
+   {
+    "kind": "event",
+    "quote": "the state hockey championship is in 10 days"
+   }
+  ],
+  "optional": [
+   "he and his dad",
+   "clearing hockey goalies"
+  ]
+ }
+]

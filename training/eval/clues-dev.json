@@ -1,0 +1,704 @@
+[
+ {
+  "id": "c01",
+  "note": "52-year-old woman who works as a deckhand on the car ferry that crosses Lake Champlain to Plattsburgh, living in the island town where it docks. Graves disease was diagnosed six weeks ago and she was started on methimazole 20 mg daily. She came in yesterday with a severe sore throat and a fever of 39.4 C. Absolute neutrophil count is 180 cells/µL; it was normal before treatment. Methimazole was stopped the same day and she is on IV cefepime. Free T4 is still 3.9 ng/dL and her resting heart rate is 118. I have started propranolol. I do not want to switch her to propylthiouracil because of cross-reactivity. Would you go straight to thyroidectomy once the count recovers, and what would you use as a bridge? She is also worried about missing the summer season with the crew.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "works as a deckhand on the car ferry that crosses Lake Champlain to Plattsburgh"
+   },
+   {
+    "kind": "place",
+    "quote": "living in the island town where it docks"
+   },
+   {
+    "kind": "job",
+    "quote": "missing the summer season with the crew"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c02",
+  "note": "An adult in their fifties has blood pressure that stays high despite three drugs. Home readings average 158/94 mmHg over two weeks, taken with a validated cuff. Current treatment is amlodipine 10 mg daily, lisinopril 40 mg daily and chlorthalidone 25 mg daily, and pharmacy refills suggest good adherence. Potassium is 3.4 mmol/L and creatinine is normal. There is no snoring or daytime sleepiness, and the patient does not take anti-inflammatory drugs. Body mass index is 29. I plan to check an aldosterone to renin ratio before adding anything. My question is whether you would stop lisinopril before the test or simply interpret the result on treatment. If the ratio is normal, I would add spironolactone 25 mg daily as the fourth drug and repeat the potassium after one to two weeks.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c03",
+  "note": "Man in his mid fifties with Erdheim-Chester disease confirmed on perinephric biopsy, BRAF V600E positive. Imaging shows circumferential sheathing of the aorta, infiltration around both kidneys and symmetric uptake in the distal femurs and proximal tibias. He also has central diabetes insipidus, controlled with desmopressin 0.1 mg twice daily. He was started on vemurafenib 480 mg twice daily eight weeks ago and the bone pain improved within days. The problem is his ECG: QTc has gone from 432 ms to 512 ms, with normal potassium and magnesium. He has no syncope and takes no other QT-prolonging drug. We held the vemurafenib this morning. Has anyone moved such a patient to cobimetinib alone, or to dabrafenib, after QT prolongation? He has no heart failure and the ejection fraction is 61%.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c04",
+  "note": "68-year-old gentleman, a retired statehouse tour guide who still lives downtown in the smallest state capital in the country. His house lost its furnace in the July flood that filled the main street basements in 2023, and he dates all of his troubles from then. Five weeks ago he developed new temporal headaches, jaw claudication and two episodes of transient vision loss in the right eye. ESR was 94 mm/h and CRP 78 mg/L. Temporal artery biopsy confirmed giant cell arteritis. I started prednisone 60 mg daily and the headaches settled in two days. He has type 2 diabetes, and his glucose is now above 300 mg/dL every afternoon. I would like to add tocilizumab 162 mg subcutaneously weekly and taper the steroid faster. He had uncomplicated diverticulitis four years ago. Would that stop you?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "retired statehouse tour guide"
+   },
+   {
+    "kind": "place",
+    "quote": "still lives downtown in the smallest state capital in the country"
+   },
+   {
+    "kind": "event",
+    "quote": "lost its furnace in the July flood that filled the main street basements in 2023"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c05",
+  "note": "A 59-year-old man has spent 34 years cutting granite memorials in Barre and is the fourth generation of his family in the trade. He describes dry cutting in closed sheds with little more than a paper mask. He has had progressive dyspnea for two years. CT shows upper-lobe nodules that are merging into a 3 cm opacity on the right, with eggshell calcification of the hilar nodes. This fits silicosis with progressive massive fibrosis from heavy silica exposure. FEV1 is 58% of predicted. His interferon-gamma release assay is positive, three sputum cultures are negative for mycobacteria, and he has no fever or weight loss. I plan rifampin 600 mg daily for four months for latent tuberculosis. Would you get a bronchoscopy first? He carved a war memorial for a nearby town green and does not want to stop working.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "spent 34 years cutting granite memorials in Barre"
+   },
+   {
+    "kind": "family",
+    "quote": "fourth generation of his family in the trade"
+   },
+   {
+    "kind": "job",
+    "quote": "carved a war memorial for a nearby town green"
+   }
+  ],
+  "optional": [
+   "dry cutting in closed sheds with little more than a paper mask",
+   "does not want to stop working"
+  ]
+ },
+ {
+  "id": "c06",
+  "note": "I follow a 36-year-old mother of three who gave birth in St. Albans on the afternoon of the total solar eclipse, while most of the ward was outside looking at the sky. Two weeks after delivery she was short of breath and could not lie flat. Echo showed an ejection fraction of 28% with a dilated left ventricle, and we diagnosed peripartum cardiomyopathy. She is now on carvedilol 12.5 mg twice daily and sacubitril-valsartan 49/51 mg twice daily. Her latest ejection fraction is 46%, so she has improved but not recovered. She helps coach a youth hockey team and feels well on the ice. She would like a fourth child. I have told her that the risk of relapse is high and that sacubitril-valsartan must be stopped before any pregnancy. How would you counsel her?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "mother of three"
+   },
+   {
+    "kind": "event",
+    "quote": "gave birth in St. Albans on the afternoon of the total solar eclipse, while most of the ward was outside looking at the sky"
+   },
+   {
+    "kind": "hobby",
+    "quote": "helps coach a youth hockey team"
+   }
+  ],
+  "optional": [
+   "feels well on the ice",
+   "would like a fourth child"
+  ]
+ },
+ {
+  "id": "c07",
+  "note": "Patient is a 74-year-old sugarmaker whose family has run the same sugarbush for five generations, in the small town on the west side of the state's highest mountain. He is missing the tips of two fingers on the left hand from an old evaporator accident. He has permanent atrial fibrillation, hypertension, diabetes and a previous myocardial infarction. He takes apixaban 5 mg twice daily. In March he was admitted with melena and a hemoglobin of 7.4 g/dL. Upper endoscopy was clean. Colonoscopy found three angiodysplasias in the cecum, all treated with argon plasma coagulation. He bled again nine weeks later and needed two units of red cells. Creatinine is 1.1 mg/dL. Apixaban has been on hold for six days. Would you restart it, or refer him now for left atrial appendage occlusion?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "sugarmaker whose family has run the same sugarbush for five generations"
+   },
+   {
+    "kind": "place",
+    "quote": "in the small town on the west side of the state's highest mountain"
+   },
+   {
+    "kind": "look",
+    "quote": "missing the tips of two fingers on the left hand from an old evaporator accident"
+   }
+  ],
+  "optional": [
+   "In March"
+  ]
+ },
+ {
+  "id": "c08",
+  "note": "A 9-year-old girl with fibrodysplasia ossificans progressiva needs a dental extraction under anesthesia. The diagnosis was made at age three from congenital hallux valgus and a hard swelling on the back, and an ACVR1 R206H variant was confirmed. She has limited neck extension and a mouth opening of 18 mm. Her last flare, after a minor fall, was treated with prednisone 2 mg/kg daily for four days. She weighs 27 kg. We are avoiding every intramuscular injection, and that includes mandibular nerve block. The plan so far is awake nasal fiberoptic intubation with light sedation, and prophylactic prednisone beginning on the day of surgery. Has anyone in the group used a supraglottic airway in this disease? I would also welcome advice on local infiltration, since opinions in our team differ. She has no known heart or lung problem.",
+  "clues": [],
+  "optional": [
+   "after a minor fall"
+  ]
+ },
+ {
+  "id": "c09",
+  "note": "29M, snowboard instructor in Ludlow, one of identical twins who both teach at the same resort. Crohn disease since age 21, ileal and perianal. He has been on infliximab 5 mg/kg every eight weeks for three years. He now has two weeks of perianal pain and drainage. Pelvic MRI shows a transsphincteric fistula with a 2.5 cm abscess on the left. Fecal calprotectin is 1,450 µg/g. Infliximab trough is undetectable and anti-drug antibodies are high. His twin does not have the disease. Plan is an examination under anesthesia with drainage and a seton this week. After that I would move him to adalimumab, since this looks like immunogenic loss of response. Would you add azathioprine from the start? He wants to be back on snow before the holidays, which I think is unrealistic.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "snowboard instructor in Ludlow"
+   },
+   {
+    "kind": "family",
+    "quote": "one of identical twins who both teach at the same resort"
+   },
+   {
+    "kind": "family",
+    "quote": "His twin"
+   }
+  ],
+  "optional": [
+   "wants to be back on snow before the holidays"
+  ]
+ },
+ {
+  "id": "c10",
+  "note": "A 39-year-old cheesemaker at a family creamery in Cabot has chronic cluster headache on the right side. He plays the tuba in the town band and had to leave the stage during the last summer concert because of an attack. He has up to five attacks a day, each lasting about 40 minutes, with tearing and ptosis on the right. High-flow oxygen at 12 L/min helps within fifteen minutes. He takes verapamil 240 mg three times daily. His latest ECG shows a PR interval of 236 ms; it was 170 ms before treatment. Sumatriptan 6 mg subcutaneously works, but he is using it twice a day. Would you reduce the verapamil and add lithium, or offer an occipital nerve block first?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "cheesemaker at a family creamery in Cabot"
+   },
+   {
+    "kind": "hobby",
+    "quote": "plays the tuba in the town band"
+   },
+   {
+    "kind": "event",
+    "quote": "had to leave the stage during the last summer concert"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c11",
+  "note": "Seven-week-old girl, the smaller of fraternal twins, referred because she is still yellow. Her mother is a large-animal veterinarian who covers farms across the Northeast Kingdom and noticed that the stools were pale, like putty, while the twin brother's are normal. Total bilirubin is 9.4 mg/dL with a direct fraction of 6.3 mg/dL. GGT is 720 U/L. The gallbladder was not seen on fasting ultrasound and the liver feels firm. INR was 1.8 and corrected to 1.1 after vitamin K 1 mg intravenously. I am very worried about biliary atresia, and at 7 weeks of age she is close to the 60-day mark after which the Kasai operation does less well. I want to skip the HIDA scan and go directly to intraoperative cholangiogram. The family lives in Newport. Does anyone disagree?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "the smaller of fraternal twins"
+   },
+   {
+    "kind": "job",
+    "quote": "mother is a large-animal veterinarian who covers farms across the Northeast Kingdom"
+   },
+   {
+    "kind": "place",
+    "quote": "lives in Newport"
+   }
+  ],
+  "optional": [
+   "the twin brother's"
+  ]
+ },
+ {
+  "id": "c12",
+  "note": "A 46-year-old pastor who lives near Woodstock was brought in by his husband after three days of unsteadiness and confusion. The couple adopted three siblings from foster care last spring and the local paper ran a story about the family. He has bipolar I disorder and has been stable for eleven years on lithium carbonate 900 mg daily. Three weeks ago an urgent care clinic started lisinopril 10 mg for blood pressure. On arrival he had a coarse tremor, ataxia and slurred speech. Lithium level was 3.1 mmol/L, and creatinine was 1.9 mg/dL, up from 0.9. He had one session of hemodialysis and the level rebounded to 1.4 the next morning. Lisinopril is stopped. Once he is better, would you rechallenge with lithium at a lower dose, or move to another mood stabilizer?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "pastor"
+   },
+   {
+    "kind": "place",
+    "quote": "lives near Woodstock"
+   },
+   {
+    "kind": "family",
+    "quote": "his husband"
+   },
+   {
+    "kind": "family",
+    "quote": "adopted three siblings from foster care last spring"
+   },
+   {
+    "kind": "event",
+    "quote": "the local paper ran a story about the family"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c13",
+  "note": "A patient in her sixties with type 2 diabetes for about ten years has an HbA1c of 8.9% on metformin 1000 mg twice daily. Her eGFR is 48 mL/min/1.73 m² and has been stable for a year. Urine albumin to creatinine ratio is 210 mg/g, so she has moderately increased albuminuria. Blood pressure is 132/78 mmHg on losartan 100 mg daily. She has no heart failure and no history of pancreatitis. She has had two genital yeast infections in the past, both easily treated. I would like to add empagliflozin 10 mg daily for kidney protection, while accepting that the effect on glucose will be modest at this eGFR. Would the past yeast infections put you off? I am also wondering about starting a GLP-1 receptor agonist at the same visit, or whether it is better to add one drug at a time.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c14",
+  "note": "83-year-old widow, who worked 38 years in the town office of the village where the only president born on the Fourth of July grew up. Everyone there knows her, and she still rings the church bell on Sundays. Her niece found her confused on the kitchen floor. Serum sodium was 116 mmol/L; it had been 138 in the spring. She takes hydrochlorothiazide 25 mg daily, and sertraline 50 mg daily was started four weeks ago after her sister died. Urine osmolality was 420 mOsm/kg and she looked euvolemic. She had one brief seizure in the ED and received a 100 mL bolus of 3% saline, which raised the sodium to 121. I am aiming for a correction of no more than 8 mmol/L in 24 hours. Both drugs are stopped. Which one would you blame, and what would you use for her mood afterwards?",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "widow"
+   },
+   {
+    "kind": "job",
+    "quote": "worked 38 years in the town office"
+   },
+   {
+    "kind": "place",
+    "quote": "the village where the only president born on the Fourth of July grew up"
+   },
+   {
+    "kind": "hobby",
+    "quote": "still rings the church bell on Sundays"
+   }
+  ],
+  "optional": [
+   "Everyone there knows her",
+   "Her niece found her",
+   "after her sister died"
+  ]
+ },
+ {
+  "id": "c15",
+  "note": "This is a 16-year-old girl from Craftsbury who won a junior Nordic ski race in February and trains twice a day. Her parents run a bed and breakfast. She was sent to me for fainting. She has lost 11 kg in eight months, her BMI is 15.3, and she has had no period for seven months. Resting heart rate is 36 and QTc is normal. Potassium is 2.9 mmol/L. She denies vomiting, but she has calluses on her knuckles. I think this is anorexia nervosa with purging, on top of relative energy deficiency in sport. Phosphate was 3.0 mg/dL on admission and fell to 1.8 mg/dL on day three of feeding, so I slowed the calories and started replacement. She asks every day when she can race again. What criteria do you use for return to training, and would you get a bone density scan now?",
+  "clues": [
+   {
+    "kind": "place",
+    "quote": "from Craftsbury"
+   },
+   {
+    "kind": "event",
+    "quote": "won a junior Nordic ski race in February"
+   },
+   {
+    "kind": "job",
+    "quote": "Her parents run a bed and breakfast"
+   }
+  ],
+  "optional": [
+   "trains twice a day",
+   "when she can race again"
+  ]
+ },
+ {
+  "id": "c16",
+  "note": "We need advice on a 33-year-old woman carrying monochorionic diamniotic twins at 20 weeks of gestation. She teaches kindergarten in Bennington and this pregnancy followed four cycles of IVF, which she has shared openly with the school community. Today's scan shows twin-twin transfusion syndrome. The donor twin has a deepest vertical pocket of 1.3 cm and no visible bladder. The recipient has a pocket of 11.2 cm. Umbilical artery Dopplers are normal in both, so we call this Quintero stage II. Cervical length is 21 mm and she has no contractions. The nearest fetal center can see her tomorrow for fetoscopic laser. Would the short cervix make you choose amnioreduction instead, and would you place a cerclage or pessary at the same time? She has no other medical history and takes only a prenatal vitamin.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "teaches kindergarten in Bennington"
+   },
+   {
+    "kind": "hobby",
+    "quote": "shared openly with the school community"
+   }
+  ],
+  "optional": [
+   "four cycles of IVF"
+  ]
+ },
+ {
+  "id": "c17",
+  "note": "A 38-year-old glassblower works in the studio beside the state's deepest gorge, and tourists watch her through a window every day. She is married to a school music teacher. She has relapsing-remitting multiple sclerosis, which began with left optic neuritis nine years ago. She has received natalizumab 300 mg every four weeks for 27 infusions, with no relapse and no new lesion. Her JC virus antibody has just turned positive with an index of 2.3. She also wants to become pregnant in the next year. I do not think we can stay on natalizumab much longer because of the risk of progressive multifocal leukoencephalopathy, but I am afraid of rebound if we simply stop. Would you go to ocrelizumab, and how long would you wait before conception? Her MRI from last month is stable.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "glassblower"
+   },
+   {
+    "kind": "place",
+    "quote": "works in the studio beside the state's deepest gorge"
+   },
+   {
+    "kind": "event",
+    "quote": "tourists watch her through a window every day"
+   },
+   {
+    "kind": "family",
+    "quote": "married to a school music teacher"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c18",
+  "note": "Woman, 47, with stiff person syndrome. Over two years she developed painful spasms of the back and thighs, triggered by noise and by sudden touch, and she now walks with a fixed lumbar lordosis. Anti-GAD65 antibodies are above 250 IU/mL, and EMG shows continuous motor unit activity in paraspinal muscles at rest. CT of the chest and a mammogram found no tumor. She also has type 1 diabetes, with an HbA1c of 7.2%. She takes diazepam 10 mg three times daily and baclofen 20 mg three times daily, which help but make her sleepy. IVIG 2 g/kg monthly worked well for a year and is now wearing off after ten days. I am thinking of rituximab. For those who have used it in this disease, how long did you wait before judging the response? She lives in a rural part of the state, so travel matters.",
+  "clues": [],
+  "optional": [
+   "lives in a rural part of the state"
+  ]
+ },
+ {
+  "id": "c19",
+  "note": "Looking for neuro-oncology input on a 44-year-old air traffic controller at the airport in South Burlington. During a shift he had a rising feeling in his stomach, then stared and did not answer for about a minute; a colleague took over his position. He holds a regional record in indoor rowing and is well known for it here. MRI shows a 2.4 cm non-enhancing lesion in the right temporal lobe. Biopsy gives an IDH-mutant astrocytoma, grade 2. He started levetiracetam 500 mg twice daily and has had no further seizure, but his wife says he has become irritable and angry. I would like to change to lamotrigine with a slow titration. Surgery is planned in three weeks. Would you switch before the operation or after it? He knows that his medical clearance is suspended.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "air traffic controller at the airport in South Burlington"
+   },
+   {
+    "kind": "hobby",
+    "quote": "holds a regional record in indoor rowing"
+   }
+  ],
+  "optional": [
+   "is well known for it here",
+   "During a shift",
+   "a colleague took over his position",
+   "his wife",
+   "his medical clearance is suspended"
+  ]
+ },
+ {
+  "id": "c20",
+  "note": "A school-age child has had four episodes of acute otitis media in the past six months. Each one was confirmed by otoscopy, with a bulging red eardrum. The most recent was treated with amoxicillin 90 mg/kg/day in two divided doses for ten days. Pain and fever settled within two days. Between episodes there is still fluid behind the right eardrum, and a hearing test last month showed a mild conductive loss of 30 dB on the right. Vaccines are up to date, growth is normal, and nobody smokes at home. There is no penicillin allergy. I am considering a referral for tympanostomy tubes rather than another course of antibiotics. Would you refer now, or repeat the hearing test after three months of watchful waiting? I would not use prophylactic antibiotics, but the parents keep asking me about them.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c21",
+  "note": "He is 8 years old, in a class of nine pupils, and his parents run a small bakery in Bellows Falls, where he plays fiddle for the customers on Saturdays. Last year he won his age group at a regional fiddle contest. His teacher noticed that he stops and stares many times a day. EEG showed 3 Hz generalized spike and wave discharges, and hyperventilation in the office brought on a typical absence seizure. He weighs 26 kg. I started ethosuximide 250 mg twice daily and the staring stopped within two weeks. Last Sunday he had his first generalized tonic-clonic seizure, lasting two minutes, after a late night. Because ethosuximide does not protect against tonic-clonic seizures, I am thinking of changing to valproate. Liver tests and platelets are normal. Would you switch completely, or combine the two drugs for now? Could one tonic-clonic seizure simply be due to lost sleep?",
+  "clues": [
+   {
+    "kind": "school",
+    "quote": "in a class of nine pupils"
+   },
+   {
+    "kind": "job",
+    "quote": "his parents run a small bakery in Bellows Falls"
+   },
+   {
+    "kind": "hobby",
+    "quote": "plays fiddle for the customers on Saturdays"
+   },
+   {
+    "kind": "event",
+    "quote": "won his age group at a regional fiddle contest"
+   }
+  ],
+  "optional": [
+   "His teacher noticed",
+   "Last Sunday"
+  ]
+ },
+ {
+  "id": "c22",
+  "note": "64-year-old retired mail carrier from Swanton who has kept racing pigeons for forty years and still looks after about eighty birds in a loft behind her house. She presided over a regional racing club until last fall. She has had a dry cough and exertional dyspnea for ten months, and feels clearly better whenever she visits her daughter for two weeks, away from the birds. CT shows diffuse ground-glass change with centrilobular nodules and air trapping. Lavage lymphocytes are 54%, and serum precipitins to avian antigens are positive. DLCO is 46% of predicted. I diagnosed hypersensitivity pneumonitis and started prednisone 40 mg daily. She improved in three weeks, but she refuses to give up the loft. Would you add mycophenolate, or is there no point while the bird exposure goes on? There is no honeycombing on CT.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "retired mail carrier"
+   },
+   {
+    "kind": "place",
+    "quote": "from Swanton"
+   },
+   {
+    "kind": "hobby",
+    "quote": "kept racing pigeons for forty years"
+   },
+   {
+    "kind": "hobby",
+    "quote": "looks after about eighty birds in a loft behind her house"
+   },
+   {
+    "kind": "hobby",
+    "quote": "presided over a regional racing club until last fall"
+   }
+  ],
+  "optional": [
+   "visits her daughter for two weeks, away from the birds",
+   "refuses to give up the loft"
+  ]
+ },
+ {
+  "id": "c23",
+  "note": "90-year-old widow, one of the oldest residents of Peacham. She rode at the front of the Fourth of July parade this summer, waving from a hay wagon, and fainted twenty minutes later. She taught in the one-room schoolhouse as a young woman and still lives alone. Echocardiogram shows severe aortic stenosis with a valve area of 0.6 cm² and a mean gradient of 54 mmHg. Left ventricular ejection fraction is 60%. She has had two more near-syncopal episodes on the stairs. She takes only metoprolol succinate 25 mg daily. Creatinine is 1.2 mg/dL, she is cognitively sharp, and her gait speed is good for her age. CT shows an annulus suitable for a transfemoral approach. Her children are divided about a procedure, but she tells me that she wants it. Would anyone decline transcatheter valve replacement on age alone? I would not.",
+  "clues": [
+   {
+    "kind": "family",
+    "quote": "widow"
+   },
+   {
+    "kind": "place",
+    "quote": "one of the oldest residents of Peacham"
+   },
+   {
+    "kind": "event",
+    "quote": "rode at the front of the Fourth of July parade this summer, waving from a hay wagon"
+   },
+   {
+    "kind": "job",
+    "quote": "taught in the one-room schoolhouse as a young woman"
+   }
+  ],
+  "optional": [
+   "still lives alone",
+   "Her children are divided"
+  ]
+ },
+ {
+  "id": "c24",
+  "note": "A 28-year-old veterinary technician was admitted with five days of severe abdominal pain, vomiting and then weakness of both arms. She had just finished a course of trimethoprim-sulfamethoxazole for cystitis. Abdominal CT was normal. Sodium was 121 mmol/L and her pulse was 124. A spot urine porphobilinogen came back at 64 mg/g creatinine, which is more than ten times the upper limit, and genetic testing confirmed acute intermittent porphyria. We stopped the sulfonamide, gave dextrose, and then hemin 3 mg/kg daily for four days through a central line. Pain resolved by day three, but the proximal weakness is recovering slowly. This is her third attack in a year; the first two were labeled as functional pain. Would you start givosiran 2.5 mg/kg monthly now, or wait for a fourth attack? Her liver enzymes are mildly raised.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "veterinary technician"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c25",
+  "note": "41M, head brewer, lives in the town where busloads of visitors tour the ice cream factory. His husband teaches at the school there. He was admitted with six weeks of dry cough, weight loss and a resting saturation of 86%. CT shows diffuse ground-glass opacities. Induced sputum was positive for Pneumocystis jirovecii, and an HIV test came back positive with a CD4 count of 48 cells/µL and a viral load of 310,000 copies/mL. PaO2 was 58 mmHg on room air. He is on trimethoprim-sulfamethoxazole 15 mg/kg/day of the trimethoprim component, with prednisone 40 mg twice daily. He has not told anyone yet, including his husband. Potassium rose to 5.8 mmol/L on day five. I plan to start antiretroviral therapy within two weeks. Would you switch the antibiotic to clindamycin plus primaquine for the potassium, or manage it and continue?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "head brewer"
+   },
+   {
+    "kind": "place",
+    "quote": "lives in the town where busloads of visitors tour the ice cream factory"
+   },
+   {
+    "kind": "family",
+    "quote": "His husband teaches at the school there"
+   }
+  ],
+  "optional": [
+   "including his husband"
+  ]
+ },
+ {
+  "id": "c26",
+  "note": "A woman in her thirties has migraine without aura, with about eight headache days a month. Attacks last most of the day, with nausea and light sensitivity. Sumatriptan 100 mg works when she takes it early, and she uses it on six or seven days a month. She tried topiramate 50 mg twice daily and stopped because of word-finding difficulty. Blood pressure is 118/72 mmHg and her neurological examination is normal. She has mild asthma and uses an inhaler a few times a year, so I would avoid propranolol. She is not planning a pregnancy and has an intrauterine device. I was thinking of candesartan 8 mg daily as the next preventive, or amitriptyline 10 mg at night if sleep is also a problem. Is there a reason to go straight to a CGRP antibody? I have no red flags to justify imaging.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c27",
+  "note": "Dear colleagues, a 21-year-old exchange student from Norway is spending the year at the small liberal arts college in Addison County's shire town, where she sings with an a cappella group. Her roommate brought her in after nine days of insomnia, paranoia and odd speech. She then developed orofacial movements, two seizures and swings in blood pressure. CSF shows 41 white cells, mostly lymphocytes, and is positive for anti-NMDA receptor antibodies. Pelvic MRI found a 3.1 cm teratoma in the right ovary, and it was removed two days ago. She has received methylprednisolone 1 g daily for five days and IVIG 0.4 g/kg daily for five days. She remains mute and catatonic on day sixteen. Lorazepam helps a little. We plan rituximab 375 mg/m² weekly for four weeks. Her parents have flown in. Would you add cyclophosphamide now or give this more time?",
+  "clues": [
+   {
+    "kind": "origin",
+    "quote": "exchange student from Norway"
+   },
+   {
+    "kind": "school",
+    "quote": "spending the year at the small liberal arts college in Addison County's shire town"
+   },
+   {
+    "kind": "hobby",
+    "quote": "sings with an a cappella group"
+   }
+  ],
+  "optional": [
+   "Her roommate brought her in",
+   "Her parents have flown in"
+  ]
+ },
+ {
+  "id": "c28",
+  "note": "27-year-old line cook from Winooski who spent three weeks in a malaria-endemic area of West Africa, helping to rebuild the school in his grandparents' village. He took no prophylaxis. Nine days after his return he had fever, rigors and confusion. The smear showed Plasmodium falciparum with 8% parasitemia. He received intravenous artesunate 2.4 mg/kg at 0, 12 and 24 hours, then a full course of artemether-lumefantrine, and the smear cleared by day three. He came back on day fifteen, pale and tired. Hemoglobin was 6.9 g/dL, down from 11.8 at discharge. LDH is 1,240 U/L, haptoglobin is undetectable and the repeat smear is negative. I think this is delayed hemolysis after artesunate rather than relapse. G6PD is normal. The direct antiglobulin test is weakly positive. Would you give steroids, or simply transfuse and watch?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "line cook from Winooski"
+   },
+   {
+    "kind": "origin",
+    "quote": "helping to rebuild the school in his grandparents' village"
+   }
+  ],
+  "optional": [
+   "spent three weeks in a malaria-endemic area of West Africa"
+  ]
+ },
+ {
+  "id": "c29",
+  "note": "A 56-year-old school bus driver in Springfield is raising her grandson on her own and has driven the same route for 25 years. Her quilts have taken the blue ribbon at the county fair three years in a row. She has stage II HER2-positive cancer of the left breast, treated by lumpectomy and then paclitaxel with trastuzumab. Trastuzumab is given every three weeks and she has had 9 of 18 planned doses. Her ejection fraction was 63% at baseline and is now 44%. She has no symptoms, NT-proBNP is 310 pg/mL, and blood pressure is 124/76 mmHg. I have held trastuzumab and started carvedilol 3.125 mg twice daily and lisinopril 2.5 mg daily. Repeat echo is booked in four weeks. If the ejection fraction climbs above 50%, would you restart and finish the year, or stop at nine doses?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "school bus driver in Springfield"
+   },
+   {
+    "kind": "family",
+    "quote": "raising her grandson on her own"
+   },
+   {
+    "kind": "job",
+    "quote": "driven the same route for 25 years"
+   },
+   {
+    "kind": "event",
+    "quote": "Her quilts have taken the blue ribbon at the county fair three years in a row"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c30",
+  "note": "61-year-old man with alkaptonuria, diagnosed late when a surgeon found black cartilage during his first knee replacement. His urine has darkened on standing since childhood, and nobody had ever followed it up. He has ochronotic pigment in both sclerae and ears, severe lumbar disc calcification, and moderate aortic stenosis that we follow with a yearly echo. Urinary homogentisic acid was markedly raised. He started nitisinone 10 mg daily fourteen months ago and the homogentisic acid fell by more than 95%. Last week he reported burning eyes and light sensitivity. Slit lamp shows dendritiform corneal lesions in both eyes, and plasma tyrosine is 930 µmol/L. I have stopped nitisinone for now and asked for a protein-restricted diet. Would you restart at 2 mg daily once the cornea heals? What tyrosine level would you accept in an adult?",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c31",
+  "note": "48-year-old volunteer firefighter in a small Lamoille County town whose main street was under several feet of river water in the summer of 2023. He pulled an elderly couple out of their mobile home that night, and he later received a medal for it. Since then he has had nightmares four or five times a week, he avoids the bridge, and he startles at heavy rain. I diagnosed post-traumatic stress disorder; his PCL-5 score is 58. He takes sertraline 150 mg daily, with partial benefit. I added prazosin and reached 3 mg at bedtime, but he is dizzy on standing and his blood pressure is 96/58 mmHg. He has passive thoughts of death without a plan or intent. His firearms are now locked at his brother's house. He is on a waiting list for prolonged exposure therapy. Would you lower the prazosin, or replace it?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "volunteer firefighter"
+   },
+   {
+    "kind": "place",
+    "quote": "in a small Lamoille County town whose main street was under several feet of river water in the summer of 2023"
+   },
+   {
+    "kind": "event",
+    "quote": "pulled an elderly couple out of their mobile home that night"
+   },
+   {
+    "kind": "event",
+    "quote": "received a medal for it"
+   }
+  ],
+  "optional": [
+   "avoids the bridge",
+   "at his brother's house"
+  ]
+ },
+ {
+  "id": "c32",
+  "note": "An older adult with COPD has had two exacerbations in the past year, both treated at home with prednisone 40 mg daily for five days. FEV1 is 47% of predicted. Current inhalers are tiotropium 18 mcg once daily and albuterol as needed. Blood eosinophils are 340 cells/µL. The patient stopped smoking several years ago and has no history of asthma. Oxygen saturation is 93% at rest. Inhaler technique was checked today and is good. My plan is to go to a single triple inhaler containing an inhaled corticosteroid, given the eosinophil count and the exacerbations. There was one episode of pneumonia long ago, and it makes me hesitate slightly. Would you go directly to triple therapy, or step through a dual bronchodilator first? Pulmonary rehabilitation has been offered, and vaccines for influenza and pneumococcus are up to date.",
+  "clues": [],
+  "optional": []
+ },
+ {
+  "id": "c33",
+  "note": "Baby girl, 5 months old, only child of a professional accordionist; the birth was announced from the stage at one of the father's concerts. The family lives in Colchester. For ten days she has had clusters of brief flexor spasms on waking, and she has stopped smiling. EEG shows hypsarrhythmia. She has four hypomelanotic macules, and MRI shows several cortical tubers, so this is infantile spasms due to tuberous sclerosis complex. She weighs 7 kg. I started vigabatrin 50 mg/kg/day in two divided doses and went up to 100 mg/kg/day after three days. Spasms are fewer, but the spasms have not stopped at one week. Echocardiogram shows two small rhabdomyomas without obstruction. Would you push vigabatrin to 150 mg/kg/day, or add high-dose prednisolone now? Eye follow-up has been arranged because of the risk to the visual field.",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "only child of a professional accordionist"
+   },
+   {
+    "kind": "event",
+    "quote": "the birth was announced from the stage at one of the father's concerts"
+   },
+   {
+    "kind": "place",
+    "quote": "lives in Colchester"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c34",
+  "note": "The patient is a 44-year-old woman who restores stained glass church windows in a home workshop in Vergennes, and she recently finished a large rose window for a cathedral. She scrapes and solders old lead came without ventilation. Over four months she has had abdominal cramps, constipation, low mood and then a wrist drop on the right, which is her dominant hand. Hemoglobin is 9.7 g/dL with basophilic stippling. Blood lead level is 68 µg/dL, so occupational lead poisoning is clear. She has stopped work. I plan succimer 10 mg/kg three times daily for five days, then twice daily for fourteen days. Her daughter, who is 4, plays in the same building and has a lead level of 14 µg/dL. Would you chelate the mother as an outpatient? And how long does the motor neuropathy take to recover?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "restores stained glass church windows in a home workshop in Vergennes"
+   },
+   {
+    "kind": "event",
+    "quote": "finished a large rose window for a cathedral"
+   }
+  ],
+  "optional": [
+   "scrapes and solders old lead came without ventilation",
+   "Her daughter, who is 4, plays in the same building"
+  ]
+ },
+ {
+  "id": "c35",
+  "note": "A 73-year-old man spent his working life repairing covered bridges and still lives in the northern town that claims more of them than any other in the state. He lost his wife last winter and has joined the contra dance on Fridays. He has had Parkinson disease for nine years. He takes carbidopa-levodopa 25/100 mg, one and a half tablets four times daily, and pramipexole 1 mg three times daily. His son has just discovered that he lost 14,000 dollars on sports betting websites since spring. He never gambled before. I told him that this is an impulse control disorder caused by the dopamine agonist. I have begun lowering pramipexole by 0.5 mg per day each week, and he is already anxious and low. Is this agonist withdrawal syndrome? Would you slow the taper, or raise the levodopa to cover it?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "spent his working life repairing covered bridges"
+   },
+   {
+    "kind": "place",
+    "quote": "lives in the northern town that claims more of them than any other in the state"
+   },
+   {
+    "kind": "family",
+    "quote": "lost his wife last winter"
+   },
+   {
+    "kind": "hobby",
+    "quote": "joined the contra dance on Fridays"
+   }
+  ],
+  "optional": [
+   "lost 14,000 dollars on sports betting websites since spring",
+   "His son"
+  ]
+ },
+ {
+  "id": "c36",
+  "note": "A 50-year-old librarian in Shelburne has right-sided trigeminal neuralgia. She runs the Saturday story hour, and last month the pain forced her to stop in the middle of it. She also translates Icelandic poetry, which few people here do. The pain is in the second division, electric, and set off by brushing her teeth. MRI shows the superior cerebellar artery compressing the nerve root on the right. She takes carbamazepine 200 mg three times daily with good relief, but sodium has fallen to 127 mmol/L and she feels foggy. HLA-B*15:02 is negative. I would avoid oxcarbazepine, which is likely to make the sodium worse. Would you try lamotrigine or baclofen, or send her now for microvascular decompression?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "librarian in Shelburne"
+   },
+   {
+    "kind": "hobby",
+    "quote": "runs the Saturday story hour"
+   },
+   {
+    "kind": "hobby",
+    "quote": "translates Icelandic poetry"
+   }
+  ],
+  "optional": [
+   "which few people here do"
+  ]
+ },
+ {
+  "id": "c37",
+  "note": "I would value a second opinion on a 36-year-old man with late-onset Pompe disease who lives near Rutland. He presented with trouble climbing stairs and morning headaches. Acid alpha-glucosidase activity was 12% of normal, and two pathogenic GAA variants were found. CK is 790 U/L. Forced vital capacity is 66% of predicted when upright and 43% when supine, so there is clear diaphragm weakness. He uses bilevel ventilation at night. He has received alglucosidase alfa 20 mg/kg every two weeks for three years. Walking distance improved during the first year, but it has dropped by 70 meters in the past twelve months. He has had no infusion reactions. Would you change to avalglucosidase alfa at the same dose, or to cipaglucosidase alfa with miglustat? I am also unsure how much weight to give antibody titers. His heart is normal on echo.",
+  "clues": [
+   {
+    "kind": "place",
+    "quote": "lives near Rutland"
+   }
+  ],
+  "optional": []
+ },
+ {
+  "id": "c38",
+  "note": "31F, state trooper based near St. Johnsbury. She is nine weeks pregnant with her first child. Her wedding in August, with an escort of patrol horses, was in the regional newspaper. She came in with two days of pleuritic chest pain and a resting pulse of 112. CT angiography shows a segmental pulmonary embolism in the right lower lobe, without right heart strain. Troponin is normal. Her mother had a clot at 35, and testing shows that she is heterozygous for factor V Leiden. She weighs 70 kg. I started enoxaparin 70 mg twice daily, and creatinine is normal. The plan is to continue for the whole pregnancy and for at least six weeks after delivery. Would you follow anti-Xa levels as her weight rises? When would you stop before a planned induction, so that she can have an epidural?",
+  "clues": [
+   {
+    "kind": "job",
+    "quote": "state trooper based near St. Johnsbury"
+   },
+   {
+    "kind": "event",
+    "quote": "Her wedding in August, with an escort of patrol horses, was in the regional newspaper"
+   }
+  ],
+  "optional": [
+   "with her first child"
+  ]
+ },
+ {
+  "id": "c39",
+  "note": "Our patient is 19 and performs on the aerial silks with a youth circus that has its summer home in Greensboro. During the last evening show of the season he felt a sudden pain on the left side and came down early, in front of a full tent. Chest radiograph showed a left pneumothorax measuring 4 cm at the apex. A 14 French chest tube was placed and the lung was up after two days. This is his second left-sided episode in five months. CT shows apical blebs on both sides. He is 191 cm tall and weighs 63 kg, but he has no features of Marfan syndrome and his aortic root is normal. He smokes cannabis most days. I recommended thoracoscopic bleb resection with pleurodesis on the left. Would you treat the right side too, and when could he safely go back in the air?",
+  "clues": [
+   {
+    "kind": "hobby",
+    "quote": "performs on the aerial silks with a youth circus that has its summer home in Greensboro"
+   },
+   {
+    "kind": "event",
+    "quote": "During the last evening show of the season"
+   },
+   {
+    "kind": "event",
+    "quote": "came down early, in front of a full tent"
+   }
+  ],
+  "optional": [
+   "191 cm tall",
+   "smokes cannabis most days",
+   "go back in the air"
+  ]
+ },
+ {
+  "id": "c40",
+  "note": "A young adult with hypothyroidism has a TSH of 9.8 mIU/L despite taking levothyroxine 100 mcg daily. The dose had been enough for two years, with a TSH of around 2. Weight has not changed. On careful questioning, the patient began ferrous sulfate 325 mg daily three months ago for iron deficiency, and takes it together with the levothyroxine at breakfast, with coffee. Ferritin has risen from 8 to 31 ng/mL. There is no diarrhea, and celiac serology is negative. I have asked for the tablets to be taken at least four hours apart, with levothyroxine on an empty stomach, and I left the dose unchanged. I plan to repeat the TSH in six to eight weeks. Would you raise the dose in the meantime? Fatigue is mild, and there is no chest pain or palpitation.",
+  "clues": [],
+  "optional": []
+ }
+]
