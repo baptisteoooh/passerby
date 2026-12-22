@@ -19,7 +19,7 @@ test("joins the words of a clue, even over one weak word", () => {
 });
 
 test("drops lone empty words, vague ages and unsure phrases", () => {
-  expect(read("The^9 woman often stares^5 at length in^9 her^9 sixties.^9")).toEqual([]);
+  expect(read("The^9 woman often stares^4 at length in^9 her^9 sixties.^9")).toEqual([]);
   expect(read("A 46-year-old^9 man.")).toEqual([]);
 });
 

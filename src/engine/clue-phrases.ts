@@ -5,8 +5,8 @@ export type TokenChance = [start: number, end: number, chance: number, kind: str
 export type CluePhrase = { start: number; end: number; quote: string; kind: string; chance: number };
 
 /** A word belongs to a phrase from this chance on; the phrase counts if its best word reaches SURE. */
-const MAYBE = 0.4;
-const SURE = 0.8;
+const MAYBE = 0.2;
+const SURE = 0.5;
 /** Words that say nothing alone. */
 const EMPTY = /^(?:an?|the|and|or|of|in|on|at|to|for|with|by|from|his|her|their|has|had|have|is|was|were|who|that|which|as|about|also|then)$/i;
 /** "in her sixties", "an elderly man": already vague, and ages are read by code. */
