@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import { checkEdit } from "../src/engine/guard";
+import { parseAge } from "../src/engine/ages";
+import { broadAge } from "../src/engine/rewrite";
 import type { Fact } from "../src/engine/types";
 
 const fact = (quote: string, ...mustKeep: string[]): Fact =>
@@ -102,4 +104,20 @@ test("reads ages written as 76M, and does not take a temperature for an age", ()
   expect(checkEdit("76M with chest pain.", "A man in his seventies with chest pain.", [], [])).toEqual([]);
   expect(checkEdit("Placed a 14F catheter.", "Placed a 14F catheter.", [], [])).toEqual([]);
   expect(checkEdit("Warmed saline at 42 °C.", "Warmed saline at 42 °C.", [], [])).toEqual([]);
+});
+
+test("refuses an age the note does not give", () => {
+  expect(checkEdit("A dairy farmer with chest pain.", "A man in his forties with chest pain.", [], ["dairy farmer"])).toContain("adds an age that the note does not give");
+});
+
+test("every broad age holds the real one and passes the checks", () => {
+  for (const age of ["5 days old", "5 weeks old", "3 months old", "11 months old", "18 months old", "2 years old", "5 years old", "11 years old", "12 years old", "17 years old", "19 years old", "43 years old", "99 years old"]) {
+    const broad = broadAge(parseAge(age)!);
+    expect(broad, age).not.toBeNull();
+    expect(checkEdit(`The patient is ${age}.`, /ties$/.test(broad!) ? `The patient is in her ${broad}.` : `The patient is ${broad}.`, [], []), age).toEqual([]);
+  }
+});
+
+test("refuses to lose a test named in capitals", () => {
+  expect(checkEdit("Locksmith, CT shows a 2.4 cm mass.", "The patient shows a 2.4 cm mass.", [], ["Locksmith"])).toContain('loses "CT"');
 });

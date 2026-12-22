@@ -1,0 +1,533 @@
+[
+ {
+  "id": "c01-1",
+  "sentence": "52-year-old woman who works as a deckhand on the car ferry that crosses Lake Champlain to Plattsburgh, living in the island town where it docks.",
+  "details": [
+   "52-year-old woman",
+   "works as a deckhand on the car ferry that crosses Lake Champlain to Plattsburgh",
+   "living in the island town where it docks"
+  ]
+ },
+ {
+  "id": "c01-2",
+  "sentence": "Graves disease was diagnosed six weeks ago and she was started on methimazole 20 mg daily.",
+  "details": [
+   "Graves disease was diagnosed six weeks ago"
+  ]
+ },
+ {
+  "id": "c01-9",
+  "sentence": "She is also worried about missing the summer season with the crew.",
+  "details": [
+   "missing the summer season with the crew"
+  ]
+ },
+ {
+  "id": "c04-1",
+  "sentence": "68-year-old gentleman, a retired statehouse tour guide who still lives downtown in the smallest state capital in the country.",
+  "details": [
+   "68-year-old gentleman",
+   "retired statehouse tour guide",
+   "still lives downtown in the smallest state capital in the country"
+  ]
+ },
+ {
+  "id": "c04-2",
+  "sentence": "His house lost its furnace in the July flood that filled the main street basements in 2023, and he dates all of his troubles from then.",
+  "details": [
+   "July flood that filled the main street basements in 2023",
+   "lost its furnace in the July flood"
+  ]
+ },
+ {
+  "id": "c05-1",
+  "sentence": "A 59-year-old man has spent 34 years cutting granite memorials in Barre and is the fourth generation of his family in the trade.",
+  "details": [
+   "A 59-year-old man",
+   "cutting granite memorials",
+   "in Barre",
+   "fourth generation of his family in the trade"
+  ]
+ },
+ {
+  "id": "c05-10",
+  "sentence": "He carved a war memorial for a nearby town green and does not want to stop working.",
+  "details": [
+   "carved a war memorial for a nearby town green"
+  ]
+ },
+ {
+  "id": "c08-1",
+  "sentence": "A 9-year-old girl with fibrodysplasia ossificans progressiva needs a dental extraction under anesthesia.",
+  "details": [
+   "9-year-old girl"
+  ]
+ },
+ {
+  "id": "c09-1",
+  "sentence": "29M, snowboard instructor in Ludlow, one of identical twins who both teach at the same resort.",
+  "details": [
+   "29M",
+   "snowboard instructor",
+   "both teach at the same resort",
+   "identical twins",
+   "in Ludlow"
+  ]
+ },
+ {
+  "id": "c09-2",
+  "sentence": "Crohn disease since age 21, ileal and perianal.",
+  "details": [
+   "age 21"
+  ]
+ },
+ {
+  "id": "c09-8",
+  "sentence": "His twin does not have the disease.",
+  "details": [
+   "twin"
+  ]
+ },
+ {
+  "id": "c10-1",
+  "sentence": "A 39-year-old cheesemaker at a family creamery in Cabot has chronic cluster headache on the right side.",
+  "details": [
+   "A 39-year-old",
+   "cheesemaker at a family creamery",
+   "family creamery in Cabot"
+  ]
+ },
+ {
+  "id": "c10-2",
+  "sentence": "He plays the tuba in the town band and had to leave the stage during the last summer concert because of an attack.",
+  "details": [
+   "plays the tuba in the town band",
+   "during the last summer concert"
+  ]
+ },
+ {
+  "id": "c12-1",
+  "sentence": "A 46-year-old pastor who lives near Woodstock was brought in by his husband after three days of unsteadiness and confusion.",
+  "details": [
+   "46-year-old",
+   "pastor",
+   "lives near Woodstock",
+   "his husband"
+  ]
+ },
+ {
+  "id": "c12-2",
+  "sentence": "The couple adopted three siblings from foster care last spring and the local paper ran a story about the family.",
+  "details": [
+   "the local paper ran a story about the family",
+   "The couple adopted three siblings from foster care last spring"
+  ]
+ },
+ {
+  "id": "c12-4",
+  "sentence": "Three weeks ago an urgent care clinic started lisinopril 10 mg for blood pressure.",
+  "details": [
+   "urgent care clinic"
+  ]
+ },
+ {
+  "id": "c14-1",
+  "sentence": "83-year-old widow, who worked 38 years in the town office of the village where the only president born on the Fourth of July grew up.",
+  "details": [
+   "83-year-old widow",
+   "worked 38 years in the town office",
+   "the village where the only president born on the Fourth of July grew up"
+  ]
+ },
+ {
+  "id": "c14-2",
+  "sentence": "Everyone there knows her, and she still rings the church bell on Sundays.",
+  "details": [
+   "she still rings the church bell on Sundays"
+  ]
+ },
+ {
+  "id": "c14-3",
+  "sentence": "Her niece found her confused on the kitchen floor.",
+  "details": [
+   "Her niece found her"
+  ]
+ },
+ {
+  "id": "c14-5",
+  "sentence": "She takes hydrochlorothiazide 25 mg daily, and sertraline 50 mg daily was started four weeks ago after her sister died.",
+  "details": [
+   "after her sister died"
+  ]
+ },
+ {
+  "id": "c15-1",
+  "sentence": "This is a 16-year-old girl from Craftsbury who won a junior Nordic ski race in February and trains twice a day.",
+  "details": [
+   "16-year-old girl",
+   "from Craftsbury",
+   "won a junior Nordic ski race in February",
+   "trains twice a day"
+  ]
+ },
+ {
+  "id": "c15-7",
+  "sentence": "I think this is anorexia nervosa with purging, on top of relative energy deficiency in sport.",
+  "details": [
+   "relative energy deficiency in sport"
+  ]
+ },
+ {
+  "id": "c15-9",
+  "sentence": "She asks every day when she can race again.",
+  "details": [
+   "when she can race again"
+  ]
+ },
+ {
+  "id": "c16-1",
+  "sentence": "We need advice on a 33-year-old woman carrying monochorionic diamniotic twins at 20 weeks of gestation.",
+  "details": [
+   "twins",
+   "33-year-old woman"
+  ]
+ },
+ {
+  "id": "c16-2",
+  "sentence": "She teaches kindergarten in Bennington and this pregnancy followed four cycles of IVF, which she has shared openly with the school community.",
+  "details": [
+   "shared openly with the school community",
+   "She teaches kindergarten in Bennington",
+   "four cycles of IVF"
+  ]
+ },
+ {
+  "id": "c16-3",
+  "sentence": "Today's scan shows twin-twin transfusion syndrome.",
+  "details": [
+   "twin"
+  ]
+ },
+ {
+  "id": "c16-4",
+  "sentence": "The donor twin has a deepest vertical pocket of 1.3 cm and no visible bladder.",
+  "details": [
+   "twin"
+  ]
+ },
+ {
+  "id": "c17-1",
+  "sentence": "A 38-year-old glassblower works in the studio beside the state's deepest gorge, and tourists watch her through a window every day.",
+  "details": [
+   "glassblower",
+   "tourists watch her through a window every day",
+   "A 38-year-old",
+   "works in the studio beside the state's deepest gorge"
+  ]
+ },
+ {
+  "id": "c17-3",
+  "sentence": "She has relapsing-remitting multiple sclerosis, which began with left optic neuritis nine years ago.",
+  "details": [
+   "began with left optic neuritis nine years ago"
+  ]
+ },
+ {
+  "id": "c17-4",
+  "sentence": "She has received natalizumab 300 mg every four weeks for 27 infusions, with no relapse and no new lesion.",
+  "details": [
+   "received natalizumab 300 mg every four weeks for 27 infusions"
+  ]
+ },
+ {
+  "id": "c19-1",
+  "sentence": "Looking for neuro-oncology input on a 44-year-old air traffic controller at the airport in South Burlington.",
+  "details": [
+   "44-year-old",
+   "air traffic controller",
+   "at the airport in South Burlington"
+  ]
+ },
+ {
+  "id": "c19-2",
+  "sentence": "During a shift he had a rising feeling in his stomach, then stared and did not answer for about a minute; a colleague took over his position.",
+  "details": [
+   "a colleague took over his position"
+  ]
+ },
+ {
+  "id": "c19-3",
+  "sentence": "He holds a regional record in indoor rowing and is well known for it here.",
+  "details": [
+   "holds a regional record in indoor rowing",
+   "well known for it here"
+  ]
+ },
+ {
+  "id": "c19-6",
+  "sentence": "He started levetiracetam 500 mg twice daily and has had no further seizure, but his wife says he has become irritable and angry.",
+  "details": [
+   "his wife says"
+  ]
+ },
+ {
+  "id": "c19-10",
+  "sentence": "He knows that his medical clearance is suspended.",
+  "details": [
+   "his medical clearance is suspended"
+  ]
+ },
+ {
+  "id": "c21-1",
+  "sentence": "He is 8 years old, in a class of nine pupils, and his parents run a small bakery in Bellows Falls, where he plays fiddle for the customers on Saturdays.",
+  "details": [
+   "He is 8 years old",
+   "in a class of nine pupils",
+   "his parents run a small bakery in Bellows Falls",
+   "he plays fiddle for the customers on Saturdays"
+  ]
+ },
+ {
+  "id": "c21-2",
+  "sentence": "Last year he won his age group at a regional fiddle contest.",
+  "details": [
+   "won his age group at a regional fiddle contest",
+   "Last year"
+  ]
+ },
+ {
+  "id": "c22-1",
+  "sentence": "64-year-old retired mail carrier from Swanton who has kept racing pigeons for forty years and still looks after about eighty birds in a loft behind her house.",
+  "details": [
+   "64-year-old",
+   "retired mail carrier",
+   "from Swanton",
+   "kept racing pigeons for forty years",
+   "about eighty birds in a loft behind her house"
+  ]
+ },
+ {
+  "id": "c22-3",
+  "sentence": "She has had a dry cough and exertional dyspnea for ten months, and feels clearly better whenever she visits her daughter for two weeks, away from the birds.",
+  "details": [
+   "visits her daughter for two weeks"
+  ]
+ },
+ {
+  "id": "c23-1",
+  "sentence": "90-year-old widow, one of the oldest residents of Peacham.",
+  "details": [
+   "one of the oldest residents of Peacham",
+   "90-year-old widow"
+  ]
+ },
+ {
+  "id": "c23-2",
+  "sentence": "She rode at the front of the Fourth of July parade this summer, waving from a hay wagon, and fainted twenty minutes later.",
+  "details": [
+   "rode at the front of the Fourth of July parade this summer",
+   "waving from a hay wagon, and fainted twenty minutes later"
+  ]
+ },
+ {
+  "id": "c23-3",
+  "sentence": "She taught in the one-room schoolhouse as a young woman and still lives alone.",
+  "details": [
+   "She taught in the one-room schoolhouse as a young woman",
+   "still lives alone"
+  ]
+ },
+ {
+  "id": "c23-10",
+  "sentence": "Her children are divided about a procedure, but she tells me that she wants it.",
+  "details": [
+   "Her children are divided"
+  ]
+ },
+ {
+  "id": "c24-1",
+  "sentence": "A 28-year-old veterinary technician was admitted with five days of severe abdominal pain, vomiting and then weakness of both arms.",
+  "details": [
+   "28-year-old veterinary technician"
+  ]
+ },
+ {
+  "id": "c25-1",
+  "sentence": "41M, head brewer, lives in the town where busloads of visitors tour the ice cream factory.",
+  "details": [
+   "41M",
+   "head brewer",
+   "the town where busloads of visitors tour the ice cream factory"
+  ]
+ },
+ {
+  "id": "c25-2",
+  "sentence": "His husband teaches at the school there.",
+  "details": [
+   "teaches at the school there",
+   "His husband"
+  ]
+ },
+ {
+  "id": "c25-5",
+  "sentence": "Induced sputum was positive for Pneumocystis jirovecii, and an HIV test came back positive with a CD4 count of 48 cells/µL and a viral load of 310,000 copies/mL.",
+  "details": [
+   "viral"
+  ]
+ },
+ {
+  "id": "c27-1",
+  "sentence": "Dear colleagues, a 21-year-old exchange student from Norway is spending the year at the small liberal arts college in Addison County's shire town, where she sings with an a cappella group.",
+  "details": [
+   "a 21-year-old exchange student",
+   "the small liberal arts college",
+   "Addison County's shire town",
+   "sings with an a cappella group",
+   "exchange student from Norway"
+  ]
+ },
+ {
+  "id": "c29-1",
+  "sentence": "A 56-year-old school bus driver in Springfield is raising her grandson on her own and has driven the same route for 25 years.",
+  "details": [
+   "56-year-old",
+   "school bus driver",
+   "in Springfield",
+   "raising her grandson on her own",
+   "driven the same route for 25 years"
+  ]
+ },
+ {
+  "id": "c31-1",
+  "sentence": "48-year-old volunteer firefighter in a small Lamoille County town whose main street was under several feet of river water in the summer of 2023.",
+  "details": [
+   "48-year-old",
+   "volunteer firefighter",
+   "small Lamoille County town",
+   "whose main street was under several feet of river water in the summer of 2023"
+  ]
+ },
+ {
+  "id": "c31-2",
+  "sentence": "He pulled an elderly couple out of their mobile home that night, and he later received a medal for it.",
+  "details": [
+   "He pulled an elderly couple out of their mobile home that night",
+   "he later received a medal for it"
+  ]
+ },
+ {
+  "id": "c31-8",
+  "sentence": "His firearms are now locked at his brother's house.",
+  "details": [
+   "locked at his brother's house"
+  ]
+ },
+ {
+  "id": "c33-1",
+  "sentence": "Baby girl, 5 months old, only child of a professional accordionist; the birth was announced from the stage at one of the father's concerts.",
+  "details": [
+   "Baby girl, 5 months old",
+   "only child of a professional accordionist",
+   "the birth was announced from the stage at one of the father's concerts"
+  ]
+ },
+ {
+  "id": "c33-2",
+  "sentence": "The family lives in Colchester.",
+  "details": [
+   "Colchester"
+  ]
+ },
+ {
+  "id": "c33-5",
+  "sentence": "She has four hypomelanotic macules, and MRI shows several cortical tubers, so this is infantile spasms due to tuberous sclerosis complex.",
+  "details": [
+   "infant"
+  ]
+ },
+ {
+  "id": "c33-11",
+  "sentence": "Eye follow-up has been arranged because of the risk to the visual field.",
+  "details": [
+   "Eye follow-up has been arranged"
+  ]
+ },
+ {
+  "id": "c34-1",
+  "sentence": "The patient is a 44-year-old woman who restores stained glass church windows in a home workshop in Vergennes, and she recently finished a large rose window for a cathedral.",
+  "details": [
+   "a 44-year-old woman",
+   "restores stained glass church windows",
+   "finished a large rose window for a cathedral",
+   "in a home workshop in Vergennes"
+  ]
+ },
+ {
+  "id": "c34-8",
+  "sentence": "Her daughter, who is 4, plays in the same building and has a lead level of 14 µg/dL.",
+  "details": [
+   "Her daughter, who is 4, plays in the same building"
+  ]
+ },
+ {
+  "id": "c36-1",
+  "sentence": "A 50-year-old librarian in Shelburne has right-sided trigeminal neuralgia.",
+  "details": [
+   "50-year-old",
+   "librarian",
+   "in Shelburne"
+  ]
+ },
+ {
+  "id": "c36-2",
+  "sentence": "She runs the Saturday story hour, and last month the pain forced her to stop in the middle of it.",
+  "details": [
+   "runs the Saturday story hour"
+  ]
+ },
+ {
+  "id": "c36-3",
+  "sentence": "She also translates Icelandic poetry, which few people here do.",
+  "details": [
+   "translates Icelandic poetry"
+  ]
+ },
+ {
+  "id": "c37-1",
+  "sentence": "I would value a second opinion on a 36-year-old man with late-onset Pompe disease who lives near Rutland.",
+  "details": [
+   "36-year-old man",
+   "lives near Rutland"
+  ]
+ },
+ {
+  "id": "c38-1",
+  "sentence": "31F, state trooper based near St. Johnsbury.",
+  "details": [
+   "31F",
+   "based near St. Johnsbury"
+  ]
+ },
+ {
+  "id": "c38-2",
+  "sentence": "She is nine weeks pregnant with her first child.",
+  "details": [
+   "first child"
+  ]
+ },
+ {
+  "id": "c38-3",
+  "sentence": "Her wedding in August, with an escort of patrol horses, was in the regional newspaper.",
+  "details": [
+   "newspaper",
+   "Her wedding in August, with an escort of patrol horses"
+  ]
+ },
+ {
+  "id": "c38-7",
+  "sentence": "Her mother had a clot at 35, and testing shows that she is heterozygous for factor V Leiden.",
+  "details": [
+   "Her mother had a clot at 35"
+  ]
+ }
+]

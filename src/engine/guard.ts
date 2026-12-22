@@ -151,6 +151,10 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
     if (lost) reasons.push(`loses "${lost}"`);
   }
 
+  // CT, MRI, WBC, ICD: a test or a device named in capitals must still be there.
+  const kept = edited.toUpperCase();
+  const acronym = found(withoutIdentifiers(original, identifying), /\b[A-Z]{2,6}\b/g).find((word) => !["VT", "US", "USA"].includes(word) && !kept.includes(word));
+  if (acronym) reasons.push(`loses "${acronym}"`);
   if (changesWhoHasIt(original, edited)) reasons.push("changes who the finding belongs to");
 
   const missing = missingFrom(oldMeasures, measures(after))[0];
@@ -179,7 +183,7 @@ export function checkEdit(original: string, edited: string, facts: Fact[], ident
     if (newAges.length === 0) reasons.push("removes the patient's age without a broader one");
     else if (!newAges.some((age) => oldAges.some((old) => contains(age, old)))) reasons.push("gives an age range that does not hold the real age");
     else if (newAges.some((age) => CHILD_LIMITS.some((limit) => age.min < limit - 1e-6 && age.max > limit + 1e-6))) reasons.push("crosses an age limit that changes care for children");
-  }
+  } else if (newAges.length > 0) reasons.push("adds an age that the note does not give");
   if (/\b(?:they|their|them|theirs)\b/i.test(edited) && !/\b(?:they|their|them|theirs)\b/i.test(original) && /\b(?:he|she|his|her)\b/i.test(original)) {
     reasons.push("changes the patient's pronouns");
   }
