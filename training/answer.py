@@ -4,7 +4,11 @@ Usage: python training/answer.py MODEL PROMPTS.json ANSWERS.json
 """
 
 import json
+import os
 import sys
+
+# Optional remote accelerators do not run on Windows: use the plain PyTorch layers.
+os.environ["USE_HUB_KERNELS"] = "0"
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer

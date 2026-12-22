@@ -1,11 +1,12 @@
+import common from "../../data/common-conditions.json";
 import table from "../../data/conditions.json";
 
 type Row = [per100k: number | null, scope: string | null, orphaCode: string];
 const CONDITIONS = table.conditions as unknown as Record<string, Row>;
 
 /**
- * Frequent diagnoses that do not single anyone out in a large group. They are
- * listed by name only: no rate is claimed, and they never change a count.
+ * Frequent diagnoses that do not single anyone out in a large group. Some have a
+ * published rate for Vermont adults (COMMON_RATES); the others are never counted.
  */
 const COMMON = new Set([
   "migraine", "hypertension", "high blood pressure", "asthma", "type 2 diabetes", "type 2 diabetes mellitus", "diabetes",
@@ -21,6 +22,13 @@ const COMMON = new Set([
   "recurrent pneumothorax", "impulse control disorder", "kidney stones", "nephrolithiasis", "appendicitis", "cholecystitis", "diverticulitis",
   "deep vein thrombosis", "primary aldosteronism", "hyperaldosteronism", "pulmonary embolism", "heart failure", "stroke", "concussion", "fracture", "sciatica", "lyme disease", "cataract", "glaucoma", "carpal tunnel syndrome", "psoriasis", "acne", "shingles", "cellulitis", "ankle sprain",
 ]);
+
+type AdultPercent = { female: number; male: number };
+const COMMON_RATES = common.adultPercent as Record<string, AdultPercent>;
+const COMMON_ALIASES: Record<string, string> = {
+  "high blood pressure": "hypertension", "chronic obstructive pulmonary disease": "copd", "major depressive disorder": "depression",
+  "diabetes mellitus": "diabetes", "type 2 diabetes": "diabetes", "type 2 diabetes mellitus": "diabetes",
+};
 
 const ALIASES: Record<string, string> = {
   als: "amyotrophic lateral sclerosis",
@@ -47,7 +55,8 @@ const BY_NAME = new Map(Object.entries(CONDITIONS).map(([name, row]) => [normali
 
 export type ConditionInfo =
   | { type: "rated"; name: string; per100k: number; scope: string; orphaCode: string }
-  | { type: "common"; name: string }
+  /** `adultPercent` is missing when no rate was found: the diagnosis then cannot be counted. */
+  | { type: "common"; name: string; adultPercent?: AdultPercent }
   /** `listed`: Orphanet knows it as a rare disease, without a usable rate. */
   | { type: "unrated"; name: string; listed: boolean };
 
@@ -59,7 +68,10 @@ export function lookupCondition(term: string): ConditionInfo {
   const full = normalize(term);
   const head = full.replace(/\s*[,(;].*$/, "");
   for (const text of [full, head, head.replace(QUALIFIERS, "")]) {
-    if (COMMON.has(text)) return { type: "common", name: term };
+    if (COMMON.has(text)) {
+      const adultPercent = COMMON_RATES[COMMON_ALIASES[text] ?? text];
+      return adultPercent ? { type: "common", name: COMMON_ALIASES[text] ?? text, adultPercent } : { type: "common", name: term };
+    }
     const match = BY_NAME.get(ALIASES[text] ?? text);
     if (!match) continue;
     const [per100k, scope, orphaCode] = match.row;

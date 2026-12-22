@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import vermont from "../data/vermont.json";
+import { lookupCondition } from "../src/engine/conditions";
 import { matchOccupation } from "../src/engine/occupations";
 import { buildResidents, matchResidents } from "../src/engine/town";
 
@@ -35,4 +36,16 @@ test("diseases follow their rate and stay with the same residents", () => {
 
 test("is the same Vermont every time", () => {
   expect(buildResidents().town.slice(0, 5000)).toEqual(residents.town.slice(0, 5000));
+});
+
+test("counts frequent diagnoses instead of ignoring them", () => {
+  const common = (name: string) => {
+    const info = lookupCondition(name);
+    if (info.type !== "common" || !info.adultPercent) throw new Error(name);
+    return { kind: "common disease", name: info.name, adultPercent: info.adultPercent } as const;
+  };
+  const [women, thirties, migraine, asthma] = left({ kind: "sex", value: "female" }, { kind: "age", range: { min: 30, max: 40 } }, common("migraine"), common("asthma"));
+  expect(migraine! / thirties!).toBeCloseTo(0.201, 1);
+  expect(asthma! / migraine!).toBeCloseTo(0.111, 1);
+  expect(women).toBeGreaterThan(thirties!);
 });

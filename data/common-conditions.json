@@ -1,0 +1,41 @@
+{
+ "source": "CDC PLACES county data for Vermont, adults; migraine: NHIS 2018, adults with severe headache or migraine in the past 3 months",
+ "adultPercent": {
+  "hypertension": {
+   "female": 31.4,
+   "male": 31.4
+  },
+  "asthma": {
+   "female": 11.1,
+   "male": 11.1
+  },
+  "coronary artery disease": {
+   "female": 6.3,
+   "male": 6.3
+  },
+  "copd": {
+   "female": 6.5,
+   "male": 6.5
+  },
+  "depression": {
+   "female": 26.5,
+   "male": 26.5
+  },
+  "diabetes": {
+   "female": 8.8,
+   "male": 8.8
+  },
+  "obesity": {
+   "female": 28.6,
+   "male": 28.6
+  },
+  "stroke": {
+   "female": 3.3,
+   "male": 3.3
+  },
+  "migraine": {
+   "female": 20.1,
+   "male": 10.6
+  }
+ }
+}

@@ -82,8 +82,10 @@ export type Trait =
   /** Census job codes. */
   | { kind: "job"; codes: string[] }
   | { kind: "twins" }
-  /** People with the disease per 100,000. */
-  | { kind: "disease"; name: string; per100k: number };
+  /** People with the disease per 100,000, all ages together. */
+  | { kind: "disease"; name: string; per100k: number }
+  /** A frequent diagnosis, as a share of adults. */
+  | { kind: "common disease"; name: string; adultPercent: { female: number; male: number } };
 
 export type Match = {
   /** People left after each trait, in the order given. */
@@ -136,6 +138,9 @@ function testFor(residents: Residents, trait: Trait): (person: number) => boolea
       return (person) => wanted.has(residents.job[person]!);
     }
     case "twins": return (person) => residents.twins[person] === 1;
+    case "common disease":
+      return (person) => residents.age[person]! >= 18
+        && hasDisease(person, trait.name, 1000 * (residents.sex[person] === 1 ? trait.adultPercent.male : trait.adultPercent.female));
     case "disease": return (person) => hasDisease(person, trait.name, trait.per100k);
   }
 }

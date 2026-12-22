@@ -10,9 +10,13 @@ OUT_DIR receives the adapter and a merged model ready for conversion.
 import argparse
 import json
 import math
+import os
 import random
 import time
 from pathlib import Path
+
+# Optional remote accelerators do not run on Windows: use the plain PyTorch layers.
+os.environ["USE_HUB_KERNELS"] = "0"
 
 import torch
 from peft import LoraConfig, get_peft_model
