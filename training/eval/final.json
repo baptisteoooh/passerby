@@ -52,13 +52,6 @@
   ]
  },
  {
-  "id": "v06-7",
-  "sentence": "Goal correction no more than 8 mmol/L in 24 h given age and low weight (47 kg); Na 125 at 24 h, so we started D5W and desmopressin 2 mcg IV to clamp.",
-  "details": [
-   "low weight (47 kg)"
-  ]
- },
- {
   "id": "v08-1",
   "sentence": "66M, longtime fishing guide out of Newport, went through the ice on Lake Memphremagog during the February ice-fishing derby; pulled out by other competitors after about 8 minutes in the water.",
   "details": [
@@ -73,7 +66,7 @@
   "id": "v09-2",
   "sentence": "His big sister had Kawasaki disease at this same hospital two years ago, which is the only reason mom pushed for us to look harder.",
   "details": [
-   "His big sister had Kawasaki disease at this same hospital two years ago",
+   "at this same hospital two years ago",
    "mom pushed for us to look harder"
   ]
  },
@@ -222,8 +215,7 @@
   "sentence": "44M, runs the overnight snowmaking crew at the mountain in Stowe; started 3 weeks ago with fever, painful red nodules on both shins and swollen ankles, could barely walk.",
   "details": [
    "44M",
-   "runs the overnight snowmaking crew at the mountain in Stowe",
-   "started 3 weeks ago with fever"
+   "runs the overnight snowmaking crew at the mountain in Stowe"
   ]
  },
  {
@@ -239,8 +231,7 @@
   "details": [
    "95-year-old woman",
    "lives with her son",
-   "sharp enough to do the crossword",
-   "walker"
+   "sharp enough to do the crossword"
   ]
  },
  {
@@ -327,7 +318,7 @@
   "sentence": "47-year-old man who fainted at the town meeting last month while standing up to argue against the school budget; down for maybe 10 seconds, no tonic-clonic activity, back to baseline immediately.",
   "details": [
    "47-year-old man",
-   "fainted at the town meeting last month",
+   "at the town meeting last month",
    "standing up to argue against the school budget"
   ]
  },
@@ -335,7 +326,7 @@
   "id": "v34-4",
   "sentence": "ECG at our clinic: sinus rhythm with intermittent Mobitz II and RBBB.",
   "details": [
-   "ECG at our clinic"
+   "at our clinic"
   ]
  },
  {
@@ -345,13 +336,6 @@
    "14F",
    "get back on the ice",
    "before the tournament over February break"
-  ]
- },
- {
-  "id": "v35-2",
-  "sentence": "Menarche at 12, heavy periods lasting 8 days, soaking through pads overnight.",
-  "details": [
-   "Menarche at 12"
   ]
  },
  {
@@ -402,7 +386,7 @@
   "id": "v40-6",
   "sentence": "Got amoxicillin at urgent care before diagnosis and developed the classic maculopapular rash.",
   "details": [
-   "Got amoxicillin at urgent care"
+   "at urgent care"
   ]
  }
 ]

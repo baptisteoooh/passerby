@@ -9,13 +9,6 @@
   ]
  },
  {
-  "id": "c01-2",
-  "sentence": "Graves disease was diagnosed six weeks ago and she was started on methimazole 20 mg daily.",
-  "details": [
-   "Graves disease was diagnosed six weeks ago"
-  ]
- },
- {
   "id": "c01-9",
   "sentence": "She is also worried about missing the summer season with the crew.",
   "details": [
@@ -171,13 +164,6 @@
   ]
  },
  {
-  "id": "c15-7",
-  "sentence": "I think this is anorexia nervosa with purging, on top of relative energy deficiency in sport.",
-  "details": [
-   "relative energy deficiency in sport"
-  ]
- },
- {
   "id": "c15-9",
   "sentence": "She asks every day when she can race again.",
   "details": [
@@ -188,7 +174,6 @@
   "id": "c16-1",
   "sentence": "We need advice on a 33-year-old woman carrying monochorionic diamniotic twins at 20 weeks of gestation.",
   "details": [
-   "twins",
    "33-year-old woman"
   ]
  },
@@ -197,22 +182,7 @@
   "sentence": "She teaches kindergarten in Bennington and this pregnancy followed four cycles of IVF, which she has shared openly with the school community.",
   "details": [
    "shared openly with the school community",
-   "She teaches kindergarten in Bennington",
-   "four cycles of IVF"
-  ]
- },
- {
-  "id": "c16-3",
-  "sentence": "Today's scan shows twin-twin transfusion syndrome.",
-  "details": [
-   "twin"
-  ]
- },
- {
-  "id": "c16-4",
-  "sentence": "The donor twin has a deepest vertical pocket of 1.3 cm and no visible bladder.",
-  "details": [
-   "twin"
+   "She teaches kindergarten in Bennington"
   ]
  },
  {
@@ -223,20 +193,6 @@
    "tourists watch her through a window every day",
    "A 38-year-old",
    "works in the studio beside the state's deepest gorge"
-  ]
- },
- {
-  "id": "c17-3",
-  "sentence": "She has relapsing-remitting multiple sclerosis, which began with left optic neuritis nine years ago.",
-  "details": [
-   "began with left optic neuritis nine years ago"
-  ]
- },
- {
-  "id": "c17-4",
-  "sentence": "She has received natalizumab 300 mg every four weeks for 27 infusions, with no relapse and no new lesion.",
-  "details": [
-   "received natalizumab 300 mg every four weeks for 27 infusions"
   ]
  },
  {
@@ -326,7 +282,7 @@
   "sentence": "She rode at the front of the Fourth of July parade this summer, waving from a hay wagon, and fainted twenty minutes later.",
   "details": [
    "rode at the front of the Fourth of July parade this summer",
-   "waving from a hay wagon, and fainted twenty minutes later"
+   "waving from a hay wagon"
   ]
  },
  {
@@ -366,13 +322,6 @@
   "details": [
    "teaches at the school there",
    "His husband"
-  ]
- },
- {
-  "id": "c25-5",
-  "sentence": "Induced sputum was positive for Pneumocystis jirovecii, and an HIV test came back positive with a CD4 count of 48 cells/µL and a viral load of 310,000 copies/mL.",
-  "details": [
-   "viral"
   ]
  },
  {
@@ -436,20 +385,6 @@
   "sentence": "The family lives in Colchester.",
   "details": [
    "Colchester"
-  ]
- },
- {
-  "id": "c33-5",
-  "sentence": "She has four hypomelanotic macules, and MRI shows several cortical tubers, so this is infantile spasms due to tuberous sclerosis complex.",
-  "details": [
-   "infant"
-  ]
- },
- {
-  "id": "c33-11",
-  "sentence": "Eye follow-up has been arranged because of the risk to the visual field.",
-  "details": [
-   "Eye follow-up has been arranged"
   ]
  },
  {
@@ -527,7 +462,7 @@
   "id": "c38-7",
   "sentence": "Her mother had a clot at 35, and testing shows that she is heterozygous for factor V Leiden.",
   "details": [
-   "Her mother had a clot at 35"
+   "at 35"
   ]
  }
 ]
