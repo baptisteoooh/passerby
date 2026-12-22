@@ -33,6 +33,7 @@ parser.add_argument("--lr", type=float, default=2e-4)
 parser.add_argument("--batch", type=int, default=4)
 parser.add_argument("--accumulate", type=int, default=2, help="batches added up before each weight update")
 parser.add_argument("--memory", type=float, default=0.75, help="share of the graphics memory PyTorch may keep")
+parser.add_argument("--save", type=int, default=50, help="steps between two restart points")
 parser.add_argument("--steps", type=int, default=0, help="stop early, for a quick trial")
 args = parser.parse_args()
 
@@ -90,9 +91,23 @@ def held_out_loss():
     return sum(losses) / len(losses)
 
 
+state = Path(args.out) / "state.pt"
+state.parent.mkdir(parents=True, exist_ok=True)
+step = 0
+if state.exists():
+    saved = torch.load(state, map_location="cpu")
+    with torch.no_grad():
+        for weight, value in zip(weights, saved["weights"], strict=True):
+            weight.copy_(value)
+    optimizer.load_state_dict(saved["optimizer"])
+    schedule.load_state_dict(saved["schedule"])
+    step = saved["step"]
+    random.seed(7 + step)  # other order than the first pass
+    del saved
+    print(f"starting again from step {step}", flush=True)
 print(f"before: held-out loss {held_out_loss():.3f}", flush=True)
 model.train()
-started, step = time.time(), 0
+started = time.time()
 while step < total:
     random.shuffle(rows)
     # Similar lengths together: less padding, faster steps.
@@ -112,8 +127,9 @@ while step < total:
         if step % 20 == 0 or step == total:
             minutes = (time.time() - started) / 60
             print(f"step {step}/{total} loss {loss.item():.3f} {minutes:.1f} min, {torch.cuda.max_memory_allocated() / 1e9:.1f} GB", flush=True)
-        if step % 200 == 0:
-            model.save_pretrained(Path(args.out) / "adapter")  # something to keep if the run is cut
+        if step % args.save == 0:  # the same command starts again from here if the run is cut
+            torch.save({"step": step, "weights": [w.detach().cpu() for w in weights], "optimizer": optimizer.state_dict(), "schedule": schedule.state_dict()}, state.with_suffix(".tmp"))
+            state.with_suffix(".tmp").replace(state)
         if step >= total:
             break
 print(f"after: held-out loss {held_out_loss():.3f}", flush=True)
@@ -124,4 +140,5 @@ merged = model.merge_and_unload()
 merged.config.use_cache = True
 merged.save_pretrained(out / "merged")
 tokenizer.save_pretrained(out / "merged")
+state.unlink(missing_ok=True)
 print("saved", out, flush=True)
