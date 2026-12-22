@@ -71,7 +71,7 @@ Answer with one numbered line per request and nothing else. Examples of lines:
 3. Since [[the barge accident]] he has woken twice a night with palpitations, and propranolol 20 mg did not help.
 4. Her [[older sister, a judge in Stowe]], had the same rash after amoxicillin.
 5. [[The night the river took the lower bridge]] she had been [[carrying sandbags with her crew]] for six hours, and the chest pain began then.
-6. She [[has rung the bells of the white church every Sunday since her husband died]] and [[everyone in Ripton knows her]].
+6. He [[has judged the pie contest in Tunbridge since 1998]] and [[still drives the old milk truck to it]].
 7. He had to [[stop in the middle of the second reel]], because his left calf cramped after ten minutes.`;
 
 async function drafts(): Promise<Draft[]> {
