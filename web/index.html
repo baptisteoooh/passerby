@@ -222,7 +222,7 @@
         <use href="#person" x="262" y="34" width="40" height="46" class="g join" style="--n:11"/><use href="#person" x="306" y="34" width="40" height="46" class="g join" style="--n:12"/><use href="#person" x="350" y="34" width="40" height="46" class="g join" style="--n:6"/><use href="#person" x="394" y="34" width="40" height="46" class="g join" style="--n:10"/><use href="#person" x="438" y="34" width="40" height="46" class="g join" style="--n:13"/><use href="#person" x="284" y="81" width="40" height="46" class="g join" style="--n:0"/><use href="#person" x="328" y="81" width="40" height="46" class="g join" style="--n:4"/><use href="#person" x="372" y="81" width="40" height="46" class="g join" style="--n:1"/><use href="#person" x="416" y="81" width="40" height="46" class="g join" style="--n:7"/><use href="#person" x="262" y="128" width="40" height="46" class="g join" style="--n:5"/><use href="#person" x="306" y="128" width="40" height="46" class="g join" style="--n:2"/><use href="#person" x="350" y="128" width="40" height="46" class="g join" style="--n:8"/><use href="#person" x="394" y="128" width="40" height="46" class="g join" style="--n:9"/><use href="#person" x="438" y="128" width="40" height="46" class="g join" style="--n:3"/>
         <text x="98" y="232" text-anchor="middle" class="y serif">16</text><text x="372" y="232" text-anchor="middle" class="g serif">41,256</text>
         <text x="98" y="258" text-anchor="middle" class="dim" font-size="15" font-weight="500">people match before</text><text x="372" y="258" text-anchor="middle" class="dim" font-size="15" font-weight="500">people match after</text></svg>
-      <h3>You see the risk before you post</h3><p>How many people share the sex, age, town or job in your note, and how far the rewrite lifts that number. A rare illness can still narrow it.</p></li>
+      <h3>You see the risk before you post</h3><p>How many people share the sex, age, town or job in your note, and how far the rewrite lifts that number. The illness makes the real group smaller.</p></li>
     <li><svg viewBox="0 0 540 290" role="img" aria-label="A shield turns away a rewrite that changes a dose">
         <g transform="rotate(-3 150 150)"><rect x="44" y="70" width="214" height="150" rx="16" class="w"/><text x="66" y="112" class="k" font-size="20">infliximab</text><rect x="62" y="126" width="112" height="34" rx="6" fill="#b5e8cd"/><text x="70" y="151" class="k" font-size="25">5 mg/kg</text><rect x="66" y="180" width="150" height="8" rx="4" fill="#cfcdc1"/></g>
         <g class="wrong"><rect x="338" y="112" width="150" height="62" rx="14" class="y"/><text x="413" y="152" text-anchor="middle" class="k" font-size="27">50 mg/kg</text></g>
@@ -261,10 +261,11 @@
   <div class="test">
     <h3>After the rewrite, how many clues are left?</h3>
     <p class="lead">We gave the same 40 fictional notes to Passerby and to three Claude models. They held 50 clues that could point to the patient. Each yellow dot is a clue still in the text, so fewer is better.</p>
-    <div class="row" data-left="21"><p>Claude Haiku 5.5<span>Has to receive the note</span></p></div>
+    <div class="row" data-left="50"><p>Before<span>The notes as they were written</span></p></div>
     <div class="row us" data-left="10"><p><b>Passerby</b><span>The note stays with you</span></p></div>
     <div class="row" data-left="1"><p>Claude Sonnet 5.6<span>Has to receive the note</span></p></div>
-    <p class="fine">Only 2 of the 50 clues slipped through without a warning. Passerby flagged the other 8 for the doctor to decide. Claude Sonnet and Claude Opus, which left none, rewrite better, but only after your patient's note is sent to them.</p>
+    <div class="row" data-left="0"><p>Claude Haiku 5.5 and Opus 5.6<span>Have to receive the note</span></p></div>
+    <p class="fine">Only 2 of the 50 clues slipped through without a warning. Passerby flagged the other 8 for the doctor to decide. The cloud models rewrite better, but only after your patient's note is sent to them.</p>
   </div>
 </section>
 

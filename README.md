@@ -4,7 +4,7 @@ Website: https://passerby-seven.vercel.app · Models: https://huggingface.co/bap
 
 **Share the case, not the patient.**
 
-Doctors post hard cases online to ask colleagues for help. They remove the name. It is often not enough: *"29M, snowboard instructor in Ludlow, one of identical twins"* matches 16 residents of our fictional Vermont, before anyone looks for the twin.
+Doctors post hard cases online to ask colleagues for help. They remove the name. It is often not enough: take *"29M, snowboard instructor in Ludlow, one of identical twins"*. By sex, age and town, only 16 residents of our fictional Vermont match, before anyone looks at his job or his twin.
 
 Passerby is a Chrome extension. Before the doctor posts, it finds the phrases that could reveal the patient, counts how many people still match, and rewrites those phrases. Two small models that we fine-tuned do the work **on the doctor's own computer**. The note is never sent anywhere.
 
@@ -12,7 +12,7 @@ Built for ForgeHacks December 2026. Every patient in this repository is fictiona
 
 ## Results
 
-Each final exam was taken once, by a frozen model, on notes it had never seen. The full story, with the errors, is in [training/RESULTS.md](training/RESULTS.md).
+Each final exam was taken once, by a frozen model, on notes it had never seen. The writer's exam and the comparison below use the same 40 notes, and some checks in our code changed between the two. The full story, with the errors, is in [training/RESULTS.md](training/RESULTS.md).
 
 | | Before our training | After |
 |---|---|---|
@@ -24,12 +24,13 @@ The whole tool on 40 unseen notes with 50 clues, next to cloud models that rewro
 
 | | Clues left | Medical values lost (of 122) | Does the note leave your computer? |
 |---|---|---|---|
-| Claude Haiku 5.5 | 21 | 0 | yes |
+| The original notes | 50 | 0 | |
 | **Passerby** | **10** | **0** | **no** |
+| Claude Haiku 5.5 | 0 | 0 | yes |
 | Claude Sonnet 5.6 | 1 | 0 | yes |
 | Claude Opus 5.6 | 0 | 0 | yes |
 
-Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. A large cloud model still rewrites better. It has to receive the patient's note first.
+Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. Cloud models still rewrite better. They have to receive the patient's note first. The prompt, every answer and the scoring script are in [training/cloud](training/cloud): run `npx tsx training/cloud/score.ts`.
 
 ## How it works
 
@@ -37,7 +38,7 @@ Only 2 of the 50 clues slipped through without a warning: Passerby flagged the o
 2. **Count** (`town.ts`, `trace.ts`): a fictional Vermont of 647,106 residents, built from census records. Plain code filters them by sex, age, town and job. No model ever invents a number.
 3. **Rewrite** (`rewrite.ts`): Qwen3.5 2B, fine-tuned with LoRA on 2,761 fictional sentences. 1.3 GB, about 1 s per sentence with a graphics card.
 4. **Check** (`guard.ts`): plain code refuses a rewrite that changes a dose, a side, a "not", an age group, or whose symptom it is. A refused sentence goes back to the model, up to four times.
-5. **Ask**: when a clue is also a symptom, or when a sentence looks like an order to the AI, Passerby stops and the doctor chooses.
+5. **Ask**: when a clue is also a symptom, Passerby stops and the doctor chooses. A sentence that looks like an order to the AI is taken out; if it holds a number, the doctor is asked first. This trap detector is a list of common phrases, so a clever one can pass.
 
 ## What it does not do
 

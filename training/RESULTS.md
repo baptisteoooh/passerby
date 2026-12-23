@@ -46,12 +46,15 @@ Chrome, one note (measured with an earlier training of the same size): 0.06 s wi
 | | Clues still told (of 50) | Median number of fictional residents who fit | Notes with fewer than 100 | Medical values lost (of 122) |
 |---|---|---|---|---|
 | Original notes | 50 | 3,392 | 10 | 0 |
-| Claude Haiku 5.5, cloud | 21 | 16,210 | 6 | 0 |
 | **This tool, offline, nobody helping** | **10** | **29,340** | **4** | **0** |
+| Claude Haiku 5.5, cloud | 0 | 17,194 | 5 | 0 |
 | Claude Sonnet 5.6, cloud | 1 | 36,526 | 3 | 0 |
 | Claude Opus 5.6, cloud | 0 | 39,234 | 3 | 0 |
 
 - 8 of the 10 clues left by this tool are in sentences it hands to the person, with the reason. 2 stay without a warning (v34, v36).
-- A large cloud model still rewrites better. It also receives the patient's note; this tool sends nothing.
+- **Correction, 23 December.** This table first gave 21 clues to Claude Haiku. That was our mistake: Haiku adds a list of its changes, which quotes the original words, and we had scored the list with the note. On the note alone, it leaves none. The prompt, the answers and the script are now in `training/cloud`.
+- These are the notes of the rewriting exam above. The models were frozen, but some checks in the code changed after that exam (commits 7afbc05 and 91e96bb), so this is not a first look at these notes.
+- Cloud models had one try. This tool may try a sentence up to four times.
+- Cloud models still rewrite better. They also receive the patient's note; this tool sends nothing.
 - "Medical values" are numbers with a unit. They do not show every loss: in v17 "passed out" disappeared with the match, and nothing warned about it. The check was added afterwards, and the table was not changed.
 - Notes that stay under 100 residents mostly name a very rare disease, which colleagues need to know.
