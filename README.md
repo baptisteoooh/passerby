@@ -1,4 +1,4 @@
-# Passerby
+# Passerby (made for ForgeHacks December 2026)
 
 Website: https://passerby-seven.vercel.app · Models: https://huggingface.co/baptisteoooh/passerby
 
@@ -47,9 +47,20 @@ Only 2 of the 50 clues slipped through without a warning: Passerby flagged the o
 - A larger model agreed with only 29 of the 41 accepted rewrites. That is why the doctor approves every note before posting.
 - English only. The count covers Vermont only. The exam labels were written by an AI assistant, not by a clinician.
 
-## Run it
+## Install it
 
-You need Node 22 or later and Chrome 137 or later, on a computer.
+1. Download [passerby.zip](https://github.com/baptisteoooh/passerby/releases/latest/download/passerby.zip) and extract it.
+2. Open `chrome://extensions` in Chrome 137 or later and turn on *Developer mode*.
+3. Click *Load unpacked* and choose the extracted folder.
+4. Select a note on any page and click the Passerby icon. The first use downloads the two models (about 1.5 GB). After that, it works without internet.
+
+A graphics card is recommended. No note at hand? Try this one, it is fictional:
+
+> 29M, snowboard instructor in Ludlow, one of identical twins who both teach at the same resort. Crohn disease since age 21, on infliximab 5 mg/kg every eight weeks. His twin does not have the disease. Would you add azathioprine?
+
+## Build it yourself
+
+You need Node 22 or later.
 
 ```
 npm install
@@ -57,7 +68,7 @@ npm test
 npm run build:extension
 ```
 
-Then open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked* and pick `extension/dist`. The first use downloads the two models (about 1.5 GB). After that, it works without internet.
+Then load the folder `extension/dist` in Chrome, as above.
 
 ## Data and earlier work
 
@@ -65,3 +76,9 @@ Then open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked
 - Base models: [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) and [Qwen3.5 2B](https://huggingface.co/Qwen/Qwen3.5-2B), both Apache 2.0. The training examples were written by Gemma 12B and filtered by our code.
 - In the browser: [wllama](https://github.com/ngxson/wllama) and [ONNX Runtime Web](https://onnxruntime.ai/).
 - Rewriting a text until an AI can no longer guess its author is not our idea: see [Staab et al.](https://arxiv.org/abs/2402.13846). Measuring that risk on a population: see [RAT-Bench](https://arxiv.org/abs/2602.12806).
+- Fonts: Gloock and Schibsted Grotesk, SIL Open Font License 1.1.
+- Built with help from AI coding tools.
+
+## License
+
+The code is under the [MIT license](LICENSE). The data, the models and the fonts keep their own licenses, listed above.

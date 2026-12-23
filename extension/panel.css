@@ -100,5 +100,9 @@ button:active { transform: scale(0.97); }
 footer { position: sticky; bottom: 0; margin: 0 -18px; padding: 20px 12px 12px; border-radius: 0 0 22px 22px; background: linear-gradient(#faf9f400, var(--paper) 18px); }
 footer div { display: flex; gap: 8px; }
 footer .main { flex: 1; font-size: 16px; }
+/* The download of the two models. It stays on every screen until the second one is ready. */
+.load { margin: 0 8px 12px; font-size: 13px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.load i { display: block; height: 10px; margin-bottom: 6px; border-radius: 5px; background: var(--ink); overflow: hidden; }
+.load i::before { content: ""; display: block; height: 100%; border-radius: 5px; background: var(--marker); transform: translateX(calc(var(--done, 0) * 100% - 100%)); transition: transform 300ms linear; }
 .error { margin-bottom: 10px; padding: 10px 14px; border-radius: 14px; background: #fff3b0; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .note mark, .note .s, .trail li, .far canvas { transition: none; animation: none; } }

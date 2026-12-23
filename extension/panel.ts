@@ -14,7 +14,8 @@ const count = (n: number) => n.toLocaleString("en-US");
 const brain = new Worker("brain.js", { type: "module" });
 const tell = (message: ToBrain) => brain.postMessage(message);
 const ready = { finder: false, writer: false };
-const page = { sheet: $(".sheet"), setup: $(".setup"), own: $<HTMLTextAreaElement>("#own"), main: $("main"), title: $("#title"), trail: $("#trail"), go: $<HTMLButtonElement>("#go"), copy: $<HTMLButtonElement>("#copy"), note: $("#note"), fits: $("#fits"), more: $("#more"), number: $("#number") };
+let downloading = false, broken = false;
+const page = { sheet: $(".sheet"), setup: $(".setup"), load: $("#load"), own: $<HTMLTextAreaElement>("#own"), main: $("main"), title: $("#title"), trail: $("#trail"), go: $<HTMLButtonElement>("#go"), copy: $<HTMLButtonElement>("#copy"), note: $("#note"), fits: $("#fits"), more: $("#more"), number: $("#number") };
 
 type Stage = "reading" | "found" | "rewriting" | "done";
 let picked: Picked | null = null, told: Told | null = null, stage: Stage = "reading", turn = 0;
@@ -299,13 +300,18 @@ const result = () => told!.sentences.map((s) => { const t = texts.get(s.id); ret
 brain.onmessage = ({ data }: MessageEvent<FromBrain>) => {
   if (data.type === "missing") { $("#size").textContent = `${(data.bytes / 1e9).toFixed(1)} GB`; shown = goal = 0; show("setup"); draw(); }
   else if (data.type === "loading") {
+    if (!downloading) return;
+    const part = Math.min(1, data.loaded / data.total), percent = Math.floor(100 * part), gb = (bytes: number) => (bytes / 1e9).toFixed(1);
+    page.load.hidden = ready.writer; page.load.style.setProperty("--done", String(part)); page.load.ariaValueNow = String(percent);
+    page.load.querySelector("span")!.textContent = part === 1 ? "Downloaded. Starting the second model…" : `${ready.finder ? "Downloading the second model: " : ""}${gb(data.loaded)} of ${gb(data.total)} GB`;
     if (document.body.dataset.view !== "setup") return;
     // The town fills up while the models arrive.
-    shown = goal = Math.round((TOTAL * data.loaded) / data.total); draw();
-    page.go.disabled = true; page.go.textContent = `Downloading, ${Math.floor((100 * data.loaded) / data.total)}%`;
+    shown = goal = Math.round(TOTAL * part); draw();
+    page.go.disabled = true; page.go.textContent = `Downloading, ${percent}%`;
   }
   else if (data.type === "ready") {
     ready[data.part] = true; buttons();
+    if (data.part === "writer") { downloading = false; page.load.hidden = true; }
     if (data.part === "finder") begin();
   }
   else if (data.type === "told") { told = data.told; void reveal(turn); }
@@ -329,7 +335,10 @@ brain.onmessage = ({ data }: MessageEvent<FromBrain>) => {
     page.more.hidden = data.uncounted.length === 0 || waiting > 0;
     page.more.textContent = `Still worth a look: ${list(data.uncounted)}.`;
   }
-  else if (data.type === "failed") { $("#error").textContent = data.message; $("#error").hidden = false; page.sheet.hidden = false; if (stage === "rewriting") stage = "found"; buttons(); }
+  else if (data.type === "failed") { $("#error").textContent = downloading ? "The download stopped. Check your internet connection." : data.message; $("#error").hidden = false; page.sheet.hidden = false; if (stage === "rewriting") stage = "found"; buttons();
+    // What was already downloaded is kept: starting again only fetches the rest.
+    if (downloading) { downloading = false; broken = true; page.load.hidden = true; page.go.disabled = false; page.go.textContent = "Try again"; }
+  }
 };
 
 /** Starts on the text the person chose, or offers to paste one. */
@@ -346,7 +355,8 @@ function begin() {
 page.copy.onclick = async () => { await navigator.clipboard.writeText(result()); flash(page.copy, "Copied"); };
 page.go.onclick = async () => {
   const { view } = document.body.dataset;
-  if (view === "setup") { page.go.disabled = true; page.go.textContent = "Downloading…"; tell({ type: "start", download: true }); }
+  if (broken) location.reload();
+  else if (view === "setup") { page.go.disabled = true; page.go.textContent = "Downloading…"; downloading = true; tell({ type: "start", download: true }); }
   else if (view === "paste") { if (page.own.value.trim()) { picked = { text: page.own.value, tabId: 0, frameId: 0, canReplace: false, at: 0 }; begin(); } else page.own.focus(); }
   else if (stage === "found") {
     stage = "rewriting"; buttons();
