@@ -2,9 +2,9 @@
 
 **Share the case, not the patient.**
 
-Doctors post hard cases online to ask colleagues for help. They remove the name. It is often not enough: *"29M, snowboard instructor in Ludlow, one of identical twins"* fits 16 people in our fictional Vermont, and one of them has a twin on the same slopes.
+Doctors post hard cases online to ask colleagues for help. They remove the name. It is often not enough: *"29M, snowboard instructor in Ludlow, one of identical twins"* matches 16 residents of our fictional Vermont, before anyone looks for the twin.
 
-Passerby is a Chrome extension. Before the doctor posts, it finds the phrases that could reveal the patient, counts how many people still fit, and rewrites those phrases. Two small models that we fine-tuned do the work **on the doctor's own computer**. The note is never sent anywhere.
+Passerby is a Chrome extension. Before the doctor posts, it finds the phrases that could reveal the patient, counts how many people still match, and rewrites those phrases. Two small models that we fine-tuned do the work **on the doctor's own computer**. The note is never sent anywhere.
 
 Built for ForgeHacks December 2026. Every patient in this repository is fictional.
 
@@ -27,7 +27,7 @@ The whole tool on 40 unseen notes with 50 clues, next to cloud models that rewro
 | Claude Sonnet 5.6 | 1 | 0 | yes |
 | Claude Opus 5.6 | 0 | 0 | yes |
 
-A large cloud model still rewrites better. It has to receive the patient's note first.
+Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. A large cloud model still rewrites better. It has to receive the patient's note first.
 
 ## How it works
 
@@ -39,7 +39,8 @@ A large cloud model still rewrites better. It has to receive the patient's note 
 
 ## What it does not do
 
-- It lowers the risk. It does not make a note anonymous, and it is not legal advice.
+- It lowers the risk. It does not make a note anonymous, and it is not legal advice. The count uses sex, age, town, job and the illnesses whose public rate we have; the others are not counted.
+- No doctor has tested it yet.
 - On the final notes, 10 clues of 50 were left. 8 of them were in sentences it handed to the doctor with the reason; 2 stayed without a warning.
 - A larger model agreed with only 29 of the 41 accepted rewrites. That is why the doctor approves every note before posting.
 - English only. The count covers Vermont only. The exam labels were written by an AI assistant, not by a clinician.
