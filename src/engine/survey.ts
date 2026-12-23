@@ -86,10 +86,13 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
   const all = sentences.map((s) => s.text).join(" ");
   const female = all.match(FEMALE)?.length ?? 0;
   const male = all.match(MALE)?.length ?? 0;
-  if (female !== male) {
-    const pattern = female > male ? FEMALE : MALE;
-    const sentence = sentences.find((s) => s.text.search(pattern) >= 0)!;
-    add(sentence.id, "sex", sentence.text.match(pattern)![0], female > male ? "female" : "male");
+  // "29M" says it plainly, whoever else the note talks about.
+  const header = /([MF])$/.exec(findAges(all).find((a) => !a.relative)?.quote ?? "");
+  const sex = header ? (header[1] === "F" ? "female" : "male") : female === male ? null : female > male ? "female" : "male";
+  if (sex) {
+    const pattern = sex === "female" ? FEMALE : MALE, word = sentences.find((s) => s.text.search(pattern) >= 0);
+    if (word) add(word.id, "sex", word.text.match(pattern)![0], sex);
+    else add(sentences.find((s) => s.text.includes(header!.input))!.id, "sex", header!.input, sex);
   }
   return clues;
 }

@@ -30,3 +30,10 @@ test("lists what the census cannot count", () => {
   const { uncounted } = trace(residents, "She sings in the church choir and won a medal last May.");
   expect(uncounted.map((c) => c.kind)).toEqual(expect.arrayContaining(["community", "public_event"]));
 });
+
+test("reads the sex in the header a clinician writes", () => {
+  const sexOf = (note: string) => trace(residents, note).steps.find((s) => s.trait.kind === "sex")?.trait;
+  expect(sexOf("29M, snowboard instructor in Ludlow.")).toEqual({ kind: "sex", value: "male" });
+  expect(sexOf("44M brought in by his wife. She says she found him on the floor and she called her sister.")).toEqual({ kind: "sex", value: "male" });
+  expect(sexOf("A 14F catheter was placed.")).toBeUndefined();
+});
