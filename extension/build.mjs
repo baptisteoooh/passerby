@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL("./", import.meta.url)), root = here + "../", out = here + "dist/";
-const models = process.argv[2] ?? "http://127.0.0.1:8765", site = process.argv[3] ?? "http://127.0.0.1:8791/";
+const models = process.argv[2] ?? "https://huggingface.co/baptisteoooh/passerby/resolve/main", site = process.argv[3] ?? "https://passerby-seven.vercel.app/";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + "fonts", { recursive: true });
 

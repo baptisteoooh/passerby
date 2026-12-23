@@ -325,7 +325,7 @@ brain.onmessage = ({ data }: MessageEvent<FromBrain>) => {
     moveTo(data.left);
     page.trail.replaceChildren(...data.steps.map(label));
     page.fits.textContent = waiting ? `${people(data.left)}. ${waiting === 1 ? "One sentence is" : `${waiting} sentences are`} up to you.`
-      : safe ? `${people(data.left)} the note now. It was ${count(told!.left)}.` : `${people(data.left)}, but some clues are still there.`;
+      : safe ? `${data.left === 1 ? "person matches" : "people match"} now. It was ${count(told!.left)}.` : `${people(data.left)}, but some clues are still there.`;
     page.more.hidden = data.uncounted.length === 0 || waiting > 0;
     page.more.textContent = `Still worth a look: ${list(data.uncounted)}.`;
   }

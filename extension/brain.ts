@@ -18,7 +18,7 @@ export type ToBrain =
   | { type: "start"; download: boolean } | { type: "read"; note: string } | { type: "rewrite" } | { type: "recount"; texts: [number, string][] };
 
 const FINDER = ["clues.onnx", "tokenizer.json", "tokenizer_config.json", "labels.json"];
-const SIZES = { finder: 169_300_000, writer: 1_285_207_680 };
+const SIZES = { finder: 167_461_055, writer: 1_285_207_680 };
 const send = (message: FromBrain) => postMessage(message);
 const residents = buildResidents();
 const loaded = { finder: 0, writer: 0 };

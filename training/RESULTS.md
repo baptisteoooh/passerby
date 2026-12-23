@@ -23,7 +23,7 @@ Chrome, RTX 3060 (WebGPU): 8 s to load, 0.9 s per sentence, 1.0 s with the retry
 
 # Results of the clue finder (22 December 2026)
 
-Model: ModernBERT-base (150 million weights), trained 66 seconds on 1,351 fictional notes written and marked by Gemma 12B. 8-bit ONNX, 166 MB. It works together with the rules of `survey.ts`.
+Model: ModernBERT-base (150 million weights), trained 66 seconds on 1,351 fictional notes written and marked by Gemma 12B. 8-bit ONNX, 164 MB. It works together with the rules of `survey.ts`.
 
 | Exam | Clues found | False alarms | Notes without clues left alone |
 |---|---|---|---|

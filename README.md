@@ -1,6 +1,6 @@
 # Passerby
 
-Website: https://passerby-seven.vercel.app
+Website: https://passerby-seven.vercel.app · Models: https://huggingface.co/baptisteoooh/passerby
 
 **Share the case, not the patient.**
 
@@ -33,7 +33,7 @@ Only 2 of the 50 clues slipped through without a warning: Passerby flagged the o
 
 ## How it works
 
-1. **Find** (`src/engine/survey.ts`, `clue-model.ts`): rules, plus ModernBERT (150 million weights) fine-tuned on 1,351 fictional notes. It marks jobs, places, family, events. 166 MB, 0.06 s per note with a graphics card.
+1. **Find** (`src/engine/survey.ts`, `clue-model.ts`): rules, plus ModernBERT (150 million weights) fine-tuned on 1,351 fictional notes. It marks jobs, places, family, events. 164 MB, 0.06 s per note with a graphics card.
 2. **Count** (`town.ts`, `trace.ts`): a fictional Vermont of 647,106 residents, built from census records. Plain code filters them by sex, age, town and job. No model ever invents a number.
 3. **Rewrite** (`rewrite.ts`): Qwen3.5 2B, fine-tuned with LoRA on 2,761 fictional sentences. 1.3 GB, about 1 s per sentence with a graphics card.
 4. **Check** (`guard.ts`): plain code refuses a rewrite that changes a dose, a side, a "not", an age group, or whose symptom it is. A refused sentence goes back to the model, up to four times.
@@ -54,7 +54,7 @@ You need Node 22 or later and Chrome 137 or later, on a computer.
 ```
 npm install
 npm test
-node extension/build.mjs <address of the models> <address of the website>
+npm run build:extension
 ```
 
 Then open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked* and pick `extension/dist`. The first use downloads the two models (about 1.5 GB). After that, it works without internet.
