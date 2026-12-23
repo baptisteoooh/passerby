@@ -6,7 +6,8 @@ Model: Qwen3.5-2B, LoRA, 2,761 training sentences written by Gemma 12B and filte
 
 | Exam | Tries | Code | Code and judge |
 |---|---|---|---|
-| dev (57), untrained model | 1 | not measured with the final checks | |
+| dev (57), untrained model, 16-bit | 1 | 4 | not measured |
+| dev (57), trained, 16-bit | 1 | 37 | not measured |
 | dev (57), trained, 8-bit | 1 | 36 | 27 |
 | dev (57), trained, 8-bit | up to 4 rounds | 43 | 29 |
 | dev (57), trained, 4-bit | up to 4 rounds | 45 | not measured |
