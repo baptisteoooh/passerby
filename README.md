@@ -34,6 +34,8 @@ Only 2 of the 50 clues slipped through without a warning: Passerby flagged the o
 
 ## How it works
 
+Before the first step, plain rules hide names, dates, phone and record numbers (`src/engine/redact.ts`, `names.ts`).
+
 1. **Find** (`src/engine/survey.ts`, `clue-model.ts`): rules, plus ModernBERT (150 million weights) fine-tuned on 1,351 fictional notes. It marks jobs, places, family, events. 164 MB, 0.06 s per note with a graphics card.
 2. **Count** (`town.ts`, `trace.ts`): a fictional Vermont of 647,106 residents, built from census records. Plain code filters them by sex, age, town and job. No model ever invents a number.
 3. **Rewrite** (`rewrite.ts`): Qwen3.5 2B, fine-tuned with LoRA on 2,761 fictional sentences. 1.3 GB, about 1 s per sentence with a graphics card.
@@ -46,6 +48,7 @@ Only 2 of the 50 clues slipped through without a warning: Passerby flagged the o
 - No doctor has tested it yet.
 - On the final notes, 10 clues of 50 were left. 8 of them were in sentences it handed to the doctor with the reason; 2 stayed without a warning.
 - A larger model agreed with only 29 of the 41 accepted rewrites. That is why the doctor approves every note before posting.
+- Rules hide the common ways to write a name. A rare first name alone can pass, so read the note once before posting. The exam notes held no names: this part has tests, not a score.
 - English only. The count covers Vermont only. The exam labels were written by an AI assistant, not by a clinician.
 
 ## Install it

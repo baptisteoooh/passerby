@@ -57,7 +57,8 @@ function toClues(note: string, sentences: Sentence[], phrases: CluePhrase[]): Cl
     for (const phrase of phrases) {
       const a = Math.max(phrase.start, start), b = Math.min(phrase.end, start + text.length);
       const quote = note.slice(a, b).trim();
-      if (b - a < 3 || !quote) continue;
+      // "[name]" is already hidden: it is not a clue any more.
+      if (b - a < 3 || !quote || /^\[?(?:name|number|date|phone|email|link|address|account|record number|date of birth)\]?$/.test(quote)) continue;
       clues.push({ sentence: id, quote, kind: KIND[phrase.kind] ?? "rare_detail", value: quote, basis: "stated",
         confidence: phrase.chance > 0.9 ? "high" : "medium", distinctive: true, foundBy: "model" });
     }

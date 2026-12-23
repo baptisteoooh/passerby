@@ -43,3 +43,26 @@ test("red team: names, dates without a year, and counts that look like dates", (
   expect(redact("Dose doubled on December 28 and she fainted on January 3.").text).toBe("Dose doubled on day 0 and she fainted on day 6.");
   expect(redact("In March 12 attacks were recorded.").text).toBe("In March 12 attacks were recorded.");
 });
+
+test("a patient's name is hidden however the note writes it", () => {
+  for (const [note, name] of [
+    ["John Whitcomb is a 47-year-old man with Crohn disease.", "Whitcomb"], ["Patient: Mary O'Connell, 62F, with asthma.", "Connell"],
+    ["Name: Whitcomb, John. Crohn disease.", "Whitcomb"], ["WHITCOMB, JOHN 47M here for follow-up.", "WHITCOMB"], ["Pt John W. reports pain.", "John"],
+    ["58F Linda Kowalski presents with chest pain.", "Kowalski"], ["His wife Karen agrees.", "Karen"], ["Her sister Ngozi has lupus.", "Ngozi"],
+    ["Referred by Sarah Klein, NP.", "Klein"], ["Michael's rash is back.", "Michael"], ["Emma underwent surgery.", "Emma"], ["Kevin has kidney disease.", "Kevin"], ["Ask Jean-Pierre Dubois.", "Dubois"],
+  ] as const) expect(redact(note).text, note).not.toContain(name);
+  expect(redact("Michael's rash is back.").text).toBe("[name]'s rash is back.");
+});
+
+test("numbers that belong to one person are hidden", () => {
+  expect(redact("Account 0048213377, insurance ID XQH883920114, serial SN 88213-AB, IP 192.168.4.21, @linda.kow. Seen 3/14.").text)
+    .toBe("[number], [number], [number], IP [number], [account]. Seen [date].");
+});
+
+test("medical names, tests and towns are not people", () => {
+  for (const note of [
+    "Graves disease, Addison disease and Marfan syndrome were excluded. Bell palsy, left.", "Glasgow Coma Scale 14, Wells score 3, Murphy sign positive.",
+    "ANA 1:320, SAM on echo, CK 2,300 U/L.", "Strength 3/5 in the left arm, 4/5 on the right.", "He lives in Jay, Vermont and skis at Jay Peak.",
+    "Hodgkin lymphoma, Ann Arbor stage II.", "Austin Flint murmur heard. Sister Mary Joseph nodule. Tommy John surgery at 19.", "Ross procedure done; Allen test normal. Kelly clamp used.", "Martin-Gruber anastomosis seen.",
+  ]) expect(redact(note).text).toBe(note);
+});
