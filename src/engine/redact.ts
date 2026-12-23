@@ -24,7 +24,8 @@ const RULES: [kind: string, pattern: RegExp, replacement: string][] = [
   ["street address", /\b\d{1,5}\s+(?:[A-Z][a-z]+\s+){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Boulevard|Blvd|Way|Place|Pl)\b\.?/g, "[address]"],
   ["ZIP code", /\b(?:VT|Vermont),?\s+0\d{4}(?:-\d{4})?\b/g, "Vermont"],
   ["name", new RegExp(`\\b(?:Dr|Mr|Mrs|Ms|Miss|Prof|Nurse)\\.?\\s+${NAME}(?:\\s+${NAME})?`, "gu"), "[name]"],
-  ["name", /\b(?:dr|mr|mrs|ms)\.\s+\p{L}[\p{L}'’-]+/gu, "[name]"],
+  // Not after a number: "a QTc of 480 ms. She takes" speaks of milliseconds.
+  ["name", /(?<!\d\s*)\b(?:dr|mr|mrs|ms)\.\s+\p{L}[\p{L}'’-]+/gu, "[name]"],
 ];
 const CALLED = new RegExp(`(?<=\\b(?:named|called|name is|patient:|name:)\\s+)${NAME}(?:\\s+${NAME}){0,2}`, "gu");
 

@@ -39,6 +39,7 @@ test("a clinician is not mistaken for the patient's job", () => {
 
 test("red team: names, dates without a year, and counts that look like dates", () => {
   expect(redact("Mr. O'Neill and Mrs. McDonald came.").text).toBe("[name] and [name] came.");
+  expect(redact("The QTc was 480 ms. She takes sertraline. I saw ms. taylor.").text).toBe("The QTc was 480 ms. She takes sertraline. I saw [name].");
   expect(redact("Dose doubled on December 28 and she fainted on January 3.").text).toBe("Dose doubled on day 0 and she fainted on day 6.");
   expect(redact("In March 12 attacks were recorded.").text).toBe("In March 12 attacks were recorded.");
 });
