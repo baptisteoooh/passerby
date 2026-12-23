@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passerby: share the case, not the patient</title>
+<style>
+  /* Both fonts are free (SIL Open Font License) and served from this folder. */
+  @font-face { font-family: "Gloock"; src: url("fonts/gloock.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  :root {
+    --night: #070b0a;
+    --paper: #f3f1e7;
+    --ink: #14201b;
+    --soft: #9db0a6;
+    --marker: #ffe14d;
+    --safe: #1f8a5f;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --serif: "Gloock", Georgia, serif;
+    --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--night); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { overflow-x: clip; overflow-anchor: none; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--marker); outline-offset: 4px; }
+
+  /* ---------- Home ---------- */
+  /* The home page stays in place while it fades, then the page scrolls as usual. */
+  .first { height: 112svh; min-height: 672px; }
+  .home { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: clip; }
+  .bar { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 3vw, 44px); }
+  .bar b { font: 400 27px/1 var(--serif); }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 999px; background: var(--marker); color: var(--ink); font-weight: 700; font-size: 16px; transition: transform 160ms var(--ease-out); }
+  .button:active { transform: scale(0.97); }
+  .button.quiet { background: #ffffff1a; color: var(--paper); }
+
+  h1 { position: absolute; inset: clamp(84px, 13svh, 112px) 0 auto; z-index: 4; pointer-events: none; text-align: center; white-space: nowrap; font: 400 6.55vw/1 var(--serif); letter-spacing: -0.02em; }
+  h1 b { font-weight: 400; display: inline-block; }
+  .fade { position: absolute; inset: 0 0 auto; height: calc(clamp(84px, 13svh, 112px) + 6.55vw + 90px); z-index: 3; pointer-events: none; background: linear-gradient(var(--night) 58%, #070b0a00); }
+  .home { animation: show 700ms ease-out; }
+  @keyframes show { from { opacity: 0; } }
+
+  .foot { position: absolute; z-index: 5; left: clamp(18px, 3vw, 44px); bottom: clamp(24px, 4svh, 40px); max-width: 350px; }
+  .foot p { color: #cdd8d1; font-size: 17px; line-height: 1.45; margin-bottom: 18px; text-wrap: pretty; }
+  .foot div { display: flex; gap: 10px; flex-wrap: wrap; }
+  .real { position: absolute; z-index: 5; right: clamp(18px, 3vw, 44px); bottom: clamp(24px, 4svh, 40px); color: var(--soft); font-size: 14px; padding: 5px 12px; margin: 0 -12px -5px 0; border-radius: 99px; background: #070b0acc; }
+
+  .stage { position: absolute; inset: 0; perspective: 2000px; perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; }
+  .stage:active { cursor: grabbing; }
+  .helix { position: absolute; left: 50%; top: 61%; transform-style: preserve-3d; }
+  .card { position: absolute; width: 226px; height: 330px; margin: -165px 0 0 -113px; transform-style: preserve-3d; will-change: transform; user-select: none; }
+  .face { position: absolute; inset: 0; border-radius: 13px; overflow: hidden; backface-visibility: hidden; }
+  .back { transform: rotateY(180deg); }
+  .back svg { display: block; width: 100%; height: 100%; }
+  .shade { position: absolute; inset: 0; background: var(--night); opacity: 0; pointer-events: none; }
+  .front { background: linear-gradient(#ffffff, #eceae3); color: #111412; display: flex; flex-direction: column; padding: 13px 14px 0; }
+  .crest { width: 30px; height: 35px; clip-path: path("M0 0H30V20C30 28 22 32 15 35 8 32 0 28 0 20Z"); }
+  .crest svg { display: block; width: 100%; height: 100%; }
+  .was { margin-top: 9px; font-size: 11.5px; line-height: 1.36; color: #5d635f; }
+  .was mark { color: #111412; background: #ffe887; padding: 0.05em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .now { margin-top: 9px; font-size: 20px; line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
+  .now.long { font-size: 16.5px; line-height: 1.18; }
+  .fits { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-bottom: 9px; font-size: 13px; font-weight: 700; }
+  .people { display: flex; }
+  .people span { width: 27px; height: 27px; border-radius: 50%; overflow: hidden; border: 2px solid #f0eee8; margin-left: -8px; }
+  .people span:first-child { margin-left: 0; }
+  .people svg { display: block; width: 100%; height: 100%; }
+  .people .in { animation: arrive 700ms var(--ease-out); }
+  @keyframes arrive { from { opacity: 0; transform: translateX(12px) scale(0.9); } }
+  .under { margin: 0 -14px; padding: 7px 14px 8px; border-top: 1px solid #d9d7cf; font-size: 11px; color: #5d635f; }
+
+  /* ---------- The crowd ---------- */
+  /* The scene stays in view while the page scrolls past it. The page itself is never held back. */
+  .crowd { position: relative; height: 230vh; }
+  .crowd.played { height: 100svh; min-height: 600px; }
+  .pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: clip; display: grid; align-items: center; }
+  .pin canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .veil { position: absolute; inset: 0; background: radial-gradient(ellipse 56% 60% at 50% 50%, #070b0af7 62%, #070b0a00 100%); transition: opacity 400ms ease; }
+  .last .veil { opacity: 0; }
+  .scene { position: relative; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 44px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .count { font: 400 clamp(64px, 10vw, 150px)/0.95 var(--serif); letter-spacing: -0.02em; transition: color 400ms ease; }
+  .count.few { color: var(--marker); }
+  .says { display: grid; margin-top: 16px; font-size: clamp(20px, 2vw, 27px); line-height: 1.35; max-width: 20em; }
+  .says p { grid-area: 1 / 1; opacity: 0; transition: opacity 260ms ease; text-wrap: balance; }
+  .says p.on { opacity: 1; }
+  .note { background: var(--paper); color: var(--ink); border-radius: 18px; padding: clamp(22px, 2.6vw, 36px); font-size: clamp(17px, 1.45vw, 21px); line-height: 1.55; font-weight: 500; }
+  .note > * + * { margin-top: 0.8em; }
+  .note mark { color: inherit; background: linear-gradient(var(--marker), var(--marker)) 0 0 / 0 100% no-repeat; padding: 0.06em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 380ms var(--ease-in-out); }
+  .note mark.on { background-size: 100% 100%; }
+  .key { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; white-space: nowrap; font-size: clamp(12.5px, 3.6vw, 15px); color: #cdd8d1; background: var(--night); padding: 8px 16px; border-radius: 999px; }
+
+  /* ---------- After the story ---------- */
+  .part { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 13vh, 150px) clamp(18px, 3vw, 44px); }
+  h2 { font: 400 clamp(38px, 5vw, 76px)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+  .lead { margin-top: 24px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; color: #cdd8d1; max-width: 34em; text-wrap: pretty; }
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px clamp(28px, 5vw, 80px); align-items: end; }
+  .intro .lead { margin: 0; }
+  .gives { list-style: none; padding: 0; margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gives li { background: #131a17; border-radius: 26px; overflow: hidden; padding-bottom: clamp(24px, 2.6vw, 36px); }
+  .gives svg { display: block; width: 100%; height: auto; font-family: var(--sans); font-weight: 700; }
+  .gives h3, .gives p { padding: 0 clamp(22px, 2.6vw, 36px); }
+  .gives h3 { text-wrap: balance; font-size: clamp(22px, 2.1vw, 31px); line-height: 1.18; letter-spacing: -0.02em; }
+  .gives p { margin-top: 8px; font-size: 17px; line-height: 1.5; color: #cdd8d1; text-wrap: pretty; }
+  .y { fill: var(--marker); } .g { fill: #8fe0ba; } .w { fill: var(--paper); } .k { fill: var(--ink); } .dim { fill: #cdd8d1; }
+  .serif { font: 400 56px var(--serif); letter-spacing: -0.02em; }
+  /* The pictures only move while they are on screen. */
+  .gives svg * { transform-box: fill-box; animation-play-state: paused; }
+  .gives .live svg * { animation-play-state: running; }
+  .join { animation: join 6s var(--ease-out) infinite both; animation-delay: calc(var(--n) * 70ms); transform-origin: 50% 100%; }
+  @keyframes join { 0% { opacity: 0; transform: translateY(14px) scale(0.8); } 10%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .nod { animation: nod 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -700ms); }
+  @keyframes nod { to { transform: translateY(-5px); } }
+  .wrong { animation: wrong 5s infinite; transform-origin: 50% 50%; }
+  @keyframes wrong { 0%, 12% { transform: translate(190px, -20px) rotate(8deg); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 20% { opacity: 1; } 36% { transform: none; opacity: 1; animation-timing-function: var(--ease-out); } 58% { transform: translate(74px, 26px) rotate(17deg); opacity: 1; } 76%, 100% { transform: translate(96px, 120px) rotate(30deg); opacity: 0; } }
+  .shield { animation: shield 5s infinite; transform-origin: 50% 60%; }
+  @keyframes shield { 0%, 34% { transform: none; } 38% { transform: translateX(-9px) scale(1.06); } 50%, 100% { transform: none; } }
+  .hand { animation: hand 7s var(--ease-in-out) infinite; }
+  @keyframes hand { 0%, 8% { transform: translate(120px, 70px); } 24%, 50% { transform: none; } 66%, 92% { transform: translate(-14px, -78px); } 100% { transform: translate(120px, 70px); } }
+  .pick-new { animation: pick-new 7s infinite; } .pick-old { animation: pick-old 7s infinite; }
+  @keyframes pick-new { 0%, 26% { opacity: 0; } 28%, 66% { opacity: 1; } 69%, 100% { opacity: 0; } }
+  @keyframes pick-old { 0%, 66% { opacity: 0; } 69%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  .leaf { animation: leaf 5s infinite; transform-origin: 50% 100%; }
+  @keyframes leaf { 0%, 14% { transform: none; animation-timing-function: var(--ease-in-out); } 38% { transform: translateY(-34px); } 43% { transform: translateY(-30px) scaleY(0.95); animation-timing-function: var(--ease-in-out); } 66%, 100% { transform: none; } }
+  .edge { animation: edge 5s infinite; }
+  @keyframes edge { 0%, 36% { opacity: 0; } 40% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  .models { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 56px; }
+  .model { background: var(--marker); color: var(--ink); border-radius: 26px; padding: clamp(22px, 2.6vw, 38px); display: flex; flex-direction: column; }
+  .model.writer { background: #8fe0ba; }
+  .model h3 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .model strong { display: block; font: 400 clamp(128px, 17vw, 256px)/0.86 var(--serif); letter-spacing: -0.04em; margin: 26px 0 0 -0.03em; white-space: nowrap; }
+  .model strong small { font-size: 0.34em; letter-spacing: -0.01em; margin-left: 0.12em; }
+  .model h4 { font-size: clamp(23px, 2.1vw, 31px); line-height: 1.18; letter-spacing: -0.02em; margin-top: 22px; text-wrap: balance; }
+  .model > p { font-size: 17px; line-height: 1.5; margin-top: 10px; text-wrap: pretty; }
+  .model dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 34px; }
+  .model dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .model dd { margin: 0; font-size: clamp(27px, 2.7vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap; }
+  .model dt { font-size: 15px; line-height: 1.35; margin-top: 4px; }
+  .test { margin-top: clamp(64px, 10vh, 110px); }
+  .test h3 { font: 400 clamp(28px, 3vw, 44px)/1.12 var(--serif); text-wrap: balance; max-width: 20em; }
+  .row { display: grid; grid-template-columns: minmax(180px, 280px) 1fr 3ch; gap: 8px 24px; align-items: center; padding: 15px 0; border-top: 1px solid #ffffff1f; }
+  .test .lead + .row { margin-top: 28px; }
+  .row p { font-size: 16px; line-height: 1.35; }
+  .row p span { display: block; color: var(--soft); font-size: 14px; }
+  .row > b { font-size: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+  .row.us { background: #ffffff12; margin: 0 -18px; padding: 15px 18px; border-radius: 14px; border-top-color: transparent; }
+  .row.us + .row { border-top-color: transparent; }
+  .fifty { display: grid; grid-template-columns: repeat(50, 1fr); gap: min(0.35vw, 5px); }
+  .fifty i { aspect-ratio: 1; border-radius: 50%; background: var(--marker); }
+  .fifty i.gone { background: #3b4642; transform: scale(0.62); }
+  .fine { margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--soft); max-width: 46em; text-wrap: pretty; }
+  .end { text-align: center; padding-bottom: 90px; }
+  .end .lead { margin-inline: auto; }
+  .end div { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+
+  @media (max-width: 760px) {
+    .intro, .gives, .models { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr 3ch; }
+    .fifty { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(25, 1fr); gap: 4px; }
+    h1 { font-size: 12.4vw; white-space: normal; text-wrap: balance; }
+    .fade { height: 46svh; }
+    .real { display: none; }
+    .foot { left: 0; right: 0; bottom: 0; max-width: none; padding: 90px 18px 24px; background: linear-gradient(#070b0a00, var(--night) 42%); }
+    .foot .quiet { background: #252b28; }
+    .veil { background: linear-gradient(#070b0a00 5%, #070b0af7 10% 90%, #070b0a00 95%); }
+    .scene { grid-template-columns: 1fr; align-content: center; gap: 26px; }
+    .note { font-size: 16px; padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gives svg * { animation: none !important; } .pick-old, .edge { opacity: 0; } .wrong { transform: translate(74px, 26px) rotate(17deg); } }
+</style>
+</head>
+<body>
+
+<div class="first"><header class="home">
+  <div class="bar"><b>Passerby</b><a class="button quiet" href="#install">GitHub</a></div>
+  <div class="fade"></div>
+  <h1>Share the case, not the patient.</h1>
+  <div class="stage" aria-hidden="true"><div class="helix"></div></div>
+  <div class="foot">
+    <p>For doctors who ask for advice online. Passerby finds what could reveal your patient, and rewrites it with models we trained to run on your own computer.</p>
+    <div><a class="button" href="#install">Add to Chrome</a><a class="button quiet" href="#crowd">See how</a></div>
+  </div>
+  <p class="real">Real rewrites by our model. Fictional patients.</p>
+</header></div>
+
+<section class="crowd" id="crowd"><div class="pin">
+  <canvas aria-hidden="true"></canvas>
+  <div class="veil"></div>
+  <div class="scene">
+    <div>
+      <div class="count">647,106</div>
+      <div class="says">
+        <p class="on">people live in our fictional Vermont, built from census data.</p>
+        <p>people fit this note. Add his job and his twin, and anyone local knows who he is.</p>
+      </div>
+    </div>
+    <article class="note">
+      <p><mark data-at="0.55">29</mark><mark data-at="0.25">M</mark>, <mark data-at="0.9">snowboard instructor</mark> <mark data-at="0.8">in Ludlow</mark>, <mark data-at="0.9">one of identical twins who both teach at the same resort</mark>.</p>
+      <p>Crohn disease since age 21, ileal and perianal. He has been on infliximab 5 mg/kg every eight weeks for three years. Pelvic MRI shows a transsphincteric fistula with a 2.5 cm abscess on the left.</p>
+      <p>His <mark data-at="0.9">twin</mark> does not have the disease.</p>
+    </article>
+  </div>
+  <p class="key">Each dot stands for many fictional residents.</p>
+</div></section>
+
+<section class="part" id="who">
+  <div class="intro">
+    <h2>For the doctor about to press Post.</h2>
+    <p class="lead">You have a hard case and need another opinion. You took the name out. Passerby reads the note as a neighbor would, and shows what still gives your patient away.</p>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="person" viewBox="0 0 40 46"><circle cx="20" cy="12" r="10"/><path d="M2 46C2 31 9 25 20 25S38 31 38 46Z"/></symbol></svg>
+  <ul class="gives">
+    <li><svg viewBox="0 0 540 290" role="img" aria-label="16 people fit the note before, 41,256 after"><use href="#person" x="56" y="104" width="40" height="46" class="y nod" style="--n:0"/><use href="#person" x="102" y="104" width="40" height="46" class="y nod" style="--n:1"/>
+        <path d="M184 128h36m-13-13 13 13-13 13" fill="none" stroke="#f3f1e7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <use href="#person" x="262" y="34" width="40" height="46" class="g join" style="--n:11"/><use href="#person" x="306" y="34" width="40" height="46" class="g join" style="--n:12"/><use href="#person" x="350" y="34" width="40" height="46" class="g join" style="--n:6"/><use href="#person" x="394" y="34" width="40" height="46" class="g join" style="--n:10"/><use href="#person" x="438" y="34" width="40" height="46" class="g join" style="--n:13"/><use href="#person" x="284" y="81" width="40" height="46" class="g join" style="--n:0"/><use href="#person" x="328" y="81" width="40" height="46" class="g join" style="--n:4"/><use href="#person" x="372" y="81" width="40" height="46" class="g join" style="--n:1"/><use href="#person" x="416" y="81" width="40" height="46" class="g join" style="--n:7"/><use href="#person" x="262" y="128" width="40" height="46" class="g join" style="--n:5"/><use href="#person" x="306" y="128" width="40" height="46" class="g join" style="--n:2"/><use href="#person" x="350" y="128" width="40" height="46" class="g join" style="--n:8"/><use href="#person" x="394" y="128" width="40" height="46" class="g join" style="--n:9"/><use href="#person" x="438" y="128" width="40" height="46" class="g join" style="--n:3"/>
+        <text x="98" y="232" text-anchor="middle" class="y serif">16</text><text x="372" y="232" text-anchor="middle" class="g serif">41,256</text>
+        <text x="98" y="258" text-anchor="middle" class="dim" font-size="15" font-weight="500">people fit before</text><text x="372" y="258" text-anchor="middle" class="dim" font-size="15" font-weight="500">people fit after</text></svg>
+      <h3>You see the risk before you post</h3><p>How many people fit the note, which words bring the number down, and how far the rewrite lifts it.</p></li>
+    <li><svg viewBox="0 0 540 290" role="img" aria-label="A shield turns away a rewrite that changes a dose">
+        <g transform="rotate(-3 150 150)"><rect x="44" y="70" width="214" height="150" rx="16" class="w"/><text x="66" y="112" class="k" font-size="20">infliximab</text><rect x="62" y="126" width="112" height="34" rx="6" fill="#b5e8cd"/><text x="70" y="151" class="k" font-size="25">5 mg/kg</text><rect x="66" y="180" width="150" height="8" rx="4" fill="#cfcdc1"/></g>
+        <g class="wrong"><rect x="338" y="112" width="150" height="62" rx="14" class="y"/><text x="413" y="152" text-anchor="middle" class="k" font-size="27">50 mg/kg</text></g>
+        <g class="shield"><path d="M280 62c20 14 36 18 54 19v62c0 38-24 62-54 78-30-16-54-40-54-78V81c18-1 34-5 54-19Z" class="g"/><path d="m258 142 16 17 30-34" fill="none" stroke="#14201b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <h3>Code stands guard over the medicine</h3><p>It refuses a rewrite that changes a dose, a side or a negation. In our test, none of the 122 medical values was lost.</p></li>
+    <li><svg viewBox="0 0 540 290" role="img" aria-label="A hand chooses between the new sentence and the original">
+        <rect x="72" y="50" width="396" height="76" rx="18" class="w"/><rect x="98" y="73" width="276" height="30" rx="5" class="y"/><text x="104" y="95" class="k" font-size="20">29M, instructor in Ludlow</text>
+        <rect x="72" y="142" width="396" height="76" rx="18" class="w"/><rect x="98" y="165" width="226" height="30" rx="5" fill="#b5e8cd"/><text x="104" y="187" class="k" font-size="20">A man in his twenties.</text>
+        <g fill="none" stroke="#cfcdc1" stroke-width="3"><circle cx="430" cy="88" r="13"/><circle cx="430" cy="180" r="13"/></g>
+        <g class="pick-old"><circle cx="430" cy="88" r="15" class="k"/><path d="m423 88 5 6 9-11" fill="none" stroke="#ffe14d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="pick-new"><circle cx="430" cy="180" r="15" class="k"/><path d="m423 180 5 6 9-11" fill="none" stroke="#8fe0ba" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <path class="hand" d="m436 188 2 42 10-9 8 17 9-4-8-17 14-1Z" fill="#070b0a" stroke="#f3f1e7" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h3>You have the last word</h3><p>Keep the new sentence, change it, or go back to yours. When the model is not sure, it asks you.</p></li>
+    <li><svg viewBox="0 0 540 290" role="img" aria-label="The note stays inside the computer">
+        <rect x="132" y="48" width="276" height="180" rx="16" class="w"/><rect x="144" y="60" width="252" height="156" rx="8" fill="#070b0a"/><path d="M96 236h348c0 14-10 22-24 22H120c-14 0-24-8-24-22Z" class="w"/>
+        <path class="edge" d="M150 64h240" stroke="#ffe14d" stroke-width="6" stroke-linecap="round"/>
+        <g class="leaf"><path d="M222 104h70l26 26v78a6 6 0 0 1-6 6h-90a6 6 0 0 1-6-6v-98a6 6 0 0 1 6-6Z" class="g"/><g class="k"><rect x="234" y="138" width="62" height="7" rx="3.500"/><rect x="234" y="156" width="68" height="7" rx="3.500"/><rect x="234" y="174" width="44" height="7" rx="3.500"/></g></g>
+        <g fill="none" stroke="#5b6962" stroke-width="7" stroke-linecap="round"><path d="M440 66c18-17 46-17 64 0M452 82c12-11 28-11 40 0"/><path d="M472 98h.1"/></g><path d="m446 104 54-62" stroke="#ffe14d" stroke-width="7" stroke-linecap="round"/></svg>
+      <h3>The note never leaves your computer</h3><p>No account and no server. Once installed, it works with the internet off.</p></li>
+  </ul>
+</section>
+
+<section class="part" id="models">
+  <h2>We trained our own models, so your note can stay home.</h2>
+  <p class="lead">Asking a chatbot to clean a note means sending it the note. We fine‑tuned two small models instead. Both run inside Chrome.</p>
+  <div class="models">
+    <article class="model"><h3>The finder</h3>
+      <strong>48<small>of 50</small></strong><h4>clues found, in notes it had never seen.</h4>
+      <p>A job, a town, a family story: it marks what could point to one person. Our rules alone found 5.</p>
+      <dl><div><dt>training notes,<br>all fictional</dt><dd>1,351</dd></div><div><dt>weights, from<br>ModernBERT</dt><dd>150M</dd></div><div><dt>to download</dt><dd>166 MB</dd></div></dl></article>
+    <article class="model writer"><h3>The writer</h3>
+      <strong>41<small>of 47</small></strong><h4>rewrites pass every check of our code.</h4>
+      <p>It says the same thing in broader words. A larger AI, asked for a second opinion, agreed with 29. That is why you approve each one.</p>
+      <dl><div><dt>training sentences,<br>all fictional</dt><dd>2,761</dd></div><div><dt>weights, from<br>Qwen3.5</dt><dd>2B</dd></div><div><dt>to download</dt><dd>1.3 GB</dd></div></dl></article>
+  </div>
+  <div class="test">
+    <h3>After the rewrite, how many clues are left?</h3>
+    <p class="lead">We gave the same 40 fictional notes to Passerby and to two Claude models. They held 50 clues that could point to the patient. Each yellow dot is a clue still in the text, so fewer is better.</p>
+    <div class="row" data-left="21"><p>Claude Haiku 5.5<span>Has to receive the note</span></p></div>
+    <div class="row us" data-left="10"><p><b>Passerby</b><span>The note stays with you</span></p></div>
+    <div class="row" data-left="1"><p>Claude Sonnet 5.6<span>Has to receive the note</span></p></div>
+    <p class="fine">Claude Sonnet leaves fewer clues, but only after your patient's note is sent to it. Passerby worked alone here, with nobody helping. It warned about 8 of the 10 clues it left, so the doctor can fix them.</p>
+  </div>
+</section>
+
+<section class="part end" id="install">
+  <h2>Your next hard case can be about the case.</h2>
+  <p class="lead">Passerby lowers the risk. It does not promise that nobody could ever recognize your patient, so read the note once more before you post.</p>
+  <div><a class="button" href="#install">Add to Chrome</a><a class="button quiet" href="#install">GitHub</a></div>
+</section>
+
+<script src="cards.js"></script>
+<script>
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+
+/* ---------- Spiral staircase: one card is one step, each turn goes down two card heights ---------- */
+const helix = $(".helix"), stage = $(".stage"), COUNT = CARDS.length, STEPS_PER_TURN = 10, TURNS = COUNT / STEPS_PER_TURN;
+const number = (n) => n.toLocaleString("en-US");
+const cards = CARDS.map(([kind, was, now, before, after], i) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `<div class="face front"><div class="crest">${ART[kind]}</div>
+    <p class="was">${was.replace(/\[/g, "<mark>").replace(/\]/g, "</mark>")}</p><p class="now ${now.length > 60 ? "long" : ""}">${now}</p>
+    <div class="fits"><div class="people">${[0, 1, 2, 3].map((k) => `<span>${FACES[(i * 5 + k * 3) % FACES.length]}</span>`).join("")}</div>+${number(after - 4)}</div>
+    <p class="under">${number(after)} people fit. Before: ${number(before)}.</p><div class="shade"></div></div>
+    <div class="face back">${ART[kind]}<div class="shade"></div></div>`;
+  helix.append(el);
+  return { el, shades: el.querySelectorAll(".shade"), people: el.querySelector(".people"), face: i * 5, front: false };
+});
+// Now and then, someone new joins the people who fit.
+if (!still) setInterval(() => {
+  const near = cards.filter((c) => c.front);
+  const card = near[Math.floor(Math.random() * near.length)];
+  if (!card || document.hidden || scrollY > innerHeight * 0.6) return;
+  card.people.firstElementChild.remove();
+  const next = document.createElement("span");
+  next.className = "in"; next.innerHTML = FACES[(card.face += 7) % FACES.length];
+  card.people.append(next);
+}, 1500);
+
+let turn = 0, speed = 0, drag = null, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0, last = performance.now();
+const REST = 3 / 360 / TURNS; // 3 degrees per second, always down
+stage.addEventListener("pointerdown", (e) => { drag = { x: e.clientX }; stage.setPointerCapture(e.pointerId); });
+$(".home").addEventListener("pointermove", (e) => {
+  aimX = e.clientX / innerWidth - 0.5; aimY = e.clientY / innerHeight - 0.5;
+  if (!drag) return;
+  speed -= (e.clientX - drag.x) * 0.0012; drag.x = e.clientX;
+});
+for (const end of ["pointerup", "pointercancel"]) stage.addEventListener(end, () => { drag = null; });
+
+/** 0 before a, 1 after b, smooth in between. */
+const soft = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const home = $(".home"), scene = $(".crowd");
+function fade() {
+  const down = scrollY / innerHeight, out = soft(0.02, 0.36, down);
+  home.style.opacity = 1 - out; home.style.visibility = out === 1 ? "hidden" : "";
+  scene.style.opacity = soft(0.32, 0.72, down);
+}
+addEventListener("scroll", fade, { passive: true }); addEventListener("resize", fade); fade();
+
+function spin(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (home.style.visibility !== "hidden") {
+    tiltX += (aimX - tiltX) * Math.min(1, dt * 2.5); tiltY += (aimY - tiltY) * Math.min(1, dt * 2.5);
+    if (!still) speed += (REST - speed) * Math.min(1, dt * 2.5);
+    turn = (turn + speed * dt + 1) % 1;
+    const w = innerWidth, h = innerHeight;
+    const wide = Math.min(Math.max(w * 0.27, Math.min(w * 0.4, 260)), h * 0.55), size = Math.max(0.46, wide / 540), tall = 660 * size * TURNS;
+    helix.style.transform = `translateZ(-${wide * 0.6}px) rotateX(${-5 - tiltY * 3}deg) rotateZ(${-3 + tiltX * 5}deg)`;
+    cards.forEach((card, i) => {
+      const u = (i / COUNT + 0.5 + turn) % 1, angle = (0.5 - u) * TURNS * Math.PI * 2, depth = Math.cos(angle), y = (u - 0.5) * tall;
+      card.el.style.transform = `translate3d(${Math.sin(angle) * wide}px, ${y}px, ${depth * wide}px) rotateY(${angle}rad) scale(${size})`;
+      const edge = Math.max(0, Math.abs(y) / h * 2 - 0.62), dark = Math.min(1, (1 - depth) * 0.24 + edge);
+      card.shades[0].style.opacity = card.shades[1].style.opacity = dark.toFixed(3);
+      card.front = depth > 0.5 && dark < 0.5;
+    });
+  }
+  people(dt);
+  requestAnimationFrame(spin);
+}
+
+/* ---------- The number follows the scroll. The values come from src/engine/trace.ts for this note ---------- */
+/** Everyone, then those who fit: men, aged 29, in Ludlow. */
+const ALL = 647106, FIT = 16, START = 0.08, END = 0.86;
+const pin = $(".pin"), canvas = $(".pin canvas"), pen = canvas.getContext("2d"), count = $(".count"), key = $(".key");
+const says = [...document.querySelectorAll(".says p")], marks = [...document.querySelectorAll(".note mark[data-at]")];
+const FULL = 60;
+let narrow = false, MOST = 900, spots = [];
+/** Up to 60 people, one dot each. Above that a dot stands for several, or it is only noise. */
+const dotsFor = (n) => n <= FULL ? n : FULL + (MOST - FULL) * (Math.log(n / FULL) / Math.log(ALL / FULL)) ** 2.2;
+let seed, way = -1, drawn = "", written = 0, played = false;
+const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+function settle() {
+ narrow = innerWidth < 760; MOST = narrow ? 300 : 900; spots = []; seed = 7;
+ for (let i = 0; i < MOST; i++) {
+  let x = (0.5 + i * 0.7548776662 + random() * 0.03) % 1, y = (0.5 + i * 0.569840291 + random() * 0.03) % 1;
+  // The last 16 stand around the text, never behind it.
+  if (i < 16) { const k = (i >> 1) / 8 + 0.06; if (narrow) { x = 0.08 + (i % 8) * 0.12; y = (i < 8 ? 0.045 : 0.87) + (i % 2) * 0.03; } else if (i % 2) { x = 0.05 + k * 0.92; y = i % 4 === 1 ? 0.07 + random() * 0.04 : 0.86 + random() * 0.03; } else { x = i % 4 ? 0.02 + random() * 0.025 : 0.95 + random() * 0.03; y = 0.2 + k * 0.62; } }
+  spots.push([x, y, 0.7 + random() * 0.6]);
+ }
+}
+const COLORS = [[205, 214, 209], [255, 225, 77]], tint = [...COLORS[0]];
+function people(dt) {
+  const goal = Math.max(0, Math.min(1, (scrollY - scene.offsetTop) / (scene.offsetHeight - pin.offsetHeight)));
+  // A mouse wheel moves in jumps: the number glides to where the page is, never faster than the eye can follow.
+  if (way < 0 || still) way = goal;
+  else if (!played) { const step = (goal - way) * (1 - Math.exp(-dt * 5)), most = dt * 0.5; way += Math.max(-most, Math.min(most, step)); }
+  if (Math.abs(goal - way) < 0.0005) way = goal;
+  if (played) way = 1;
+  const k = Math.max(0, Math.min(1, (way - START) / (END - START))), eased = k * k * (3 - 2 * k), there = k === 1;
+  const n = there ? FIT : k === 0 ? ALL : Math.exp(Math.log(ALL) + (Math.log(FIT) - Math.log(ALL)) * eased);
+  marks.forEach((el) => el.classList.toggle("on", k >= +el.dataset.at));
+  // The sentence is only true at both ends.
+  says[0].classList.toggle("on", k === 0); says[1].classList.toggle("on", there);
+  count.classList.toggle("few", k > 0.96); pin.classList.toggle("last", n <= FULL);
+  const color = COLORS[n <= FULL ? 1 : 0];
+  let moving = false;
+  for (let c = 0; c < 3; c++) { const gap = color[c] - tint[c]; if (Math.abs(gap) > 0.5) moving = true; tint[c] += gap * (still ? 1 : 1 - Math.exp(-dt * 6)); }
+  const sign = n.toFixed(2) + canvas.width + canvas.height;
+  if (sign === drawn && !moving) return;
+  drawn = sign;
+  // On the way only the large digits count: the small ones would just flicker.
+  const clock = performance.now(), round = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1);
+  if (k === 0 || there || clock - written > 50) { written = clock; count.textContent = number(k === 0 || there ? n : Math.floor(n / round) * round); }
+  key.textContent = n > FULL ? "Each dot stands for many fictional residents." : "One dot is one fictional resident who fits the note.";
+  const w = canvas.clientWidth, h = canvas.clientHeight, dots = dotsFor(n), r = Math.max(1.9, Math.min(narrow ? 5.5 : 8, 30 / dots ** 0.42));
+  pen.clearRect(0, 0, w, h); pen.fillStyle = `rgb(${tint.map(Math.round)})`;
+  for (let k = 0; k < Math.min(MOST, Math.ceil(dots - 0.01)); k++) {
+    const [x, y, size] = spots[k], here = Math.min(1, (dots - k) / Math.max(1, dots * 0.05));
+    pen.globalAlpha = n > FULL ? here : Math.min(1, dots - k); pen.beginPath(); pen.arc(x * w, y * h, r * (dots > FULL ? size : 1), 0, 7); pen.fill();
+  }
+}
+/** Once seen, the scene keeps its last image and takes one screen, so going back up is short. */
+function rest() {
+  const top = scene.offsetTop, extra = scene.offsetHeight - pin.offsetHeight, passed = scrollY >= top + extra + pin.offsetHeight * 0.9;
+  if (played || extra <= 0 || !(passed || (way > 0.92 && scrollY >= top))) return;
+  const y = scrollY;
+  played = true; scene.classList.add("played");
+  scrollTo({ top: Math.max(top, y - extra), behavior: "instant" });
+}
+if ("onscrollend" in window) addEventListener("scrollend", rest);
+else { let timer; addEventListener("scroll", () => { clearTimeout(timer); timer = setTimeout(rest, 160); }, { passive: true }); }
+// "See how" plays it again.
+$('a[href="#crowd"]').addEventListener("click", () => { played = false; way = -1; scene.classList.remove("played"); });
+function resize() { settle(); drawn = ""; const d = Math.min(2, devicePixelRatio); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; pen.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener("resize", resize); resize();
+requestAnimationFrame(spin);
+
+/* ---------- After the story ---------- */
+const pictures = new IntersectionObserver((list) => list.forEach(({ target, isIntersecting }) => target.classList.toggle("live", isIntersecting)), { threshold: 0.25 });
+document.querySelectorAll(".gives li").forEach((el) => pictures.observe(el));
+for (const row of document.querySelectorAll(".row")) {
+  const left = +row.dataset.left;
+  row.insertAdjacentHTML("beforeend", `<div class="fifty" role="img" aria-label="${left} of 50 clues still told">${Array.from({ length: 50 }, (_, k) => `<i class="${k < left ? "" : "gone"}"></i>`).join("")}</div><b aria-hidden="true">${left}</b>`);
+}
+</script>
+</body>
+</html>
