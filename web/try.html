@@ -46,7 +46,7 @@
 <main class="desk">
   <div>
     <h1>Try it on a note.</h1>
-    <p class="lead">Nothing to install: this is the panel of our extension, running in the page. What you type stays in your browser.</p>
+    <p class="lead">Nothing to install: this is the panel of our extension, running in the page. No server reads your note: what you type stays in your browser.</p>
     <fieldset class="notes" aria-label="Choose a note">
       <label><input type="radio" name="note" value="instructor" checked>Snowboard instructor</label>
       <label><input type="radio" name="note" value="cheesemaker">The doctor decides</label>
@@ -70,7 +70,7 @@
   const $ = (s) => document.querySelector(s), text = $("#text"), panel = $("#panel"), fine = $("#fine"), put = $("#put");
   const { notes } = await (await fetch("trial/samples.json")).json();
   const SAMPLE = "Hiding the names and counting people run live. The answers of our two models were computed in advance, and play at the real speed of an RTX 3060. If you write your own sentence in the panel, the finder does not read it here. The patient is fictional.";
-  const OWN = "Any other text is checked live. The first check downloads our finder from Hugging Face, once: 167 MB. It shows the clues and the count. The writer is another 1.3 GB, so rewriting your own note needs the extension.";
+  const OWN = "Any other text is checked live. The first check downloads our finder from Hugging Face, once: 167 MB, so that your note does not have to go to a server. It shows the clues and the count. The writer is another 1.3 GB, so rewriting your own note needs the extension.";
   const chosen = () => document.querySelector("[name=note]:checked").value;
   const explain = () => { fine.textContent = Object.values(notes).includes(text.value.trim()) ? SAMPLE : OWN; };
   const check = () => {

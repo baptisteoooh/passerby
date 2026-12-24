@@ -10,6 +10,10 @@ Passerby is a Chrome extension. Before the doctor posts, it finds the phrases th
 
 Built for ForgeHacks December 2026. Every patient in this repository is fictional.
 
+## Why there is no server
+
+A server would make Passerby lighter: nothing to download. But it would have to receive the patient's note, and that is the leak we want to avoid. So both models run inside Chrome. The price is one download of 1.5 GB. After that, Passerby works with the internet off.
+
 ## Results
 
 Each final exam was taken once, by a frozen model, on notes it had never seen. The writer's exam and the comparison below use the same 40 notes, and some checks in our code changed between the two. The full story, with the errors, is in [training/RESULTS.md](training/RESULTS.md).
