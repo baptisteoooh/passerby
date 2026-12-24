@@ -72,6 +72,13 @@
   @keyframes arrive { from { opacity: 0; transform: translateX(12px) scale(0.9); } }
   .under { margin: 0 -14px; padding: 7px 14px 8px; border-top: 1px solid #d9d7cf; font-size: 11px; color: #5d635f; }
 
+  /* ---------- The demo ---------- */
+  .part.demo { padding-top: clamp(28px, 4vh, 44px); }
+  .demo h2 { font-size: clamp(36px, 3.6vw, 56px); }
+  /* The whole picture fits on the screen, under its title. */
+  .demo video { display: block; width: min(100%, (100svh - 215px) * 1.776); min-width: min(100%, 640px); height: auto; margin: 28px auto 0; border-radius: 18px; background: #000; }
+  .demo .go { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+
   /* ---------- The crowd ---------- */
   /* The scene stays in view while the page scrolls past it. The page itself is never held back. */
   .crowd { position: relative; height: 230vh; }
@@ -185,10 +192,19 @@
   <div class="stage" aria-hidden="true"><div class="helix"></div></div>
   <div class="foot">
     <p>For doctors who ask for advice online. Passerby finds what could reveal your patient, and rewrites it with models we trained to run on your own computer.</p>
-    <div><a class="button" href="try.html">Try it now</a><a class="button quiet" href="#install">Get the extension</a></div>
+    <div><a class="button" href="try.html">Try it now</a><a class="button quiet" href="#demo">Watch the demo</a></div>
   </div>
   <p class="real">Real rewrites by our model. Fictional patients.</p>
 </header></div>
+
+<section class="part demo" id="demo">
+  <div class="intro">
+    <h2>See it work, in 25 seconds.</h2>
+    <p class="lead">The extension in Chrome, with both models running on the computer. One take, not sped up. A script makes the clicks, the forum is a demo page and the patient is fictional.</p>
+  </div>
+  <video controls muted playsinline preload="none" poster="demo.jpg" width="1584" height="892" src="demo.mp4" aria-label="Passerby hides a name, marks the clues in a case note, rewrites them and puts the note back in the page"></video>
+  <div class="go"><a class="button" href="try.html">Try it yourself</a><a class="button quiet" href="#install">Get the extension</a></div>
+</section>
 
 <section class="crowd" id="crowd"><div class="pin">
   <canvas aria-hidden="true"></canvas>
@@ -324,11 +340,11 @@ for (const end of ["pointerup", "pointercancel"]) stage.addEventListener(end, ()
 
 /** 0 before a, 1 after b, smooth in between. */
 const soft = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-const home = $(".home"), scene = $(".crowd");
+const home = $(".home"), scene = $(".crowd"), demo = $(".demo");
 function fade() {
   const down = scrollY / innerHeight, out = soft(0.02, 0.36, down);
   home.style.opacity = 1 - out; home.style.visibility = out === 1 ? "hidden" : "";
-  scene.style.opacity = soft(0.32, 0.72, down);
+  demo.style.opacity = soft(0.32, 0.72, down);
 }
 addEventListener("scroll", fade, { passive: true }); addEventListener("resize", fade); fade();
 
@@ -419,6 +435,16 @@ $('a[href="#crowd"]')?.addEventListener("click", () => { played = false; way = -
 function resize() { settle(); drawn = ""; const d = Math.min(2, devicePixelRatio); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; pen.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener("resize", resize); resize();
 requestAnimationFrame(spin);
+
+/* ---------- The demo starts once, without sound, when it is on screen ---------- */
+const film = $(".demo video");
+if (!still) {
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    seen.disconnect(); film.play().catch(() => {});
+  }, { threshold: 0.6 });
+  seen.observe(film);
+}
 
 /* ---------- After the story ---------- */
 const pictures = new IntersectionObserver((list) => list.forEach(({ target, isIntersecting }) => target.classList.toggle("live", isIntersecting)), { threshold: 0.25 });
