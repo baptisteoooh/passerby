@@ -1,6 +1,6 @@
 # Passerby (made for ForgeHacks December 2026)
 
-Website: https://passerby-seven.vercel.app · Models: https://huggingface.co/baptisteoooh/passerby
+**[Try it in your browser](https://passerby-seven.vercel.app/try.html)**, nothing to install · [Watch it work, 25 seconds in one take](https://passerby-seven.vercel.app/demo.mp4) · Website: https://passerby-seven.vercel.app · Models: https://huggingface.co/baptisteoooh/passerby
 
 **Share the case, not the patient.**
 
@@ -20,17 +20,18 @@ Each final exam was taken once, by a frozen model, on notes it had never seen. T
 | **Writer**: rewrites accepted by our checks, first try, 57 development sentences | 4 (the original Qwen3.5 2B) | **37** |
 | **Writer**: final exam, with up to four tries | not measured | **41 of 47** |
 
-The whole tool on 40 unseen notes with 50 clues, next to cloud models that rewrote the same notes:
+The whole tool on 40 unseen notes with 50 clues, next to a well-known tool and to cloud models, on the same notes:
 
 | | Clues left | Medical values lost (of 122) | Does the note leave your computer? |
 |---|---|---|---|
 | The original notes | 50 | 0 | |
+| [Microsoft Presidio](https://github.com/microsoft/presidio), default settings | 45 | 3 | no |
 | **Passerby** | **10** | **0** | **no** |
 | Claude Haiku 5.5 | 0 | 0 | yes |
 | Claude Sonnet 5.6 | 1 | 0 | yes |
 | Claude Opus 5.6 | 0 | 0 | yes |
 
-Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. Cloud models still rewrite better. They have to receive the patient's note first. The prompt, every answer and the scoring script are in [training/cloud](training/cloud): run `npx tsx training/cloud/score.ts`.
+Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. Presidio is made for another job: it looks for names, dates, places and numbers, not for jobs or family stories. It takes most ages out, so more residents fit its notes than ours (median 42,053 and 29,340). A clue counts as left when half of its key words are still there. Passerby uses the same rule to accept its own rewrites, so the rule favors us. Cloud models still rewrite better. They have to receive the patient's note first. The prompt, every answer and the scoring script are in [training/cloud](training/cloud): run `npx tsx training/cloud/score.ts`.
 
 ## How it works
 
@@ -72,7 +73,7 @@ npm test
 npm run build:extension
 ```
 
-Then load the folder `extension/dist` in Chrome, as above.
+Then load the folder `extension/dist` in Chrome, as above. `npm run build:trial` rebuilds the trial page of the website from the same code: on its three samples the answers of the models are a recording (`trial/recorded.json`), on your own note the finder runs live.
 
 ## Data and earlier work
 

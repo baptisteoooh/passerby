@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passerby</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body data-view="wait">
+<div class="far" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+<canvas id="near" aria-hidden="true"></canvas>
+<b class="name">Passerby</b>
+<a class="site" hidden id="site" target="_blank" rel="noopener" aria-label="Open the Passerby website" title="Passerby website"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2 10 3.4l7 5.8M5 8v8.4h3.6v-4.6h2.8v4.6H15V8"/></svg></a>
+<div class="middle">
+<section class="crowd">
+  <h1 id="title"></h1>
+  <div class="number" id="number" hidden></div>
+  <p class="fits" id="fits" role="status"></p>
+  <ol class="trail" id="trail" aria-label="How the number was reached"></ol>
+</section>
+
+<section class="sheet" hidden>
+  <div class="setup" hidden>
+    <p>We trained them ourselves, so that your notes stay with you. Passerby downloads <span id="size"></span> and keeps it here. After that it works with the internet off, and no note ever leaves this computer.</p>
+  </div>
+  <textarea id="own" hidden aria-label="Case note" placeholder="29M, snowboard instructor in Ludlow…"></textarea>
+  <main hidden>
+    <article class="note" id="note"></article>
+    <p class="more" id="more" hidden></p>
+    <p class="more" id="hint" hidden>Green sentences are new. Click one to see the original.</p>
+    <details><summary>How is this counted?</summary><p>Passerby counts the residents of a fictional Vermont, built from public census data, who fit what the note says. Nobody in it is real. A low number means your patient is easy to recognize. Family stories, hobbies and many illnesses are not counted, so the real group can be smaller, even after the rewrite. It is a guide, not a proof of anonymity.</p></details>
+  </main>
+  <footer>
+    <p class="error" id="error" role="alert" hidden></p>
+    <section class="load" id="load" role="progressbar" aria-label="Download of the two models" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span></span></section>
+    <div><button class="main" id="go" disabled>Reading…</button><button class="quiet" id="copy" hidden>Copy</button></div>
+  </footer>
+</section>
+</div>
+<script type="module" src="panel.js"></script>
+</body>
+</html>

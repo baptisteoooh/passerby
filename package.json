@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:extension": "node extension/build.mjs"
+    "build:extension": "node extension/build.mjs",
+    "build:trial": "node trial/build.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -16,7 +16,7 @@ export function splitSentences(text: string): Sentence[] {
     if (end <= start) continue;
     const before = text.slice(start, end);
     const isLineBreak = match[0].includes("\n");
-    if (!isLineBreak && (ABBREVIATION.test(before) || !/^["'([]*[A-Z0-9]/.test(text.slice(next)))) continue;
+    if (!isLineBreak && (ABBREVIATION.test(before) || !/^(?:["'([]*[A-Z0-9]|\[[a-z ]+\])/.test(text.slice(next)))) continue;
     push(end, next);
   }
   if (start < text.length) push(text.length, text.length);

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Passerby in your browser</title>
+<style>
+  @font-face { font-family: "Gloock"; src: url("fonts/gloock.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  :root { --night: #070b0a; --paper: #f3f1e7; --ink: #14201b; --soft: #9db0a6; --marker: #ffe14d; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --serif: "Gloock", Georgia, serif; --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--night); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 3vw, 44px); }
+  .bar > a:first-child { font: 400 27px/1 var(--serif); }
+  .button { display: inline-block; border: 0; cursor: pointer; padding: 13px 22px; border-radius: 999px; background: var(--marker); color: var(--ink); font-weight: 700; font-size: 16px; transition: transform 160ms var(--ease-out); }
+  .button:active { transform: scale(0.97); }
+  .button.quiet { background: #ffffff1a; color: var(--paper); }
+  .desk { max-width: 1240px; margin: 0 auto; padding: 6px clamp(18px, 3vw, 44px) 28px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; }
+  h1 { font: 400 clamp(40px, 4.6vw, 66px)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+  .lead { margin-top: 16px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: #cdd8d1; max-width: 32em; text-wrap: pretty; }
+  .notes { border: 0; padding: 0; margin: 28px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .notes label { cursor: pointer; padding: 9px 16px; border-radius: 999px; background: #ffffff1a; font-size: 15px; font-weight: 600; transition: background-color 160ms, color 160ms; }
+  .notes label:has(:checked) { background: var(--paper); color: var(--ink); }
+  .notes label:has(:focus-visible) { outline: 3px solid var(--marker); outline-offset: 3px; }
+  .notes input { position: absolute; opacity: 0; pointer-events: none; }
+  .post { background: var(--paper); color: var(--ink); border-radius: 20px; padding: 18px; }
+  .post textarea { display: block; width: 100%; height: 268px; border: 0; outline: 0; resize: vertical; background: none; font-size: 16.5px; line-height: 1.55; font-weight: 500; }
+  .post textarea::placeholder { color: #5d6963; }
+  .post:has(textarea:focus-visible) { outline: 3px solid var(--marker); outline-offset: 3px; }
+  .post div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+  .post span { font-size: 14px; color: #4d5a53; }
+  .fine { margin-top: 14px; font-size: 14.5px; line-height: 1.5; color: var(--soft); max-width: 44em; text-wrap: pretty; min-height: 3em; }
+  iframe { display: block; width: 100%; height: min(760px, calc(100svh - 124px)); min-height: 600px; border: 0; border-radius: 26px; box-shadow: 0 0 0 1px #ffffff26; background: var(--night); }
+  .take { max-width: 1240px; margin: 0 auto; padding: clamp(50px, 9vh, 100px) clamp(18px, 3vw, 44px) 80px; }
+  h2 { font: 400 clamp(32px, 3.6vw, 52px)/1.06 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+  video { display: block; width: 100%; height: auto; margin-top: 28px; border-radius: 18px; background: #000; }
+  @media (max-width: 960px) { .desk { grid-template-columns: minmax(0, 1fr); } iframe { height: 700px; max-width: 460px; margin: 0 auto; } .post textarea { height: 230px; } }
+  @media (max-width: 480px) { .bar .button { padding: 11px 16px; font-size: 15px; } }
+</style>
+</head>
+<body>
+<nav class="bar"><a href="./">Passerby</a><a class="button quiet" href="./#install">Get the extension</a></nav>
+<main class="desk">
+  <div>
+    <h1>Try it on a note.</h1>
+    <p class="lead">Nothing to install: this is the panel of our extension, running in the page. What you type stays in your browser.</p>
+    <fieldset class="notes" aria-label="Choose a note">
+      <label><input type="radio" name="note" value="instructor" checked>Snowboard instructor</label>
+      <label><input type="radio" name="note" value="cheesemaker">The doctor decides</label>
+      <label><input type="radio" name="note" value="name">A name and a trap</label>
+      <label><input type="radio" name="note" value="own">Your own note</label>
+    </fieldset>
+    <div class="post">
+      <textarea id="text" aria-label="Case note" placeholder="Write or paste a fictional case note, in English."></textarea>
+      <div><button class="button" id="check">Check this note</button><span id="put" role="status"></span></div>
+    </div>
+    <p class="fine" id="fine"></p>
+  </div>
+  <iframe id="panel" src="trial/panel.html" title="The panel of the Passerby extension"></iframe>
+</main>
+<section class="take">
+  <h2>The real extension, in one take.</h2>
+  <p class="lead">The extension in Chrome, with both models running on the computer. 25 seconds, not cut and not sped up. A script makes the clicks, and the forum is a demo page.</p>
+  <video controls muted playsinline preload="none" poster="demo.jpg" width="1584" height="892" src="demo.mp4"></video>
+</section>
+<script type="module">
+  const $ = (s) => document.querySelector(s), text = $("#text"), panel = $("#panel"), fine = $("#fine"), put = $("#put");
+  const { notes } = await (await fetch("trial/samples.json")).json();
+  const SAMPLE = "Hiding the names and counting people run live. The answers of our two models were computed in advance, and play at the real speed of an RTX 3060. If you write your own sentence in the panel, the finder does not read it here. The patient is fictional.";
+  const OWN = "Any other text is checked live. The first check downloads our finder from Hugging Face, once: 167 MB. It shows the clues and the count. The writer is another 1.3 GB, so rewriting your own note needs the extension.";
+  const chosen = () => document.querySelector("[name=note]:checked").value;
+  const explain = () => { fine.textContent = Object.values(notes).includes(text.value.trim()) ? SAMPLE : OWN; };
+  const check = () => {
+    if (!text.value.trim()) { put.textContent = "Write a note first."; return text.focus(); }
+    put.textContent = "";
+    panel.contentWindow.postMessage({ type: "pick", text: text.value }, location.origin);
+    if (innerWidth <= 960) panel.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  function choose() {
+    const note = notes[chosen()];
+    text.value = note ?? ""; put.textContent = ""; explain();
+    if (note) return check();
+    panel.contentWindow.postMessage({ type: "pick", text: "" }, location.origin);
+    text.focus();
+  }
+  for (const input of document.querySelectorAll("[name=note]")) input.addEventListener("change", choose);
+  text.addEventListener("input", () => { put.textContent = ""; explain(); });
+  $("#check").addEventListener("click", check);
+  // The panel puts the new note back in the box, as it does on a real page.
+  addEventListener("message", ({ data, source, origin }) => {
+    if (source !== panel.contentWindow || origin !== location.origin || data?.type !== "put") return;
+    text.value = data.text; explain(); put.textContent = "The new note is in. Read it once before you post.";
+  });
+  // The first sample starts by itself, on a wide screen without moving the page.
+  text.value = notes.instructor; explain();
+  const start = () => panel.contentWindow.postMessage({ type: "pick", text: text.value }, location.origin);
+  if (panel.contentDocument?.readyState === "complete" && panel.contentWindow.location.href !== "about:blank") start(); else panel.addEventListener("load", start, { once: true });
+</script>
+</body>
+</html>

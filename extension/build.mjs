@@ -35,7 +35,7 @@ const openFile = { name: "open-the-worker-file", setup(b) {
 
 await build({
   entryPoints: ["background.ts", "panel.ts", "brain.ts"].map((name) => here + name), outdir: out, bundle: true, format: "esm", target: "chrome137",
-  minify: true, define: { MODELS: JSON.stringify(models), SITE: JSON.stringify(site) }, plugins: [openFile], legalComments: "none",
+  minify: true, define: { MODELS: JSON.stringify(models), SITE: JSON.stringify(site), WEB: "false" }, plugins: [openFile], legalComments: "none",
 });
 const manifest = JSON.parse(readFileSync(here + "manifest.json", "utf8"));
 manifest.host_permissions = [new URL(models).origin + "/*"];

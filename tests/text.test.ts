@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { redact } from "../src/engine/redact";
 import { joinSentences, splitSentences } from "../src/engine/sentences";
+import { wordsKept } from "../src/engine/rewrite";
 import { surveyClues } from "../src/engine/survey";
 
 test("splitting and joining give the same note back", () => {
@@ -65,4 +66,22 @@ test("medical names, tests and towns are not people", () => {
     "ANA 1:320, SAM on echo, CK 2,300 U/L.", "Strength 3/5 in the left arm, 4/5 on the right.", "He lives in Jay, Vermont and skis at Jay Peak.",
     "Hodgkin lymphoma, Ann Arbor stage II.", "Austin Flint murmur heard. Sister Mary Joseph nodule. Tommy John surgery at 19.", "Ross procedure done; Allen test normal. Kelly clamp used.", "Martin-Gruber anastomosis seen.",
   ]) expect(redact(note).text).toBe(note);
+});
+
+test("a hidden number is a sentence of its own", () => {
+  expect(splitSentences("[name] runs a bakery. [record number]. She was seen by [name].").map((s) => s.text)).toEqual(["[name] runs a bakery.", "[record number].", "She was seen by [name]."]);
+});
+
+test("a rewrite may drop a name that is already hidden", () => {
+  expect(wordsKept("[name] is a 58-year-old woman who runs the bakery in Stowe.", ["58-year-old", "runs the bakery in Stowe"], "A woman in her fifties.")).toBe(1);
+});
+
+test("a name is hidden everywhere once it is known", () => {
+  expect(redact("The patient, Desmond, 54M, is a ferry captain. Desmond takes warfarin 5 mg.").text).toBe("The patient, [name], 54M, is a ferry captain. [name] takes warfarin 5 mg.");
+  expect(redact("Craig Barnett, 58M. Mr Barnett has gout. Barnett's INR is 3.2. Record 5589231.").text).toBe("[name], 58M. [name] has gout. [name]'s INR is 3.2. [number].");
+  for (const note of ["Pt: Okonkwo, Chidinma. 34F. Ms Okonkwo is well. Okonkwo's TSH is 2.", "Siobhan Gallagher is a 41-year-old nurse. Siobhan is on methimazole.", "The patient, Tenzin Dorje, has gout. Encounter 99281-22.",
+    "john smith, 45M, has gout.", "Patient is Bartholomew Quist.", "My patient Desmond (54M) is well.", "Grace, 62, has COPD.", "Jose Maria Garcia Lopez came.", "encounter #99281-22, case no. 2025-1187"])
+    expect(redact(note).text, note).not.toMatch(/Okonkwo|Chidinma|Siobhan|Gallagher|Tenzin|Dorje|john|smith|Quist|Desmond|Grace|Lopez|99281|1187/);
+  for (const note of ["Todd paralysis after the seizure. Bruce protocol stress test. Fluid in the Douglas pouch.", "Christian Scientist, refuses blood.", "The patient, Hispanic, 45, has gout.", "Retired farmer, 58M, has gout.", "Hypertension, Diabetes, Asthma.", "Patient is on Humira. Patient, Type 2 diabetes.", "Barrett esophagus. Chronic cough, 45M."])
+    expect(redact(note).text).toBe(note);
 });

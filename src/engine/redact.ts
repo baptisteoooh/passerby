@@ -1,5 +1,5 @@
 import { lookupCondition } from "./conditions";
-import { findNames } from "./names";
+import { findAgain, findNames } from "./names";
 
 /**
  * Rule-based removal of direct identifiers. Runs in the browser, before any
@@ -20,7 +20,7 @@ const RULES: [kind: string, pattern: RegExp, replacement: string][] = [
   ["social security number", /\b\d{3}-\d{2}-\d{4}\b/g, "[number]"],
   ["record number", /\b(?:MRN|medical record(?: number)?|patient ID|chart|accession)\s*(?:number|no\.?)?\s*[:#]?\s*(?=[A-Z-]*\d)[A-Z\d][A-Z\d-]{3,}\b/gi, "[record number]"],
   // A number that belongs to one person: account, insurance, device, driving licence.
-  ["personal number", /\b(?:account|acct|insurance|policy|member|medicare|medicaid|serial|licen[cs]e|passport|plate|ID|SN)\s*(?:ID|SN|number|no\.?|plate)?\s*[:#]?\s*(?=[A-Z-]*\d)[A-Z\d][A-Z\d-]{5,}\b/gi, "[number]"],
+  ["personal number", /\b(?:account|acct|insurance|policy|member|medicare|medicaid|serial|licen[cs]e|passport|plate|record|encounter|case|file|specimen|ID|SN)\s*(?:ID|SN|number|no\.?|plate)?\s*[:#]?\s*(?=[A-Z-]*\d)[A-Z\d][A-Z\d-]{5,}\b/gi, "[number]"],
   ["computer address", /(?<=\bIP(?: address)?:?\s*)(?:\d{1,3}\.){3}\d{1,3}\b/gi, "[number]"],
   ["account name", /(?<![\w@.])@[A-Za-z][\w.]{2,}\b/g, "[account]"],
   ["phone", /(?<![\d-])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?![\d-])/g, "[phone]"],
@@ -113,10 +113,14 @@ export function redact(text: string): { text: string; removals: Removal[] } {
     removals.push({ kind: "name", original });
     return "[name]";
   });
-  for (const { start, end } of findNames(result).reverse()) {
-    removals.push({ kind: "name", original: result.slice(start, end) });
-    result = result.slice(0, start) + "[name]" + result.slice(end);
-  }
+  const hide = (places: { start: number; end: number }[]) => {
+    for (const { start, end } of places.reverse()) {
+      removals.push({ kind: "name", original: result.slice(start, end) });
+      result = result.slice(0, start) + "[name]" + result.slice(end);
+    }
+  };
+  hide(findNames(result));
+  hide(findAgain(result, removals.filter((r) => r.kind === "name").map((r) => r.original)));
   return { text: replaceDates(result, removals), removals };
 }
 

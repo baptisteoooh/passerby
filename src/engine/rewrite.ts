@@ -46,7 +46,8 @@ export function stillTold(detail: string, text: string): boolean {
 
 /** Share of the words outside the personal details that the rewrite still holds. */
 export function wordsKept(sentence: string, details: string[], text: string): number {
-  const rest = details.reduce((left, quote) => left.split(quote).join(" "), sentence);
+  // "[name]" is already hidden: a sentence without it loses nothing.
+  const rest = details.reduce((left, quote) => left.split(quote).join(" "), sentence).replace(/\[[a-z ]+\]/g, " ");
   const words = (rest.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((word) => !PLAIN.has(word));
   const lower = text.toLowerCase();
   return words.length === 0 ? 1 : words.filter((word) => lower.includes(word.slice(0, 5))).length / words.length;

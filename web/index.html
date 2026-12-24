@@ -185,7 +185,7 @@
   <div class="stage" aria-hidden="true"><div class="helix"></div></div>
   <div class="foot">
     <p>For doctors who ask for advice online. Passerby finds what could reveal your patient, and rewrites it with models we trained to run on your own computer.</p>
-    <div><a class="button" href="#install">Get the extension</a><a class="button quiet" href="#crowd">See how</a></div>
+    <div><a class="button" href="try.html">Try it now</a><a class="button quiet" href="#install">Get the extension</a></div>
   </div>
   <p class="real">Real rewrites by our model. Fictional patients.</p>
 </header></div>
@@ -260,8 +260,9 @@
   </div>
   <div class="test">
     <h3>After the rewrite, how many clues are left?</h3>
-    <p class="lead">We gave the same 40 fictional notes to Passerby and to three Claude models. They held 50 clues that could point to the patient. Each yellow dot is a clue still in the text, so fewer is better.</p>
+    <p class="lead">We gave the same 40 fictional notes to Passerby, to a well-known privacy tool and to three Claude models. They held 50 clues that could point to the patient. Each yellow dot is a clue still in the text, so fewer is better.</p>
     <div class="row" data-left="50"><p>Before<span>The notes as they were written</span></p></div>
+    <div class="row" data-left="45"><p>Microsoft Presidio<span>Looks for names, dates, places and numbers</span></p></div>
     <div class="row us" data-left="10"><p><b>Passerby</b><span>The note stays with you</span></p></div>
     <div class="row" data-left="1"><p>Claude Sonnet 5.6<span>Has to receive the note</span></p></div>
     <div class="row" data-left="0"><p>Claude Haiku 5.5 and Opus 5.6<span>Have to receive the note</span></p></div>
@@ -278,7 +279,7 @@
     <li><b>Load it</b>Click “Load unpacked” and choose the extracted folder.</li>
     <li><b>Try it</b>Select a note on any page and click the Passerby icon. The first time, it downloads its two models: 1.5 GB.</li>
   </ol>
-  <div><a class="button" href="https://github.com/baptisteoooh/passerby/releases/latest/download/passerby.zip">Download for Chrome</a><a class="button quiet" href="https://github.com/baptisteoooh/passerby">GitHub</a><a class="button quiet" href="privacy.html">Privacy</a></div>
+  <div><a class="button" href="https://github.com/baptisteoooh/passerby/releases/latest/download/passerby.zip">Download for Chrome</a><a class="button quiet" href="try.html">Try it here first</a><a class="button quiet" href="https://github.com/baptisteoooh/passerby">GitHub</a><a class="button quiet" href="privacy.html">Privacy</a></div>
 </section>
 
 <script src="cards.js"></script>
@@ -414,7 +415,7 @@ function rest() {
 if ("onscrollend" in window) addEventListener("scrollend", rest);
 else { let timer; addEventListener("scroll", () => { clearTimeout(timer); timer = setTimeout(rest, 160); }, { passive: true }); }
 // "See how" plays it again.
-$('a[href="#crowd"]').addEventListener("click", () => { played = false; way = -1; scene.classList.remove("played"); });
+$('a[href="#crowd"]')?.addEventListener("click", () => { played = false; way = -1; scene.classList.remove("played"); });
 function resize() { settle(); drawn = ""; const d = Math.min(2, devicePixelRatio); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; pen.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener("resize", resize); resize();
 requestAnimationFrame(spin);

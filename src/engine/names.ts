@@ -23,16 +23,16 @@ Sabrina Sally Sam Samantha Samuel Sandra Sandy Sara Sarah Scott Sean Sergio Seth
 Tamara Tammy Tanya Tara Taylor Ted Teresa Terrance Terri Terry Theodore Theresa Thomas Tiffany Tim Timothy Tina Todd Tom Tommy Toni Tony Tonya Tracey Traci Tracy Travis Trevor Tristan Troy Tyler Tyrone
 Valerie Vanessa Vernon Veronica Vicki Vicky Victor Victoria Vincent Vivian Walter Wanda Wayne Wendy Wesley Whitney William Willie Xavier Yolanda Yusuf Yvonne Zachary Zoe`.trim().split(/\s+/));
 /** First names that are also months, plain words, places or surnames of diseases: they need a family name after them. */
-const UNSURE = new Set("April Austin Brandon Chad Charlotte Dakota Dale Dallas Dawn Dean Don Drew Eugene Faith Florence Frank Franklin Gene Georgia Grace Grant Holly Hope Hunter Israel Ivy Jackson Jade Jan Jay Jordan Joy June Lee Logan Madison Mark Mason May Milton Morgan Penny Ray Rich Robin Rose Ruby Sandy Savannah Sharon Summer Sydney Troy Vernon Victoria Virginia Wayne Will".split(" "));
+const UNSURE = new Set("April Austin Brandon Chad Christian Charlotte Dakota Dale Dallas Dawn Dean Don Drew Eugene Faith Florence Frank Franklin Gene Georgia Grace Grant Holly Hope Hunter Israel Ivy Jackson Jade Jan Jay Jordan Joy June Lee Logan Madison Mark Mason May Milton Morgan Penny Ray Rich Robin Rose Ruby Sandy Savannah Sharon Summer Sydney Troy Vernon Victoria Virginia Wayne Will".split(" "));
 
 const WORD = "[A-Z][\\p{Ll}]*(?:['’-]?[A-Z]?[\\p{Ll}]+)+|[A-Z]['’][A-Z][\\p{L}]+|[A-Z]{2,}(?:['’-][A-Z]+)*";
-const SURNAME = `(?:\\s+[A-Z]\\.?(?![\\p{L}\\d'’]))?(?:\\s+(?:(?:van|von|de|del|la|der|bin|al)\\s+){0,2}(?:${WORD})(?![\\p{L}\\d])){0,2}`;
+const SURNAME = `(?:\\s+[A-Z]\\.?(?![\\p{L}\\d'’]))?(?:\\s+(?:(?:van|von|de|del|la|der|bin|al)\\s+){0,2}(?:${WORD})(?![\\p{L}\\d])){0,3}`;
 /** "Wilson disease", "Down syndrome", "Hodgkin lymphoma": a name that belongs to medicine. */
-const MEDICINE = /^\s+(?:(?:cell|muscular|coma|cerebellar)\s+)?(?:disease|syndrome|phenomenon|sign|disorder|palsy|lymphoma|sarcoma|tumou?r|criteria|score|scale|test|classification|procedure|fracture|reflex|maneuver|manoeuvre|catheter|cells?|bod(?:y|ies)|stain|index|gravis|contracture|thyroiditis|virus|anemia|ulcer|nodes?|spots?|lines?|encephalopathy|dystrophy|deformity|classification|stage|sarcoidosis|equation|ataxia|chorea|hernia|clamps?|forceps|retractor|murmur|nodules?|surgery|repair|cyst|triad|aneurysm|tube|drain|needle|incision|position|esophagus|granulomatosis|law|effect|formula)\b|^['’]s\s+(?:disease|syndrome|phenomenon|sign|disorder|palsy|lymphoma|sarcoma|law|triad|contracture|thyroiditis|esophagus)\b/i;
+const MEDICINE = /^\s+(?:(?:cell|muscular|coma|cerebellar)\s+)?(?:disease|syndrome|phenomenon|sign|disorder|palsy|lymphoma|sarcoma|tumou?r|criteria|score|scale|test|classification|procedure|fracture|reflex|maneuver|manoeuvre|catheter|cells?|bod(?:y|ies)|stain|index|gravis|contracture|thyroiditis|virus|anemia|ulcer|nodes?|spots?|lines?|encephalopathy|dystrophy|deformity|classification|stage|sarcoidosis|equation|ataxia|chorea|hernia|clamps?|forceps|retractor|murmur|nodules?|surgery|repair|cyst|triad|aneurysm|tube|drain|needle|incision|position|esophagus|granulomatosis|law|effect|formula|paralysis|protocol|pouch|maneuvre|line|incontinence|ganglion|duct)\b|^['’]s\s+(?:disease|syndrome|phenomenon|sign|disorder|palsy|lymphoma|sarcoma|law|triad|contracture|thyroiditis|esophagus)\b/i;
 /** "Jay Peak", "Franklin County", "Mary Fletcher Hospital": places, which the finder reads. */
 const PLACE = /^\s*(?:Peak|Lake|Mountain|Mount|River|Falls|Valley|County|Town|Village|Street|Road|Hospital|Clinic|Medical|Health|University|College|School|Academy|Center|Centre|Church|Inn|Farm|Island|Park)\b/;
 /** Capital words that follow a name without belonging to it. */
-const NOT_SURNAME = /^(?:I|II|III|IV|MD|DO|NP|PA|RN|OT|PT|CT|MRI|ECG|EKG|ED|ER|ICU|DOB|MRN|YO|BP|HR|HIV|MS|SLE|IBD|COPD|TB|UC|CKD|DM|HTN|CHF|AF|No|He|She|His|Her|They|The|This|Today|Seen|Has|Is|Was|On|With|Crohn|Parkinson|Alzheimer|Graves|Hashimoto|Hodgkin|Marfan|Down|Lyme|Raynaud|Wilson|Cushing|Addison|Huntington|Vermont|Male|Female|MALE|FEMALE)$/;
+const NOT_SURNAME = /^(?:I|II|III|IV|MD|DO|NP|PA|RN|OT|PT|CT|MRI|ECG|EKG|ED|ER|ICU|DOB|MRN|YO|BP|HR|HIV|MS|SLE|IBD|COPD|TB|UC|CKD|DM|HTN|CHF|AF|No|He|She|His|Her|They|The|This|Today|Seen|Has|Is|Was|On|With|Crohn|Parkinson|Alzheimer|Graves|Hashimoto|Hodgkin|Marfan|Down|Lyme|Raynaud|Wilson|Cushing|Addison|Huntington|Vermont|Male|Female|MALE|FEMALE|Scientist|Caucasian|Hispanic|Asian|African|American|European|Jewish|Muslim|Christian|English|Spanish|French|German|Indian|Chinese|Black|White|Latina|Latino|Native|Admitted|Discharged|Referred|Known|Status)$/;
 
 /** "KAREN", "Karen's" and "Jean-Pierre" are looked up as Karen and Jean. */
 const title = (word: string) => {
@@ -67,13 +67,27 @@ export function findNames(text: string): Found[] {
   each(`(?<![\\p{L}\\d])(?:${WORD}),\\s+(${WORD})(?:\\s+[A-Z]\\.?(?![\\p{L}\\d]))?(?![\\p{L}\\d])`, "gu", (m) => {
     const family = m[0].slice(0, m[0].indexOf(","));
     const announced = /(?:^|\n)\s*$|\b(?:name|patient|pt)\s*[:#-]\s*$/i.test(text.slice(0, m.index));
-    if (announced && FIRST.has(title(m[1]!)) && !FIRST.has(title(family)) && !NOT_SURNAME.test(family)) found.push({ start: m.index!, end: m.index! + m[0].length });
+    if (!announced || NOT_SURNAME.test(family) || NOT_SURNAME.test(m[1]!)) return;
+    // At the start of a line a comma proves nothing: "Diabetes, Asthma". After "Patient:" it does.
+    if (/[:#-]\s*$/.test(text.slice(0, m.index)) || (FIRST.has(title(m[1]!)) && !FIRST.has(title(family)))) found.push({ start: m.index!, end: m.index! + m[0].length });
   });
   // "Patient: Mary O'Connell", "pt John W.", "Name: ...": the word announces the name.
   each(`(?<=(?:^|[^\\p{L}])(?:(?:[Pp]atient|PATIENT|[Pp]t|PT)(?:\\s+[Nn]ame|\\s+NAME)?|[Nn]ame|NAME|[Cc]lient)\\s*[:#-]\\s*)(?:${WORD})${SURNAME}`, "gu", (m) => {
     const first = m[0].split(/[\s,]/)[0]!;
     add(m.index!, m[0], FIRST.has(title(first)) && !UNSURE.has(title(first)));
   });
+  // "The patient, Desmond, 54M", "my patient Desmond (54M)", "patient is Bartholomew Quist".
+  each(`(?<=\\b[Pp]atient(?:,|\\s+is|\\s+named)?\\s+)(?:${WORD})${SURNAME}`, "gu", (m) => {
+    const alone = !/\s/.test(m[0]);
+    if (!alone || /^\s*[,(]/.test(text.slice(m.index! + m[0].length))) add(m.index!, m[0], alone);
+  });
+  // "Tenzin Dorje is a 41-year-old", "john smith, 45M": two words, then an age. One word could be a job.
+  each(`(?<=^|[.!?]\\s+|\\n)(\\p{L}[\\p{L}'’-]+)\\s+(\\p{L}[\\p{L}'’-]+)(?=,?\\s+(?:is\\s+an?\\s+)?\\(?\\d{1,3}(?:[\\s-]?(?:year|yo\\b|y/o|[MF]\\b)|,))`, "gu", (m) => {
+    const upper = /^\p{Lu}/u.test(m[1]!) && /^\p{Lu}/u.test(m[2]!), known = FIRST.has(title(m[1]![0]!.toUpperCase() + m[1]!.slice(1)));
+    if (upper || known) add(m.index!, m[0], false);
+  });
+  // "Grace, 62, has COPD."
+  each(`(?<=^|[.!?]\\s+|\\n)(?:${WORD})(?=,?\\s+\\(?\\d{1,3}(?:[MF]\\b|,|\\)|\\s?yo\\b))`, "gu", (m) => { if (FIRST.has(title(m[0])) || UNSURE.has(title(m[0]))) add(m.index!, m[0], true); });
   // "his wife Karen", "her brother Kwame Mensah".
   each(`(?<=\\b(?:wife|husband|spouse|partner|fianc[eé]e?|girlfriend|boyfriend|son|daughter|mother|father|mom|dad|brother|sister|twin|aunt|uncle|cousin|niece|nephew|grandmother|grandfather|grandson|granddaughter|neighbor|roommate|friend|caregiver|boss|coach|colleague),?\\s+)(?:${WORD})${SURNAME}`, "gu", (m) => {
     if (/^(?:[A-Z]{2,}|.{1,2})$/.test(m[0].split(/\s/)[0]!) && !FIRST.has(title(m[0].split(/\s/)[0]!))) return;
@@ -94,5 +108,17 @@ export function findNames(text: string): Found[] {
       break;
     }
   });
+  return found.sort((a, b) => a.start - b.start);
+}
+
+/** The other places where a hidden name comes back: "Desmond takes warfarin", "Barnett's INR". */
+export function findAgain(text: string, names: string[]): Found[] {
+  const words = new Set(names.flatMap((name) => name.match(/\p{Lu}[\p{L}'’-]{2,}/gu) ?? []).map((word) => word.replace(/['’]s$/, ""))
+    .filter((word) => !UNSURE.has(title(word)) && !NOT_SURNAME.test(word) && !/^(?:Dr|Mrs|Miss|Prof|Nurse)$/.test(word)));
+  const found: Found[] = [];
+  for (const word of words) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\d@.-])${word}(?![\\p{L}\\d-])`, "gu"))) {
+    const end = m.index + word.length, after = text.slice(end);
+    if (!MEDICINE.test(after) && !PLACE.test(after)) found.push({ start: m.index, end });
+  }
   return found.sort((a, b) => a.start - b.start);
 }

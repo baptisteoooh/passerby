@@ -6,6 +6,8 @@ import type { FromBrain, Step, Told, ToBrain } from "./brain";
 declare const chrome: any;
 /** Address of the website. Set by the build. */
 declare const SITE: string;
+/** True on the trial page of the website, where only the finder can be downloaded. Set by the build. */
+declare const WEB: boolean;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, still ? 0 : ms));
@@ -15,6 +17,7 @@ const brain = new Worker("brain.js", { type: "module" });
 const tell = (message: ToBrain) => brain.postMessage(message);
 const ready = { finder: false, writer: false };
 let downloading = false, broken = false;
+const canWrite = () => ready.writer && !told?.noWriter;
 const page = { sheet: $(".sheet"), setup: $(".setup"), load: $("#load"), own: $<HTMLTextAreaElement>("#own"), main: $("main"), title: $("#title"), trail: $("#trail"), go: $<HTMLButtonElement>("#go"), copy: $<HTMLButtonElement>("#copy"), note: $("#note"), fits: $("#fits"), more: $("#more"), number: $("#number") };
 
 type Stage = "reading" | "found" | "rewriting" | "done";
@@ -94,7 +97,7 @@ function show(view: "setup" | "paste" | "main") {
   page.setup.hidden = view !== "setup"; page.own.hidden = view !== "paste";
   page.main.hidden = page.number.hidden = view !== "main";
   page.title.textContent = view === "setup" ? "Two small models, once." : view === "paste" ? "Paste a case note." : "";
-  if (view !== "main") { page.trail.replaceChildren(); page.fits.textContent = view === "paste" ? "Or select one on any page and right-click." : ""; page.copy.hidden = true; page.go.disabled = false; page.go.textContent = view === "setup" ? "Download" : "Check it"; }
+  if (view !== "main") { page.trail.replaceChildren(); page.fits.textContent = view !== "paste" ? "" : WEB ? "It stays in this browser." : "Or select one on any page and right-click."; page.copy.hidden = true; page.go.disabled = false; page.go.textContent = view === "setup" ? "Download" : "Check it"; }
 }
 function sentence(id: number) { return page.note.querySelector<HTMLElement>(`[data-s="${id}"]`)!; }
 
@@ -196,11 +199,11 @@ function buttons() {
   if (document.body.dataset.view !== "main") return;
   const { go, copy } = page, clues = told?.sentences.some((s) => s.details.length) ?? false;
   copy.hidden = stage !== "done" || open.length > 0 || !picked?.canReplace;
-  go.disabled = stage === "reading" || stage === "rewriting" || (stage === "found" && clues && !ready.writer);
+  go.disabled = stage === "reading" || stage === "rewriting" || (stage === "found" && clues && !canWrite() && !WEB);
   go.textContent = stage === "reading" ? "Reading…" : stage === "rewriting" ? "Rewriting…"
     : stage === "done" && open.length ? (open.length === 1 ? "One sentence left to choose" : `${open.length} sentences left to choose`)
     : stage === "done" ? (picked?.canReplace ? "Put it back in the page" : "Copy the new note")
-    : !clues ? "Nothing to rewrite" : ready.writer ? "Rewrite it" : "Getting the writer ready…";
+    : !clues ? "Nothing to rewrite" : canWrite() ? "Rewrite it" : WEB ? "Get the extension to rewrite it" : "Getting the writer ready…";
   if (stage === "found" && !clues) go.disabled = true;
 }
 
@@ -299,6 +302,10 @@ const result = () => told!.sentences.map((s) => { const t = texts.get(s.id); ret
 /* ---------- Messages ---------- */
 brain.onmessage = ({ data }: MessageEvent<FromBrain>) => {
   if (data.type === "missing") { $("#size").textContent = `${(data.bytes / 1e9).toFixed(1)} GB`; shown = goal = 0; show("setup"); draw(); }
+  else if (data.type === "loading" && WEB) {
+    page.load.hidden = data.loaded >= data.total; page.load.style.setProperty("--done", String(data.loaded / data.total));
+    page.load.querySelector("span")!.textContent = `Downloading the finder, once: ${Math.round(data.loaded / 1e6)} of ${Math.round(data.total / 1e6)} MB`;
+  }
   else if (data.type === "loading") {
     if (!downloading) return;
     const part = Math.min(1, data.loaded / data.total), percent = Math.floor(100 * part), gb = (bytes: number) => (bytes / 1e9).toFixed(1);
@@ -344,7 +351,8 @@ brain.onmessage = ({ data }: MessageEvent<FromBrain>) => {
 /** Starts on the text the person chose, or offers to paste one. */
 function begin() {
   if (!ready.finder) return;
-  if (!picked?.text.trim()) return show("paste");
+  // A new turn stops the animation of the note before.
+  if (!picked?.text.trim()) { turn++; return show("paste"); }
   turn++; told = null; texts = new Map(); edits = new Map(); stage = "reading"; safe = false;
   page.note.textContent = picked.text; open = []; asked = 0; page.more.hidden = $("#hint").hidden = $("#error").hidden = true;
   shown = goal = TOTAL; page.trail.replaceChildren(); page.fits.textContent = "Reading the note…";
@@ -358,6 +366,7 @@ page.go.onclick = async () => {
   if (broken) location.reload();
   else if (view === "setup") { page.go.disabled = true; page.go.textContent = "Downloading…"; downloading = true; tell({ type: "start", download: true }); }
   else if (view === "paste") { if (page.own.value.trim()) { picked = { text: page.own.value, tabId: 0, frameId: 0, canReplace: false, at: 0 }; begin(); } else page.own.focus(); }
+  else if (WEB && stage === "found" && !canWrite()) window.top!.location.href = SITE + "#install";
   else if (stage === "found") {
     stage = "rewriting"; buttons();
     for (const s of told!.sentences) if (s.details.length) sentence(s.id).classList.add("working");
