@@ -45,7 +45,7 @@ Chrome, one note (measured with an earlier training of the same size): 0.06 s wi
 
 | | Clues still told (of 50) | Median number of fictional residents who fit | Notes with fewer than 100 | Medical values lost (of 122) |
 |---|---|---|---|---|
-| Original notes | 50 | 3,392 | 10 | 0 |
+| Original notes | 50 | 3,392 | 11 | 0 |
 | **This tool, offline, nobody helping** | **10** | **29,340** | **4** | **0** |
 | Microsoft Presidio 2.2.366, default settings | 45 | 42,053 | 4 | 3 |
 | Claude Haiku 5.5, cloud | 0 | 17,194 | 5 | 0 |
@@ -55,6 +55,7 @@ Chrome, one note (measured with an earlier training of the same size): 0.06 s wi
 - 8 of the 10 clues left by this tool are in sentences it hands to the person, with the reason. 2 stay without a warning (v34, v36).
 - **Correction, 23 December.** This table first gave 21 clues to Claude Haiku. That was our mistake: Haiku adds a list of its changes, which quotes the original words, and we had scored the list with the note. On the note alone, it leaves none. The prompt, the answers and the script are now in `training/cloud`.
 - The measure comes from our own code (`stillTold` in `src/engine/rewrite.ts`): Passerby uses it to accept or refuse a rewrite, so it favors this tool.
+- **24 December.** The original notes under 100 residents went from 10 to 11: the count now reads a town written after a comma ("8-month-old boy, St. Johnsbury"). No other number of this table changed.
 - **Presidio** was added on 23 December. It looks for names, dates, places and numbers, not for jobs or family stories, so this measure is outside its main job. It takes most ages out as dates, which is why more residents fit its notes than ours, and it also hides delays such as "three weeks". Its 45 clues left are printed by `score.ts`. We used it as it comes, without tuning.
 - These are the notes of the rewriting exam above. The models were frozen, but some checks in the code changed after that exam (commits 7afbc05 and 91e96bb), so this is not a first look at these notes.
 - Cloud models had one try. This tool may try a sentence up to four times.

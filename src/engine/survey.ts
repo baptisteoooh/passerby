@@ -16,6 +16,22 @@ const IN_PLACE = new RegExp(`\\b(?:in|at|to) (${NAME})`, "gu");
 /** "38-year-old Burlington firefighter". */
 const AFTER_AGE = new RegExp(`\\byear[- ]old (${NAME})`, "gu");
 const NAMED_IN_STATE = new RegExp(`(${NAME}),? (?:Vermont|VT)\\b`, "gu");
+/** "45-year-old man, Rutland", "45M, Stowe". */
+const AFTER_HEADER = new RegExp(`(?:\\b(?:man|woman|male|female|boy|girl|year[- ]old|yo|y/o)|\\d[MF]), (${NAME})`, "gu");
+/** Any town, in any case: "lives in stowe", "stowe vt". Longest names first, so "west rutland" is not "rutland". */
+const ANY_TOWN = [...new Set(TOWNS.map((town) => town.name))].sort((a, b) => b.length - a.length).map((name) => name.replace(/\./g, "\\.").replace(/'/g, "['’]")).join("|");
+const PLAIN_TOWN = new RegExp(`\\b(?:from|lives? in|living in|lived in|resident of|native of|near|outside|in|at) (${ANY_TOWN})(?![\\p{L}\\d-]| (?:stool|scale|chart|type|score|disease|syndrome|class|practice|ounces?|trial|peak|county|hospital|clinic|college|university|street|road|avenue)\\b)`, "giu");
+const PLAIN_IN_STATE = new RegExp(`(?<![\\p{L}-])(${ANY_TOWN}),? (?:vermont|vt)(?![\\p{L}-])`, "giu");
+/** Without its capital letter this is a word, not a town: "in reading", "in victory". */
+const PLAIN_WORD = /^(?:orange|reading|wells|victory|eden|jay|proctor|warren|burke|barre)$/;
+/** Better known as another place: Vermont must be named in the note. */
+const ELSEWHERE = /^(?:athens|baltimore|berlin|cambridge|georgia|holland|jamaica|lincoln|peru|washington)$/i;
+/** What follows a town that is not in Vermont: "Burlington, Iowa", "Manchester, UK". */
+const OTHER_REGION = /^,? \(?(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York|Zealand)|North (?:Carolina|Dakota)|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South (?:Carolina|Dakota|Africa)|Tennessee|Texas|Utah|Virginia|Washington|West Virginia|Wisconsin|Wyoming|UK|U\.K\.|United Kingdom|England|Scotland|Wales|Ireland|Canada|Ontario|Quebec|Québec|Nova Scotia|Australia|Germany|France|India|(?:AZ|AR|CA|CO|CT|FL|GA|IA|IL|KS|KY|LA|MA|MD|MI|MN|MO|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|PA|RI|SC|SD|TN|TX|UT|VA|WA|WI|WV|WY)(?=[\s.,;)]|$))(?![\p{L}])/u;
+
+/** The same, typed without capitals. "ma", "or" and "me" are left out: they are also words. */
+const PLAIN_REGION = /^,? (?:n[yjhc]|pa|ca|tx|fl|uk|england|scotland|canada|australia|new (?:york|jersey|hampshire)|massachusetts|connecticut|maine|ohio|iowa|texas|california|florida|pennsylvania|virginia|maryland|michigan|illinois|georgia)(?![\p{L}-])/iu;
+
 const TIME_WORD = /^(?:January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
 
 const PATTERNS: [ClueKind, RegExp][] = [
@@ -48,19 +64,33 @@ export function surveyClues(sentences: Sentence[]): Clue[] {
     });
   };
 
+  const inVermont = sentences.some((s) => /\bVermont\b|\bVT\b/.test(s.text));
   for (const { id, text } of sentences) {
     if (hasDirectIdentifier(text)) add(id, "direct_id", text);
     if (META.test(text)) add(id, "instruction", text);
     for (const age of findAges(text)) if (!age.relative) add(id, "age", age.quote);
 
+    // A town of another state has its own name: "Burlington, Iowa" is one place, and not one we can count.
+    const other = (match: RegExpMatchArray, name: string) => {
+      const end = match.index! + match[0].lastIndexOf(name) + name.length, after = text.slice(end), region = OTHER_REGION.exec(after) ?? PLAIN_REGION.exec(after);
+      if (region) add(id, "place", name + region[0]);
+      return region !== null;
+    };
+    const known = (name: string) => isTown(name) && (!ELSEWHERE.test(name) || inVermont);
     for (const match of text.matchAll(NAMED_IN_STATE)) add(id, "place", match[0], `${match[1]}, Vermont`);
     for (const match of text.matchAll(LIVES_IN)) {
       const name = match[1]!.replace(/[.'’-]+$/, "");
-      if (name !== "Vermont" && !TIME_WORD.test(name)) add(id, "place", name, isTown(name) ? `${name}, Vermont` : name);
+      if (name !== "Vermont" && !TIME_WORD.test(name) && !other(match, name)) add(id, "place", name, known(name) ? `${name}, Vermont` : name);
     }
-    for (const match of [...text.matchAll(IN_PLACE), ...text.matchAll(AFTER_AGE)]) {
+    for (const match of [...text.matchAll(IN_PLACE), ...text.matchAll(AFTER_AGE), ...text.matchAll(AFTER_HEADER)]) {
       const name = match[1]!.replace(/[.'’-]+$/, "");
-      if (isTown(name)) add(id, "place", name, `${name}, Vermont`);
+      if (isTown(name) && !other(match, name) && known(name)) add(id, "place", name, `${name}, Vermont`);
+    }
+    for (const match of text.matchAll(PLAIN_IN_STATE)) add(id, "place", match[0], `${match[1]}, Vermont`);
+    for (const match of text.matchAll(PLAIN_TOWN)) {
+      const name = match[1]!;
+      // With its capital letter, the rules above have read it already: "Addison County" is not Addison.
+      if (!/^\p{Lu}\p{Ll}/u.test(name) && !PLAIN_WORD.test(name) && !other(match, name) && known(name)) add(id, "place", name, `${name}, Vermont`);
     }
     const state = /\bVermont\b/.exec(text);
     if (state) add(id, "place", state[0], "Vermont");

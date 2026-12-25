@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Passerby",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Finds what could reveal your patient in a case note, and rewrites it on your own computer.",
   "minimum_chrome_version": "137",
   "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },

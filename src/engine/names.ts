@@ -34,6 +34,20 @@ const PLACE = /^\s*(?:Peak|Lake|Mountain|Mount|River|Falls|Valley|County|Town|Vi
 /** Capital words that follow a name without belonging to it. */
 const NOT_SURNAME = /^(?:I|II|III|IV|MD|DO|NP|PA|RN|OT|PT|CT|MRI|ECG|EKG|ED|ER|ICU|DOB|MRN|YO|BP|HR|HIV|MS|SLE|IBD|COPD|TB|UC|CKD|DM|HTN|CHF|AF|No|He|She|His|Her|They|The|This|Today|Seen|Has|Is|Was|On|With|Crohn|Parkinson|Alzheimer|Graves|Hashimoto|Hodgkin|Marfan|Down|Lyme|Raynaud|Wilson|Cushing|Addison|Huntington|Vermont|Male|Female|MALE|FEMALE|Scientist|Caucasian|Hispanic|Asian|African|American|European|Jewish|Muslim|Christian|English|Spanish|French|German|Indian|Chinese|Black|White|Latina|Latino|Native|Admitted|Discharged|Referred|Known|Status)$/;
 
+/** Words of medicine that a title or a list writes with a capital: "Chest Pain, 45M", "Pt C. Diff positive". */
+const CLINICAL = /(?:itis|osis|emia|pathy|oma|globin|uria|pnea|algia|plegia|ectomy|penia|megaly|rrhea|rrhage|cillin|mycin|statin|prazole|sartan|olol|mab|pril)$|^(?:Abdominal|Abscess|Acute|Albicans|Albumin|Ankle|Arrest|Arthritis|Asthma|Atrial|Attack|Aureus|Back|Bilateral|Bili|Bilirubin|Bleed|Bleeding|Blood|Bowel|Brain|Breast|Breath|Burgdorferi|Cancer|Cardiac|Chest|Chronic|Coli|Cough|Creatinine|Diabetes|Diarrhea|Diff|Difficile|Dizziness|Edema|Elevated|Embolism|Epidermidis|Epilepsy|Facial|Failure|Faecalis|Falciparum|Fatigue|Fever|Fib|Foot|Fracture|Hand|Headache|Heart|Hip|Hypertension|Infection|Influenzae|Injury|Joint|Kidney|Knee|Left|Leg|Liver|Loss|Low|Lung|Migraine|Mild|Muscle|Nausea|Neck|New|Numbness|Onset|Pain|Palpitations|Pelvic|Persistent|Pneumoniae|Potassium|Pregnancy|Pressure|Pylori|Rash|Recurrent|Refractory|Renal|Right|Seizures?|Severe|Shortness|Shoulder|Skin|Sodium|Spinal|Staph|Strep|Stroke|Sudden|Swelling|Syncope|Tach|Thyroid|Troponin|Tylenol|Ulcer|Unexplained|Vision|Vomiting|Weakness|Weight|Wound)$/i;
+const clinical = (words: string) => words.split(/[\s,]+/).some((word) => CLINICAL.test(word));
+
+/** Family names that are not also a disease, a sign or a place: next to another capital word they make a person. */
+const FAMILY = /^(?:Ahmed|Chaudhary|Chowdhury|Diaz|Fernandez|Garcia|Gomez|Gonzales|Gonzalez|Gutierrez|Hernandez|Hoang|Huang|Hussain|Huynh|Kaur|Khan|Kowalski|Lopez|Martinez|Mohammed|Muhammad|Nguyen|O['’]Brien|Patel|Perez|Pham|Ramirez|Rodriguez|Sanchez|Sharma|Singh|Torres|Tran|Vasquez|Zhang)$/;
+/** First names that are never a plain word, for notes typed without capitals: "saw maria gonzalez today". */
+const plainName = (word: string) => {
+  const name = word[0]!.toUpperCase() + word.slice(1);
+  return FIRST.has(name) && !UNSURE.has(name) && !/^(?:amber|art|barry|bill|billy|bob|bobby|carol|chase|clay|cliff|cody|colin|craig|crystal|daisy|dan|dana|dave|earl|eve|gail|gary|ginger|glen|guy|harry|heather|heidi|iris|jack|jean|jerry|jimmy|josh|ken|kelly|lance|lily|mike|miles|nancy|nick|norm|olive|oscar|pam|pat|patty|paul|pearl|peg|peggy|pete|ralph|randy|reed|ricky|rob|robert|roger|ron|rosemary|ross|roy|russell|ruth|sally|sam|scott|sean|sierra|sue|taylor|ted|tim|toby|tom|tony|tracy|vic|victor|wanda|wendy|whitney)$/.test(word);
+};
+/** What can follow a first name without being a family name. */
+const NOT_FAMILY = /(?:ed|ing|ly|ile|ic|ive|ous|ant|ent|able)$|^(?:is|was|has|had|and|who|with|for|from|again|today|tonight|yesterday|now|this|last|next|in|on|at|to|by|about|because|since|after|before|when|while|then|due|came|says|feels|went|got|had|does|did|will|can|may|her|his|their|the|alone|twice|once|first|here|back|well|but|or|as|age|aged|male|female)$/;
+
 /** "KAREN", "Karen's" and "Jean-Pierre" are looked up as Karen and Jean. */
 const title = (word: string) => {
   const base = word.replace(/['’][sS]$/, "").split("-")[0]!;
@@ -81,10 +95,30 @@ export function findNames(text: string): Found[] {
     const alone = !/\s/.test(m[0]);
     if (!alone || /^\s*[,(]/.test(text.slice(m.index! + m[0].length))) add(m.index!, m[0], alone);
   });
+  // "Pt J. Smith", "patient M. K. Lee", "J. Smith, 45M": an initial, then a family name.
+  each(`(?<=\\b(?:[Pp]atient|PATIENT|[Pp]t|PT)(?:,|\\s+is|\\s*[:#-])?\\s+)(?:[A-Z]\\.\\s?){1,2}(?:${WORD})(?![\\p{L}\\d])`, "gu", (m) => { if (!clinical(m[0])) found.push({ start: m.index!, end: m.index! + m[0].length }); });
+  each(`(?<=^|[.!?]\\s+|\\n)(?:[A-Z]\\.\\s?){1,2}(?:${WORD})(?=,?\\s+(?:is\\s+an?\\s+)?\\(?\\d{1,3}(?:[\\s-]?(?:year|yo\\b|y/o|[MF]\\b)))`, "gu", (m) => { if (!clinical(m[0])) found.push({ start: m.index!, end: m.index! + m[0].length }); });
+  // "My patient Desmond has gout."
+  each(`(?<=\\b(?:[Mm]y|[Oo]ur)\\s+(?:patient|pt)\\s+)(?!(?:[A-Z]{2,}|History|Education|Information|Consent|Care|Safety|Population)\\b)(?:${WORD})(?=\\s+(?:has|had|is|was|came|reports?|presents?|presented|says|takes|denies|developed|started)\\b)`, "gu", (m) => { if (!clinical(m[0])) add(m.index!, m[0], true); });
+  // "Nguyen Van An, 45M", "Ana Lucia Gonzalez": two to four capital words, one of them a common family name.
+  each(`(?<![\\p{L}\\d-])(?:${WORD})(?:[ ](?:${WORD})){1,3}(?![\\p{L}\\d-])`, "gu", (m) => {
+    const words = [...m[0].matchAll(/\S+/g)], last = words.findLastIndex((w) => FAMILY.test(title(w[0]))), first = words.findIndex((w) => FAMILY.test(title(w[0])));
+    if (first < 0 || clinical(m[0]) || MEDICINE.test(m[0].slice(words[last]!.index + words[last]![0].length))) return;
+    // "Nguyen Van An": the family name opens. "Yesterday Ana Gonzalez": it closes, after one first name or two.
+    const from = first === 0 ? 0 : Math.max(0, last - 1);
+    add(m.index! + words[from]!.index, m[0].slice(words[from]!.index), false);
+  });
+  // "saw maria gonzalez today", "pt maria is well": no capitals, so only after a word that announces a person.
+  each(`(?<=\\b(?:[Ss]aw|[Ss]een|[Mm]et|[Cc]alled|named|[Pp]atient|[Pp]t|wife|husband|son|daughter|mother|father|brother|sister|friend|partner):?\\s+)(\\p{Ll}{3,})(?:\\s+(\\p{Ll}[\\p{Ll}'’-]{2,}))?(?![\\p{L}\\d])`, "gu", (m) => {
+    if (!plainName(m[1]!)) return;
+    const after = text.slice(m.index! + m[0].length), family = m[2] && !NOT_FAMILY.test(m[2]) && /^\s*(?:[,.;(]|$|\d|(?:today|yesterday|is|was|has|had|again|who|for|with|in|on)\b)/.test(after);
+    const end = m.index! + (family ? m[0].length : m[1]!.length);
+    if (!found.some((f) => m.index! < f.end && end > f.start)) found.push({ start: m.index!, end });
+  });
   // "Tenzin Dorje is a 41-year-old", "john smith, 45M": two words, then an age. One word could be a job.
   each(`(?<=^|[.!?]\\s+|\\n)(\\p{L}[\\p{L}'’-]+)\\s+(\\p{L}[\\p{L}'’-]+)(?=,?\\s+(?:is\\s+an?\\s+)?\\(?\\d{1,3}(?:[\\s-]?(?:year|yo\\b|y/o|[MF]\\b)|,))`, "gu", (m) => {
     const upper = /^\p{Lu}/u.test(m[1]!) && /^\p{Lu}/u.test(m[2]!), known = FIRST.has(title(m[1]![0]!.toUpperCase() + m[1]!.slice(1)));
-    if (upper || known) add(m.index!, m[0], false);
+    if (known || (upper && !clinical(m[0]))) add(m.index!, m[0], false);
   });
   // "Grace, 62, has COPD."
   each(`(?<=^|[.!?]\\s+|\\n)(?:${WORD})(?=,?\\s+\\(?\\d{1,3}(?:[MF]\\b|,|\\)|\\s?yo\\b))`, "gu", (m) => { if (FIRST.has(title(m[0])) || UNSURE.has(title(m[0]))) add(m.index!, m[0], true); });
@@ -104,7 +138,7 @@ export function findNames(text: string): Found[] {
       if (!FIRST.has(name) && !UNSURE.has(name)) continue;
       const start = m.index! + word.index;
       // "Ben & Jerry's" is a company: the finder reads it.
-      if (!/^\s*&/.test(text.slice(start + word[0].length))) add(start, m[0].slice(word.index), !UNSURE.has(name) && !/^[A-Z]{2,}$|-/.test(word[0]));
+      if (!/^\s*&/.test(text.slice(start + word[0].length))) add(start, m[0].slice(word.index), !UNSURE.has(name) && (/^(?:Jean|Marie|Anne|Mary)-\p{Lu}\p{Ll}/u.test(word[0]) || !/^[A-Z]{2,}$|-/.test(word[0])));
       break;
     }
   });

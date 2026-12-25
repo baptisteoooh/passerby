@@ -37,3 +37,12 @@ test("reads the sex in the header a clinician writes", () => {
   expect(sexOf("44M brought in by his wife. She says she found him on the floor and she called her sister.")).toEqual({ kind: "sex", value: "male" });
   expect(sexOf("A 14F catheter was placed.")).toBeUndefined();
 });
+
+test("a Vermont town counts in any case, and a town of another state never does", () => {
+  const towns = (note: string) => traitsOf(note).traits.flatMap((t) => t.trait.kind === "town" ? t.trait.names : []).map((name) => name.toLowerCase());
+  for (const note of ["52M from Stowe", "52M from stowe", "52M from STOWE", "52M in stowe vt", "runs the only bakery in stowe, 52M", "52-year-old man, Stowe"]) expect(towns(note), note).toEqual(["stowe"]);
+  expect(towns("She lives in west rutland.")).toEqual(["west rutland"]);
+  expect(towns("He was born in Berlin, Vermont.")).toEqual(["berlin"]);
+  for (const note of ["45M from Burlington, Iowa", "45M in Manchester, UK", "45M from Burlington, MA.", "45M, Manchester, New Hampshire", "45M from Jamaica", "He moved from Peru.", "He has trouble in reading.", "Swab in wells 3 and 4.", "Pain at bristol stool type 6.", "She lives in Addison County.", "seen in windsor hospital", "sister in troy ny has lupus", "from manchester, new hampshire"]) expect(towns(note), note).toEqual([]);
+  expect(traitsOf("45M from Burlington, Iowa").uncounted.map((c) => c.quote)).toEqual(["Burlington, Iowa"]);
+});

@@ -85,3 +85,14 @@ test("a name is hidden everywhere once it is known", () => {
   for (const note of ["Todd paralysis after the seizure. Bruce protocol stress test. Fluid in the Douglas pouch.", "Christian Scientist, refuses blood.", "The patient, Hispanic, 45, has gout.", "Retired farmer, 58M, has gout.", "Hypertension, Diabetes, Asthma.", "Patient is on Humira. Patient, Type 2 diabetes.", "Barrett esophagus. Chronic cough, 45M."])
     expect(redact(note).text).toBe(note);
 });
+
+test("names typed in a hurry, with initials, or from other countries are hidden", () => {
+  for (const [note, text] of [
+    ["My patient Jean-Luc has chest pain.", "My patient [name] has chest pain."], ["Saw maria gonzalez today, BP 140/90.", "Saw [name] today, BP 140/90."],
+    ["Pt J. Smith 45M with gout.", "Pt [name] 45M with gout."], ["J. Smith, 45M, has gout.", "[name], 45M, has gout."], ["Nguyen Van An, 45M, has gout.", "[name], 45M, has gout."],
+    ["My patient Okonjo has gout.", "My patient [name] has gout."], ["Yesterday Ximena Hernandez fainted.", "Yesterday [name] fainted."], ["pt maria febrile, WBC 14.", "pt [name] febrile, WBC 14."],
+  ] as const) expect(redact(note).text).toBe(text);
+  for (const note of ["Blood culture grew E. Coli, 45M.", "Patient will start a beta blocker. pt may go home. saw bill for the visit.", "Our patient History is long.", "My patient is well. Patient mark on the left arm.", "PT E. coli positive.", "Marie-Foix sign.", "Seen in the ED, called neurology.",
+    "Chest Pain, 45M, troponin neg.", "Acute Kidney Injury, 62F on lisinopril.", "Pt C. Diff positive, on vancomycin.", "Our patient Hemoglobin was 7.", "H. Pylori, 45M, triple therapy.", "Patient V. Fib arrest.", "Garcia Sign positive.", "Pt B. Burgdorferi IgM positive."])
+    expect(redact(note).text).toBe(note);
+});
