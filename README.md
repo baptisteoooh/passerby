@@ -10,10 +10,6 @@ Passerby is a Chrome extension. Before the doctor posts, it finds the phrases th
 
 Built for ForgeHacks December 2026. Every patient in this repository is fictional.
 
-## Why there is no server
-
-A server would make Passerby lighter: nothing to download. But it would have to receive the patient's note, and that is the leak we want to avoid. So both models run inside Chrome. The price is one download of 1.5 GB. After that, Passerby works with the internet off.
-
 ## Results
 
 Each final exam was taken once, by a frozen model, on notes it had never seen. The writer's exam and the comparison below use the same 40 notes, and some checks in our code changed between the two. The full story, with the errors, is in [training/RESULTS.md](training/RESULTS.md).
@@ -21,10 +17,10 @@ Each final exam was taken once, by a frozen model, on notes it had never seen. T
 | | Before our training | After |
 |---|---|---|
 | **Finder**: clues found, final exam | 5 of 50 (our rules alone) | **48 of 50** |
-| **Writer**: rewrites accepted by our checks, first try, 57 development sentences | 4 (the original Qwen3.5 2B) | **37** |
+| **Writer**: rewrites accepted by our checks, first try, 57 practice sentences | 4 (the original Qwen3.5 2B) | **37** |
 | **Writer**: final exam, with up to four tries | not measured | **41 of 47** |
 
-The whole tool on 40 unseen notes with 50 clues, next to a well-known tool and to cloud models, on the same notes:
+The whole tool, a well-known tool and cloud models, on the same 40 notes with 50 clues. The models were frozen, but we had already tested the writer on these notes, and improved some checks in our code after that:
 
 | | Clues left | Medical values lost (of 122) | Does the note leave your computer? |
 |---|---|---|---|
@@ -46,6 +42,10 @@ Before the first step, plain rules hide names, dates, phone and record numbers (
 3. **Rewrite** (`rewrite.ts`): Qwen3.5 2B, fine-tuned with LoRA on 2,761 fictional sentences. 1.3 GB, about 1 s per sentence with a graphics card.
 4. **Check** (`guard.ts`): plain code refuses a rewrite that changes a dose, a side, a "not", an age group, or whose symptom it is. A refused sentence goes back to the model, up to four times.
 5. **Ask**: when a clue is also a symptom, Passerby stops and the doctor chooses. A sentence that looks like an order to the AI is taken out; if it holds a number, the doctor is asked first. This trap detector is a list of common phrases, so a clever one can pass.
+
+## Why there is no server
+
+A server would make Passerby lighter: nothing to download. But it would have to receive the patient's note, and that is the leak we want to avoid. So both models run inside Chrome. The price is one download of 1.5 GB. After that, Passerby works with the internet off.
 
 ## What it does not do
 
