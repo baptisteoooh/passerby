@@ -37,19 +37,6 @@ The whole tool on 40 unseen notes with 50 clues, next to a well-known tool and t
 
 Only 2 of the 50 clues slipped through without a warning: Passerby flagged the other 8 for the doctor. Presidio is made for another job: it looks for names, dates, places and numbers, not for jobs or family stories. It takes most ages out, so more residents fit its notes than ours (median 42,053 and 29,340). A clue counts as left when half of its key words are still there. Passerby uses the same rule to accept its own rewrites, so the rule favors us. Cloud models still rewrite better. They have to receive the patient's note first. The prompt, every answer and the scoring script are in [training/cloud](training/cloud): run `npx tsx training/cloud/score.ts`.
 
-## Close tools
-
-We are not the first to look for more than names. What we add: a count of the people who still match, a check on every dose, and a test you can run again.
-
-| | Made for | A job, a family story, an event | What it does about it |
-|---|---|---|---|
-| [Presidio](https://github.com/microsoft/presidio) | any text | not its job | replaces names, dates, places and numbers |
-| [DeIDGuard](https://chromewebstore.google.com/detail/fedeeacgnfbpladkeajhnhklddfjbbcb), Chrome extension | health notes pasted into an AI tool | its page names employer, age, gender, diagnosis and place | flags what remains, the user reviews it |
-| [Rescriber](https://arxiv.org/abs/2410.11876), research extension | messages to a chatbot | personal details found by a language model, which can run locally | hides them or makes them vaguer |
-| **Passerby** | a case posted for other doctors | found by a model trained for it | counts who still matches, rewrites, and checks the medical facts |
-
-We read the page of DeIDGuard and the paper of Rescriber on December 24, 2026. We did not test them.
-
 ## How it works
 
 Before the first step, plain rules hide names, dates, phone and record numbers (`src/engine/redact.ts`, `names.ts`).
